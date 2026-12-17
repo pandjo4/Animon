@@ -76,7 +76,135 @@ Frost Bind|Ice|S|60|95|10|chl40
 Shadow Fang|Shadow|P|90|100|15|
 Abyss Wave|Shadow|S|100|90|8|
 Fixed Cut|Weapon|P|0|95|8|fix80
-Soul Crush|Spirit|S|0|85|5|fix100`;
+Soul Crush|Spirit|S|0|85|5|fix100
+Jajanken Rock|Martial|P|120|85|8|
+Jajanken Paper|Energy|S|85|100|12|
+Jajanken Scissors|Weapon|P|75|100|15|bld30
+Forest Instinct|Nature|X|0|0|10|+atk1
+Thunderbolt|Lightning|S|95|95|10|par30
+Godspeed|Lightning|X|0|0|8|+spe2
+Claw Rip|Shadow|P|80|100|15|bld30
+Rhythm Echo|Shadow|X|0|0|10|eva+1
+Name Written|Reality|S|0|85|3|fix150
+Kira Judgment|Shadow|S|95|95|10|
+God of New World|Reality|X|0|0|8|+spa2
+Manipulation|Psychic|X|0|90|10|cnf
+Deduction|Psychic|S|90|100|15|spd-1:30
+Capoeira Kick|Martial|P|85|100|15|
+Handcuffs|Neutral|X|0|95|8|trap
+Sugar Rush|Neutral|X|0|0|8|heal
+Stone Spikes|Earth|S|90|95|15|
+Automail Blade|Tech|P|85|100|15|
+Transmute Wall|Earth|X|0|0|8|shield
+Earth Fist|Earth|P|75|100|15|def-1:30
+Snap Ignition|Fire|S|90|100|15|brn20
+Flame Alchemy|Fire|S|120|80|5|brn30
+Oxygen Control|Wind|S|80|100|15|
+Pyrotechnic Smoke|Fire|X|0|100|10|accu-1
+Geass Command|Psychic|X|0|75|5|slp
+Hadron Cannon|Tech|S|110|85|8|
+Strategic Strike|Psychic|S|85|100|15|
+Zero Requiem|Reality|S|100|90|8|
+Code Shock|Spirit|S|85|100|15|fear30
+Immortal Body|Time|X|0|0|8|heal
+Ancient Memory|Time|S|95|95|10|
+Geass Contract|Spirit|X|0|0|10|+spd2
+Chainsaw Rip|Weapon|P|100|90|10|bld30
+Devil Lunge|Demon|P|85|100|15|
+Blood Drink|Demon|P|70|100|10|drain
+Rip Cord|Weapon|X|0|0|10|+atk2
+Blood Hammer|Demon|P|100|90|10|
+Blood Spear|Demon|S|85|95|15|bld30
+Meowy Claw|Beast|P|80|100|15|
+Fiend Boast|Demon|X|0|100|10|atk-2
+Zoltraak|Divine|S|90|100|15|
+Judradjim|Lightning|S|110|85|8|par30
+Defensive Magic|Divine|X|0|0|8|shield
+Black Hole Spell|Cosmic|S|100|90|8|
+Rapid Zoltraak|Light|S|28|95|10|hit2-5
+Piercing Beam|Light|S|90|100|15|
+Mana Burst|Energy|S|100|90|10|
+Mana Conceal|Energy|X|0|0|10|eva+1
+Demon Slayer Sword|Weapon|P|95|95|10|
+Black Meteorite|Demon|P|110|85|8|
+Black Divider|Weapon|P|80|100|15|def-1:30
+Causality Cut|Reality|P|85|100|10|
+Spirit Storm|Wind|S|100|90|10|
+Wind Blades|Wind|S|28|95|10|hit2-5
+Spirit of Boreas|Wind|X|0|0|8|+spa2
+Star Sword|Divine|P|85|100|15|
+Iron Fist Blaze|Fire|P|90|100|15|brn20
+Dragon Roar|Fire|S|100|90|10|brn20
+Wing Attack|Beast|P|80|100|15|
+Lightning Flame Mode|Lightning|X|0|0|10|+atk2
+Heaven Wheel|Weapon|P|28|95|10|hit2-5
+Purgatory Slash|Weapon|P|110|85|8|
+Requip Armor|Weapon|X|0|0|10|+def2
+Nakagami Flash|Light|S|95|95|10|
+Kagune Lash|Beast|P|30|90|10|hit2-5
+Centipede Bite|Poison|P|85|95|12|psn40
+Ghoul Feast|Beast|P|75|100|10|drain
+Finger Crack|Demon|X|0|0|10|+atk1
+Ukaku Shards|Wind|S|28|90|10|hit2-5
+Feather Dash|Wind|P|55|100|15|pr1
+Rabbit Kick|Martial|P|85|100|15|
+Quinque Breaker|Beast|P|95|90|10|def-1:30
+Starburst Stream|Weapon|P|30|90|8|hit2-5
+Vorpal Strike|Weapon|P|95|95|10|
+Spell Blasting|Tech|P|80|100|15|
+Parry|Weapon|P|110|100|8|pr-1
+Linear Thrust|Weapon|P|45|100|20|pr1
+Mother's Rosario|Light|P|30|95|8|hit3-3
+Healing Crystal|Light|X|0|0|8|heal
+Flash Lance|Light|P|85|100|15|
+Spirit Gun|Spirit|S|100|90|10|
+Shotgun Blast|Spirit|S|28|90|10|hit2-5
+Demon Brawl|Martial|P|95|95|10|
+Spirit Focus|Spirit|X|0|0|10|+spa2
+Black Dragon Wave|Shadow|S|120|80|5|brn30
+Jagan Eye|Shadow|X|0|90|10|seal
+Sword Flash|Weapon|P|50|100|20|pr1
+Mortal Flame|Fire|P|90|100|15|
+Full Counter|Demon|P|120|100|8|pr-1
+Hellblaze|Demon|S|90|95|10|seal30
+Lostvayne Clones|Weapon|P|28|90|10|hit2-5
+Assault Mode|Demon|X|0|0|8|+atk2
+Cruel Sun|Fire|S|110|90|8|brn30
+Divine Axe Rhitta|Weapon|P|100|90|10|
+Sunshine|Light|X|0|0|10|+atk1
+Pride Flare|Light|S|95|95|10|
+Water Blade|Water|S|85|100|15|
+Predator|Poison|P|80|100|10|drain
+Poison Breath|Poison|S|75|95|12|psn40
+Great Sage|Water|X|0|0|10|+spa2
+Great Sword Crush|Weapon|P|110|85|8|
+Ogre Stomp|Earth|P|90|100|12|
+Chef's Surprise|Poison|X|0|85|8|psn
+Guard Stance|Earth|X|0|0|10|+def2
+Explosion|Energy|S|180|75|2|
+Tinder|Fire|S|60|100|20|brn20
+Staff Bonk|Neutral|P|65|100|20|
+Chant|Fire|X|0|0|10|+spa2
+Sacred Create Water|Water|S|95|95|10|
+God Blow|Divine|P|90|95|10|
+Sacred Turn Undead|Divine|S|100|90|8|fear30
+Party Trick|Water|X|0|100|10|accu-1
+D-Mail|Time|S|90|100|12|cnf20
+Reading Steiner|Reality|X|0|0|8|shield
+Time Leap|Time|X|0|0|8|heal
+Worldline Shift|Reality|S|100|90|8|
+Phone Microwave|Tech|S|95|95|10|par30
+Amadeus|Tech|S|60|100|20|
+Scientific Rebuttal|Psychic|X|0|100|10|def-2
+Temporal Theory|Time|S|100|90|8|
+Moon Tiara|Light|S|80|100|15|
+Silver Crystal|Cosmic|S|110|85|8|
+Moon Healing|Light|X|0|0|8|heal
+Crescent Beam|Cosmic|S|85|100|12|spa-1:30
+Shabon Spray|Water|X|0|100|10|bln
+Aqua Rhapsody|Water|S|95|95|10|
+Ice Bubble|Ice|S|80|100|12|frz20
+Mercury Computer|Sound|S|75|100|15|cnf20`;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
 const CHARS=`goku|Goku|Martial/Energy|90,115,80,110,80,105|Berserker|Kamehameha;Ki Punch;Instant Strike;Power Up
@@ -104,15 +232,47 @@ levi|Levi|Weapon/Wind|70,110,70,50,70,130|Sniper|Santoryu;Flying Slash;Smoke Scr
 allmight|All Might|Martial/Light|110,130,95,50,75,85|Intimidate|Counter Blow;Gum Pistol;Armor Break;Barrier
 gintoki|Gintoki|Neutral|140,100,85,70,100,35|Regeneration|Sleep Talk;Snore;Normal Punch;Sage Healing
 rukia|Rukia|Ice/Spirit|80,80,75,110,100,90|Unaware|Frost Bind;Ice Make;Soul Crush;Barrier
-madoka|Madoka|Cosmic/Reality|95,50,85,115,105,80|Magic Guard|Star Fall;Reality Warp;Avalon;Psycho Wave`;
+madoka|Madoka|Cosmic/Reality|95,50,85,115,105,80|Magic Guard|Star Fall;Reality Warp;Avalon;Psycho Wave
+gon|Gon Freecss|Martial/Nature|95,115,85,70,75,95|Momentum,Deadly Strike,Anger Point|Jajanken Rock;Jajanken Paper;Jajanken Scissors;Forest Instinct
+killua|Killua Zoldyck|Lightning/Shadow|70,100,65,95,75,130|Speedster,Critical Eye,Quick Feet|Thunderbolt;Godspeed;Claw Rip;Rhythm Echo
+yagami|Light Yagami|Shadow/Reality|75,50,70,125,110,90|Analytic,Competitive,Magic Guard|Name Written;Kira Judgment;God of New World;Manipulation
+lawliet|L Lawliet|Psychic/Neutral|85,65,90,105,110,85|Analytic,Unaware,Clear Mind|Deduction;Capoeira Kick;Handcuffs;Sugar Rush
+edward|Edward Elric|Earth/Tech|85,100,90,100,80,85|Adaptability,Sheer Force,Defiant|Stone Spikes;Automail Blade;Transmute Wall;Earth Fist
+mustang|Roy Mustang|Fire/Tech|80,60,75,130,95,80|Sharpshooter,Desperation,Sniper|Snap Ignition;Flame Alchemy;Oxygen Control;Pyrotechnic Smoke
+lelouch|Lelouch|Psychic/Tech|75,45,65,120,100,85|Intimidate,Analytic,Magic Bounce|Geass Command;Hadron Cannon;Strategic Strike;Zero Requiem
+cc|C.C.|Time/Spirit|110,60,90,95,110,65|Regeneration,Natural Cure,Purifying Body|Code Shock;Immortal Body;Ancient Memory;Geass Contract
+denji|Denji|Demon/Weapon|110,115,75,50,65,85|Vampirism,Regeneration,Anger Point|Chainsaw Rip;Devil Lunge;Blood Drink;Rip Cord
+power|Power|Demon/Beast|100,110,70,80,70,80|Moxie,Contrary,Vampirism|Blood Hammer;Blood Spear;Meowy Claw;Fiend Boast
+frieren|Frieren|Divine/Cosmic|85,40,80,130,110,75|Overpowered,Unaware,Multiscale|Zoltraak;Judradjim;Defensive Magic;Black Hole Spell
+fern|Fern|Light/Energy|75,45,70,120,90,110|Sharpshooter,Skill Link,Technician|Rapid Zoltraak;Piercing Beam;Mana Burst;Mana Conceal
+asta|Asta|Weapon/Demon|100,125,90,40,75,90|Resilience,Berserker,Sheer Force|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
+yuno|Yuno|Wind/Divine|80,70,70,115,85,110|Critical Eye,Speedster,Competitive|Spirit Storm;Wind Blades;Spirit of Boreas;Star Sword
+natsu|Natsu Dragneel|Fire/Beast|105,115,80,90,75,85|Berserker,Anger Point,Moxie|Iron Fist Blaze;Dragon Roar;Wing Attack;Lightning Flame Mode
+erza|Erza Scarlet|Weapon/Light|95,100,105,75,85,80|Iron Will,Adaptability,Protector|Heaven Wheel;Purgatory Slash;Requip Armor;Nakagami Flash
+kaneki|Ken Kaneki|Beast/Demon|100,105,95,60,80,90|Regeneration,Desperation,Aftermath|Kagune Lash;Centipede Bite;Ghoul Feast;Finger Crack
+touka|Touka Kirishima|Beast/Wind|75,100,70,85,75,120|Quick Feet,Speedster,Sniper|Ukaku Shards;Feather Dash;Rabbit Kick;Quinque Breaker
+kirito|Kirito|Weapon/Tech|85,110,75,60,75,120|Deadly Strike,Skill Link,Momentum|Starburst Stream;Vorpal Strike;Spell Blasting;Parry
+asuna|Asuna Yuuki|Light/Weapon|80,100,70,80,85,120|Critical Eye,Technician,Soul Link|Linear Thrust;Mother's Rosario;Healing Crystal;Flash Lance
+yusuke|Yusuke Urameshi|Spirit/Martial|95,110,80,105,75,85|Anger Point,Sniper,Desperation|Spirit Gun;Shotgun Blast;Demon Brawl;Spirit Focus
+hiei|Hiei|Shadow/Fire|65,110,65,110,70,130|Speedster,Deadly Strike,Defiant|Black Dragon Wave;Jagan Eye;Sword Flash;Mortal Flame
+meliodas|Meliodas|Demon/Weapon|90,105,85,80,85,100|Desperation,Protector,Emergency Exit|Full Counter;Hellblaze;Lostvayne Clones;Assault Mode
+escanor|Escanor|Light/Fire|110,120,95,90,70,55|Overpowered,Intimidate,Sturdy|Cruel Sun;Divine Axe Rhitta;Sunshine;Pride Flare
+rimuru|Rimuru Tempest|Water/Poison|110,70,100,105,100,70|Adaptability,Color Change,Purifying Body|Water Blade;Predator;Poison Breath;Great Sage
+shion|Shion|Earth/Weapon|105,125,90,45,70,70|Sheer Force,Moxie,Resilience|Great Sword Crush;Ogre Stomp;Chef's Surprise;Guard Stance
+megumin|Megumin|Fire/Energy|70,30,60,140,85,75|Sturdy,Desperation,Protector|Explosion;Tinder;Staff Bonk;Chant
+aqua|Aqua|Water/Divine|110,60,85,100,115,65|Natural Cure,Soul Link,Moody|Sacred Create Water;God Blow;Sacred Turn Undead;Party Trick
+okabe|Rintaro Okabe|Time/Space|90,65,80,100,95,95|Emergency Exit,Moody,Iron Will|D-Mail;Reading Steiner;Time Leap;Worldline Shift
+kurisu|Kurisu Makise|Tech/Time|75,50,75,125,100,90|Technician,Clear Mind,Magic Guard|Phone Microwave;Amadeus;Scientific Rebuttal;Temporal Theory
+usagi|Sailor Moon|Cosmic/Light|100,60,85,115,110,80|Magic Bounce,Iron Will,Multiscale|Moon Tiara;Silver Crystal;Moon Healing;Crescent Beam
+ami|Sailor Mercury|Water/Sound|80,50,80,110,110,95|Purifying Body,Color Change,Unaware|Shabon Spray;Aqua Rhapsody;Ice Bubble;Mercury Computer`;
 
 const moves={};for(const l of MOVES.split('\n')){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
-const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability,moves:m.split(';')};}
+const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');const[first,...extra]=ability.split(',');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};}
 // Extra abilities a player can pick instead of the default.
 const ALT={goku:'Moxie,Anger Point',vegeta:'Defiant,Competitive',naruto:'Soul Link,Moody',sasuke:'Sniper,Analytic',luffy:'Quick Feet,Contrary',zoro:'Sheer Force,Intimidate',ichigo:'Emergency Exit,Anger Point',tanjiro:'Clear Mind,Unaware',saitama:'Unaware,Sturdy',gray:'Color Change,Protector',sukuna:'Sheer Force,Aftermath',gojo:'Magic Bounce,Clear Mind',dio:'Analytic,Contrary',eren:'Aftermath,Emergency Exit',saber:'Protector,Defiant',genos:'Analytic,Quick Feet',shinobu:'Skill Link,Emergency Exit',uta:'Soul Link,Competitive',mob:'Moody,Color Change',madoka:'Magic Bounce,Multiscale'};
-for(const c of Object.values(chars))c.abilities=[c.ability,...(ALT[c.id]||'Protector,Analytic').split(',')];
+for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Protector,Analytic').split(','))];delete c.extra;}
 // [crit chance %, crit multiplier]; others have 4% and x1.5
-const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6]};
+const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6],killua:[9,1.5],kirito:[10,1.6],hiei:[9,1.6],gon:[7,1.6]};
 for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
-const INFO={Berserker:'+50% ATK below half HP',Desperation:'+30% damage below 25% HP',Regeneration:'Restores 1/16 max HP every turn','Critical Eye':'+20% crit chance',Resilience:'Takes 20% less damage',Moxie:'On KO: +25% ATK',Momentum:'On KO: +1 SPE stage',Adaptability:'STAB moves hit even harder (x1.5 becomes x1.875)','Battle Armor':'Immune to critical hits','Purifying Body':'Immune to Burn, Poison, Bleed and Seal',Vampirism:'Heals 25% of damage dealt',Multiscale:'Half damage while above 75% HP',Intimidate:'On entry: foe ATK -25% for 2 turns',Sturdy:'At full HP, survives a lethal hit with 1 HP','Iron Will':'Immune to Fear and Confusion',Sniper:'Ignores 25% of the target\'s defense',Technician:'Moves with power 60 or less deal x1.5','Natural Cure':'Switching out cures status',Overpowered:'+20% damage','Magic Guard':'Immune to indirect damage',Contrary:'Stat changes are reversed','Clear Mind':'SPA and SPD cannot be lowered by foes','Soul Link':'25% of healing is shared with the most hurt ally','Anger Point':'After taking a crit: +50% ATK','Emergency Exit':'Below 25% HP, switches out automatically (once)',Unaware:'Ignores the foe\'s stat boosts','Quick Feet':'+30% SPE while statused','Skill Link':'Multi-hit moves always hit the maximum times',Aftermath:'When KO\'d, the attacker loses 25% max HP','Sheer Force':'+30% damage, but moves lose secondary effects',Moody:'Each turn: one stat +25%, another -25%','Color Change':'Becomes the type of the move that hit it',Protector:'The first hit taken is halved',Analytic:'+30% damage when moving after the foe',Defiant:'When foe lowers a stat: +50% ATK',Competitive:'When foe lowers a stat: +50% SPA','Magic Bounce':'Reflects status moves back',Speedster:'+25% SPE','Deadly Strike':'Stronger critical hits'};
+const INFO={Berserker:'+50% ATK below half HP',Desperation:'+30% damage below 25% HP',Regeneration:'Restores 1/16 max HP every turn','Critical Eye':'+20% crit chance',Resilience:'Takes 20% less damage',Moxie:'On KO: +25% ATK',Momentum:'On KO: +1 SPE stage',Adaptability:'STAB moves hit even harder (x1.5 becomes x1.875)','Battle Armor':'Immune to critical hits','Purifying Body':'Immune to Burn, Poison, Bleed and Seal',Vampirism:'Heals 25% of damage dealt',Multiscale:'Half damage while above 75% HP',Intimidate:'On entry: foe ATK -25% for 2 turns',Sturdy:'At full HP, survives a lethal hit with 1 HP','Iron Will':'Immune to Fear and Confusion',Sniper:'Ignores 25% of the target\'s defense',Technician:'Moves with power 60 or less deal x1.5','Natural Cure':'Switching out cures status',Overpowered:'+20% damage','Magic Guard':'Immune to indirect damage',Contrary:'Stat changes are reversed','Clear Mind':'SPA and SPD cannot be lowered by foes','Soul Link':'25% of healing is shared with the most hurt ally','Anger Point':'After taking a crit: +50% ATK','Emergency Exit':'Below 25% HP, switches out automatically (once)',Unaware:'Ignores the foe\'s stat boosts','Quick Feet':'+30% SPE while statused','Skill Link':'Multi-hit moves always hit the maximum times',Aftermath:'When KO\'d, the attacker loses 25% max HP','Sheer Force':'+30% damage, but moves lose secondary effects',Moody:'Each turn: one stat +25%, another -25%','Color Change':'Becomes the type of the move that hit it',Protector:'The first hit taken is halved',Analytic:'+30% damage when moving after the foe',Defiant:'When foe lowers a stat: +50% ATK',Competitive:'When foe lowers a stat: +50% SPA','Magic Bounce':'Reflects status moves back',Sharpshooter:'Moves are more accurate (+10)',Speedster:'+25% SPE','Deadly Strike':'Stronger critical hits'};
 module.exports={INFO,CHART,moves,chars};

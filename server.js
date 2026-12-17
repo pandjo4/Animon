@@ -62,7 +62,7 @@ function enter(side,i,foe,log){
   if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} sends out ${c.name}.`);
   const o=foe&&foe.team[foe.active];
-  if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)pct(o,'atk',0.25,log);}
+  if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)pct(o,'atk',-0.25,log,true);}
 }
 
 function attack(a,d,i,log){
@@ -116,7 +116,7 @@ function use(a,d,i,log){
       if(has(a,'Desperation')&&a.hp<a.max/4)dmg*=1.3;
       if(!has(d,'Battle Armor')&&chance(a.crit+(has(a,'Critical Eye')?20:0))){dmg*=a.critx+(has(a,'Deadly Strike')?0.25:0);log('Critical hit!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
     }
-    if(guard)dmg*=0.5;
+    if(guard&&n===0)dmg*=0.5;
     if(has(d,'Resilience'))dmg*=0.8;
     if(has(d,'Multiscale')&&d.hp>d.max*0.75)dmg*=0.5;
     if(has(d,'Sturdy')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;

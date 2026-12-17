@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anime Arena</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animon</title>
 <style>
 :root{--bg:#0e0c22;--panel:#1a1738;--panel2:#231f4a;--line:#3a3478;--ink:#f3f1ff;--mute:#a9a4d6;--hot:#ffcf3f;--good:#4ade80;--bad:#fb5b78}
 *{box-sizing:border-box}
@@ -111,7 +111,7 @@ h4{margin:16px 0 8px;color:var(--hot);text-transform:uppercase;letter-spacing:1.
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <div class="wrap">
-<header><h1>Anime Arena</h1><div id="msg">Connecting...</div></header>
+<header><h1>Animon</h1><div id="msg">Connecting...</div></header>
 <section id="lobby">
  <div class="lay">
   <main>
@@ -165,7 +165,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^fix(\d+)$/))return `Deals a fixed ${x[1]} damage`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
 const mvStat=m=>`${m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —'} · Acc ${m.acc||'—'} · PP ${m.pp}`;
-const IMG={},NAMES={goku:'Son Goku',naruto:'Naruto Uzumaki',sasuke:'Sasuke Uchiha',luffy:'Monkey D. Luffy',zoro:'Roronoa Zoro',ichigo:'Ichigo Kurosaki',tanjiro:'Tanjiro Kamado',gray:'Gray Fullbuster',sukuna:'Ryomen Sukuna',gojo:'Satoru Gojo',dio:'Dio Brando',eren:'Eren Yeager',saber:'Artoria Pendragon',shinobu:'Shinobu Kochou',uta:'Uta One Piece',mob:'Shigeo Kageyama',itachi:'Itachi Uchiha',jinwoo:'Sung Jin-Woo',allmight:'Toshinori Yagi',gintoki:'Gintoki Sakata',rukia:'Rukia Kuchiki',madoka:'Madoka Kaname'};
+const IMG={},NAMES={goku:'Son Goku',naruto:'Naruto Uzumaki',sasuke:'Sasuke Uchiha',luffy:'Monkey D. Luffy',zoro:'Roronoa Zoro',ichigo:'Ichigo Kurosaki',tanjiro:'Tanjiro Kamado',gray:'Gray Fullbuster',sukuna:'Ryomen Sukuna',gojo:'Satoru Gojo',dio:'Dio Brando',eren:'Eren Yeager',saber:'Artoria Pendragon',shinobu:'Shinobu Kochou',uta:'Uta',mob:'Shigeo Kageyama',itachi:'Itachi Uchiha',jinwoo:'Sung Jin-Woo',allmight:'Toshinori Yagi',gintoki:'Gintoki Sakata',rukia:'Rukia Kuchiki',madoka:'Madoka Kaname',gon:'Gon Freecss',killua:'Killua Zoldyck',yagami:'Light Yagami',lawliet:'L Lawliet',edward:'Edward Elric',mustang:'Roy Mustang',lelouch:'Lelouch Lamperouge',cc:'C.C.',denji:'Denji',power:'Power Chainsaw Man',frieren:'Frieren',fern:'Fern Frieren',asta:'Asta',yuno:'Yuno Black Clover',natsu:'Natsu Dragneel',erza:'Erza Scarlet',kaneki:'Ken Kaneki',touka:'Touka Kirishima',kirito:'Kirito',asuna:'Asuna Yuuki',yusuke:'Yusuke Urameshi',hiei:'Hiei',meliodas:'Meliodas',escanor:'Escanor',rimuru:'Rimuru Tempest',shion:'Shion Slime',megumin:'Megumin',aqua:'Aqua',okabe:'Rintarou Okabe',kurisu:'Kurisu Makise',usagi:'Usagi Tsukino',ami:'Ami Mizuno'};
 function face(id){const i=document.createElement('img');i.dataset.id=id;i.alt='';i.referrerPolicy='no-referrer';if(IMG[id])i.src=IMG[id];return i;}
 async function images(){
   try{Object.assign(IMG,JSON.parse(localStorage.getItem('img'))||{})}catch{}
