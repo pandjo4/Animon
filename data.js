@@ -204,7 +204,34 @@ Crescent Beam|Cosmic|S|85|100|12|spa-1:30
 Shabon Spray|Water|X|0|100|10|bln
 Aqua Rhapsody|Water|S|95|95|10|
 Ice Bubble|Ice|S|80|100|12|frz20
-Mercury Computer|Sound|S|75|100|15|cnf20`;
+Mercury Computer|Sound|S|75|100|15|cnf20
+Special Beam|Energy|S|110|90|8|
+Death Beam|Energy|S|90|100|15|bld30
+Kamui|Space|S|100|90|8|
+Meteor Fall|Cosmic|S|120|80|5|
+Gentle Fist|Martial|P|80|100|15|par30
+Diable Jambe|Fire|P|95|95|10|brn20
+Fire Fist|Fire|S|100|90|10|brn20
+Divine Departure|Spirit|P|110|90|8|fear30
+Kyoka Suigetsu|Shadow|X|0|0|10|eva+1
+Senbonzakura|Weapon|S|30|90|8|hit2-5
+Blood Art|Demon|S|90|100|15|brn20
+Thunderclap|Lightning|P|60|100|15|pr1
+Beast Fangs|Beast|P|30|90|10|hit2-5
+Detroit Smash|Martial|P|110|90|8|
+AP Shot|Fire|S|95|95|10|
+Ice Wall|Ice|X|0|0|8|shield
+Ora Barrage|Martial|P|30|90|10|hit2-5
+Bungee Gum|Psychic|X|0|90|8|trap
+Divergent Fist|Spirit|P|90|95|10|
+Nue Strike|Lightning|S|85|100|15|par30
+Control Devil|Demon|X|0|90|10|cnf
+Waku Waku|Psychic|X|0|100|10|def-2
+Ul Huma|Ice|S|100|90|10|frz20
+Wind Scar|Wind|S|105|90|8|
+Chain Jail|Weapon|X|0|90|8|trap
+Angel Arm|Light|S|130|75|5|
+Jericho 941|Tech|P|30|95|10|hit2-5`;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
 const CHARS=`goku|Goku|Martial/Energy|90,115,80,110,80,105|Berserker|Kamehameha;Ki Punch;Instant Strike;Power Up
@@ -264,7 +291,37 @@ aqua|Aqua|Water/Divine|110,60,85,100,115,65|Natural Cure,Soul Link,Moody|Sacred 
 okabe|Rintaro Okabe|Time/Space|90,65,80,100,95,95|Emergency Exit,Moody,Iron Will|D-Mail;Reading Steiner;Time Leap;Worldline Shift
 kurisu|Kurisu Makise|Tech/Time|75,50,75,125,100,90|Technician,Clear Mind,Magic Guard|Phone Microwave;Amadeus;Scientific Rebuttal;Temporal Theory
 usagi|Sailor Moon|Cosmic/Light|100,60,85,115,110,80|Magic Bounce,Iron Will,Multiscale|Moon Tiara;Silver Crystal;Moon Healing;Crescent Beam
-ami|Sailor Mercury|Water/Sound|80,50,80,110,110,95|Purifying Body,Color Change,Unaware|Shabon Spray;Aqua Rhapsody;Ice Bubble;Mercury Computer`;
+ami|Sailor Mercury|Water/Sound|80,50,80,110,110,95|Purifying Body,Color Change,Unaware|Shabon Spray;Aqua Rhapsody;Ice Bubble;Mercury Computer
+gohan|Gohan|Energy/Martial|95,115,85,110,80,95|Anger Point,Desperation,Resilience|Kamehameha;Ki Punch;Special Beam;Power Up
+frieza|Frieza|Cosmic/Psychic|85,80,80,125,90,110|Sniper,Sheer Force,Intimidate|Death Beam;Star Fall;Psycho Wave;Menace
+piccolo|Piccolo|Martial/Energy|100,85,105,105,95,80|Regeneration,Clear Mind,Protector|Special Beam;Ki Punch;Sage Healing;Barrier
+kakashi|Kakashi Hatake|Lightning/Space|80,95,80,105,90,115|Analytic,Technician,Sniper|Chidori;Kamui;Fireball Jutsu;Sharingan Gaze
+madara|Madara Uchiha|Shadow/Cosmic|90,100,95,125,90,85|Overpowered,Intimidate,Clear Mind|Meteor Fall;Amaterasu;Fireball Jutsu;Sharingan Gaze
+hinata|Hinata Hyuga|Martial/Psychic|80,90,80,90,100,90|Critical Eye,Protector,Soul Link|Gentle Fist;Psycho Wave;Sage Healing;Barrier
+sanji|Sanji|Martial/Fire|85,115,80,75,80,120|Quick Feet,Deadly Strike,Momentum|Diable Jambe;Galick Kick;Side Hops;Sugar Rush
+ace|Portgas D. Ace|Fire|80,90,70,125,80,105|Desperation,Sheer Force,Moxie|Fire Fist;Snap Ignition;Ki Punch;Smoke Screen
+shanks|Shanks|Weapon/Spirit|95,125,90,70,90,100|Intimidate,Deadly Strike,Iron Will|Divine Departure;Flying Slash;Haki Slam;Iron Guard
+aizen|Sosuke Aizen|Shadow/Spirit|90,80,90,120,100,90|Overpowered,Analytic,Magic Bounce|Kyoka Suigetsu;Abyss Wave;Soul Crush;Manipulation
+byakuya|Byakuya Kuchiki|Weapon/Light|80,95,85,110,85,100|Skill Link,Technician,Clear Mind|Senbonzakura;Pride Flare;Flash Step;Barrier
+nezuko|Nezuko Kamado|Demon/Fire|95,105,85,95,75,95|Regeneration,Protector,Anger Point|Blood Art;Devil Lunge;Galick Kick;Power Up
+zenitsu|Zenitsu Agatsuma|Lightning|70,115,65,80,70,135|Speedster,Critical Eye,Sturdy|Thunderclap;Godspeed;Sword Flash;Sleep Talk
+inosuke|Inosuke Hashibira|Beast/Weapon|90,115,75,50,70,110|Battle Armor,Berserker,Moxie|Beast Fangs;Santoryu;Claw Rip;Forest Instinct
+rengoku|Kyojuro Rengoku|Fire/Light|95,120,85,85,80,90|Iron Will,Protector,Moxie|Flame Breathing;Sun Dance;Mortal Flame;Total Focus
+deku|Izuku Midoriya|Martial/Energy|90,120,85,70,80,100|Momentum,Analytic,Desperation|Detroit Smash;Side Hops;Full Counter;Power Up
+bakugo|Katsuki Bakugo|Fire/Energy|80,95,75,120,75,110|Sheer Force,Anger Point,Defiant|AP Shot;Explosion;Galick Kick;Flashbang
+todoroki|Shoto Todoroki|Ice/Fire|90,80,90,115,95,85|Adaptability,Unaware,Color Change|Ice Make;Flame Alchemy;Frost Bind;Ice Wall
+mikasa|Mikasa Ackerman|Weapon/Martial|85,120,80,45,80,120|Critical Eye,Protector,Deadly Strike|Vorpal Strike;Sword Flash;Galick Kick;Smoke Screen
+jotaro|Jotaro Kujo|Time/Martial|100,120,95,60,85,80|Iron Will,Analytic,Intimidate|Ora Barrage;Time Stop;Counter Blow;Iron Guard
+hisoka|Hisoka Morow|Psychic/Weapon|85,100,75,100,80,110|Deadly Strike,Contrary,Vampirism|Bungee Gum;Knife Storm;Blood Drink;Mirage
+yuji|Yuji Itadori|Spirit/Martial|110,120,90,55,75,95|Resilience,Momentum,Anger Point|Black Flash;Divergent Fist;Galick Kick;Total Focus
+megumi|Megumi Fushiguro|Shadow/Beast|85,95,85,100,90,90|Analytic,Protector,Soul Link|Nue Strike;Shadow Fang;Toad Smash;Shadow Bind
+makima|Makima|Demon/Psychic|90,70,90,120,105,90|Intimidate,Magic Bounce,Clear Mind|Control Devil;Abyss Wave;Psycho Wave;Menace
+anya|Anya Forger|Psychic|90,45,80,105,125,85|Unaware,Moody,Natural Cure|Waku Waku;Psycho Wave;Sugar Rush;Lullaby
+yor|Yor Forger|Weapon/Poison|80,120,70,60,80,125|Critical Eye,Speedster,Desperation|Linear Thrust;Venom Sting;Galick Kick;Chef's Surprise
+emilia|Emilia|Ice/Spirit|85,45,85,120,110,85|Purifying Body,Soul Link,Multiscale|Ul Huma;Frost Bind;Healing Crystal;Barrier
+inuyasha|Inuyasha|Beast/Wind|100,115,85,85,70,85|Berserker,Resilience,Regeneration|Wind Scar;Claw Rip;Zangetsu;Power Up
+kurapika|Kurapika|Weapon/Psychic|80,100,85,100,90,95|Sniper,Analytic,Iron Will|Chain Jail;Vorpal Strike;Deduction;Sage Healing
+vash|Vash the Stampede|Tech/Light|90,85,80,110,90,115|Sharpshooter,Emergency Exit,Protector|Jericho 941;Angel Arm;Electro Cannon;Mirage`;
 
 const moves={};for(const l of MOVES.split('\n')){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
 const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');const[first,...extra]=ability.split(',');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};}

@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap">
 <style>
 :root{--bg:#0e0c22;--panel:#1a1738;--panel2:#231f4a;--line:#3a3478;--ink:#f3f1ff;--mute:#a9a4d6;--hot:#ffcf3f;--good:#4ade80;--bad:#fb5b78}
 *{box-sizing:border-box}
@@ -109,22 +110,33 @@ h4{margin:16px 0 8px;color:var(--hot);text-transform:uppercase;letter-spacing:1.
 #log{height:200px;overflow:auto;background:#0a0818;padding:10px;border-radius:10px;white-space:pre-line;font:13px/1.5 ui-monospace,Consolas,monospace;color:#d6d1ff}
 @media(max-width:900px){.lay{grid-template-columns:1fr}.side{position:static;order:-1}.arena{grid-template-columns:1fr}.fighter.foe,.fighter.me{grid-column:1;grid-row:auto}.dh{grid-template-columns:90px 1fr}.dh img{width:90px;height:124px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* refresh */
+body{font-family:Nunito,system-ui,sans-serif}
+h1,.side h2,.panel h2,#sheet h2{font-family:Bangers,Impact,system-ui;font-style:normal;font-weight:400;letter-spacing:2px}
+h1{font-size:42px}.side h2{font-size:22px}
+.side{max-height:calc(100vh - 24px);overflow:auto;border-color:#5b4fb8;box-shadow:0 12px 40px #0006}
+.side #search,.side #bot{padding:12px;font-weight:800;font-size:16px}
+#bot{background:linear-gradient(135deg,#7c3aed,#db2777);border:0}
+.tools{position:sticky;top:0;z-index:5;background:#0e0c22ee;padding:10px 0;backdrop-filter:blur(8px)}
+.char{border-radius:18px 6px 18px 6px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media(max-width:900px){.side{max-height:none}}
 </style>
 <div class="wrap">
 <header><h1>Animon</h1><div id="msg">Connecting...</div></header>
 <section id="lobby">
  <div class="lay">
   <main>
-   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><button id="tc" class="pri">Type Chart (x2 / x0.5)</button></div>
+   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A–Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="tc" class="pri">Type Chart (x2 / x0.5)</button></div>
    <div id="roster" class="grid"></div>
   </main>
   <aside class="side">
    <h2>Your Team <span id="count" style="color:var(--mute);font-weight:400"></span></h2>
-   <div id="slots" style="display:grid;gap:8px"></div>
    <input id="name" placeholder="Your name" maxlength="20">
    <div class="row"><button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button></div>
    <div class="row"><button id="create">Create room</button><input id="code" placeholder="Room code" size="7"><button id="join">Join</button></div>
    <button id="stop" class="ghost">Cancel search</button>
+   <div id="slots" style="display:grid;gap:8px"></div>
    <details><summary>Import / Export team</summary><div class="row" style="margin-top:8px"><input id="io" placeholder="goku:Moxie,naruto,..."><button id="imp">Import</button><button id="exp">Export</button></div></details>
   </aside>
  </div>
@@ -166,18 +178,42 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
 const mvStat=m=>`${m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —'} · Acc ${m.acc||'—'} · PP ${m.pp}`;
 const IMG={},NAMES={goku:'Son Goku',naruto:'Naruto Uzumaki',sasuke:'Sasuke Uchiha',luffy:'Monkey D. Luffy',zoro:'Roronoa Zoro',ichigo:'Ichigo Kurosaki',tanjiro:'Tanjiro Kamado',gray:'Gray Fullbuster',sukuna:'Ryomen Sukuna',gojo:'Satoru Gojo',dio:'Dio Brando',eren:'Eren Yeager',saber:'Artoria Pendragon',shinobu:'Shinobu Kochou',uta:'Uta',mob:'Shigeo Kageyama',itachi:'Itachi Uchiha',jinwoo:'Sung Jin-Woo',allmight:'Toshinori Yagi',gintoki:'Gintoki Sakata',rukia:'Rukia Kuchiki',madoka:'Madoka Kaname',gon:'Gon Freecss',killua:'Killua Zoldyck',yagami:'Light Yagami',lawliet:'L Lawliet',edward:'Edward Elric',mustang:'Roy Mustang',lelouch:'Lelouch Lamperouge',cc:'C.C.',denji:'Denji',power:'Power Chainsaw Man',frieren:'Frieren',fern:'Fern Frieren',asta:'Asta',yuno:'Yuno Black Clover',natsu:'Natsu Dragneel',erza:'Erza Scarlet',kaneki:'Ken Kaneki',touka:'Touka Kirishima',kirito:'Kirito',asuna:'Asuna Yuuki',yusuke:'Yusuke Urameshi',hiei:'Hiei',meliodas:'Meliodas',escanor:'Escanor',rimuru:'Rimuru Tempest',shion:'Shion Slime',megumin:'Megumin',aqua:'Aqua',okabe:'Rintarou Okabe',kurisu:'Kurisu Makise',usagi:'Usagi Tsukino',ami:'Ami Mizuno'};
-function face(id){const i=document.createElement('img');i.dataset.id=id;i.alt='';i.referrerPolicy='no-referrer';if(IMG[id])i.src=IMG[id];return i;}
+const HINT={};
+`Dragon Ball:goku vegeta gohan frieza piccolo|Naruto:naruto sasuke itachi kakashi madara hinata|One Piece:luffy zoro uta sanji ace shanks|Bleach:ichigo rukia aizen byakuya|Kimetsu:tanjiro shinobu nezuko zenitsu inosuke rengoku|One Punch:saitama genos|Fairy Tail:gray natsu erza|Jujutsu:sukuna gojo yuji megumi|JoJo:dio jotaro|Shingeki:eren levi mikasa|Fate:saber|Mob Psycho:mob|Solo Leveling:jinwoo|Hero Academia:allmight deku bakugo todoroki|Gintama:gintoki|Madoka:madoka|Hunter:gon killua hisoka kurapika|Death Note:yagami lawliet|Fullmetal:edward mustang|Code Geass:lelouch cc|Chainsaw:denji power makima|Frieren:frieren fern|Black Clover:asta yuno|Tokyo Ghoul:kaneki touka|Sword Art:kirito asuna|Yu Yu:yusuke hiei|Nanatsu:meliodas escanor|Slime:rimuru shion|Subarashii:megumin aqua|Steins:okabe kurisu|Sailor:usagi ami|SPY:anya yor|Re:Zero:emilia|InuYasha:inuyasha|Trigun:vash`.split('|').forEach(g=>{const n=g.lastIndexOf(':');g.slice(n+1).split(' ').forEach(i=>HINT[i]=g.slice(0,n).toLowerCase());});
+const query_=id=>(NAMES[id]||D.chars[id].name).replace(/ (Chainsaw Man|Black Clover|Slime)$/,'').replace(/^Fern Frieren$/,'Fern');
+function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
+function face(id){const i=document.createElement('img');i.dataset.id=id;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
+  i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=IMG[id]||blank(id);return i;}
+const paint=()=>{try{localStorage.setItem('img2',JSON.stringify(IMG))}catch{}document.querySelectorAll('img[data-id]').forEach(i=>{const u=IMG[i.dataset.id];if(u&&i.getAttribute('src')!==u)i.src=u;});};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let loading=false;
 async function images(){
-  try{Object.assign(IMG,JSON.parse(localStorage.getItem('img'))||{})}catch{}
+  if(loading)return;loading=true;
+  try{Object.assign(IMG,JSON.parse(localStorage.getItem('img2'))||{})}catch{}
+  paint();
   const ids=Object.keys(D.chars).filter(i=>!IMG[i]);
-  for(let n=0;n<ids.length;n+=10){
-    const part=ids.slice(n,n+10);
-    const query='{'+part.map(i=>i+':Page(perPage:1){characters(search:'+JSON.stringify(NAMES[i]||D.chars[i].name)+'){image{large}}}').join(' ')+'}';
-    try{const r=await(await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})})).json();
-      for(const i of part){const u=r.data?.[i]?.characters[0]?.image.large;if(u)IMG[i]=u;}}catch(e){console.warn('Images failed to load',e);}
+  for(let n=0;n<ids.length;n+=5){
+    const part=ids.slice(n,n+5);
+    const query='{'+part.map(i=>i+':Page(perPage:6){characters(search:'+JSON.stringify(query_(i))+',sort:FAVOURITES_DESC){image{large} media(perPage:4,sort:POPULARITY_DESC){nodes{title{romaji english}}}}}').join(' ')+'}';
+    for(let tries=0;tries<3;tries++){
+      try{const res=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+        if(res.status===429){await wait(20000);continue;}
+        const r=await res.json();
+        for(const i of part){const hit=r.data?.[i]?.characters.find(c=>c.media.nodes.some(m=>`${m.title.romaji} ${m.title.english}`.toLowerCase().includes(HINT[i])));
+          if(hit&&!hit.image.large.includes('default'))IMG[i]=hit.image.large;}
+        break;
+      }catch(e){await wait(5000);}
+    }
+    paint();await wait(800);
   }
-  try{localStorage.setItem('img',JSON.stringify(IMG))}catch{}
-  document.querySelectorAll('img[data-id]').forEach(i=>{if(IMG[i.dataset.id])i.src=IMG[i.dataset.id];});
+  // Backup source (MyAnimeList via Jikan) for anything still missing
+  for(const i of ids.filter(i=>!IMG[i])){
+    try{const r=await(await fetch('https://api.jikan.moe/v4/characters?limit=5&order_by=favorites&sort=desc&q='+encodeURIComponent(query_(i)))).json();
+      const u=r.data?.[0]?.images?.jpg?.image_url;if(u&&!u.includes('questionmark'))IMG[i]=u;}catch(e){}
+    paint();await wait(1200);
+  }
+  loading=false;
 }
 let ac;
 function beep(f,t=.12,type='square'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t);}catch{}}
@@ -192,10 +228,11 @@ function toggle(id){const n=inTeam(id);if(n>=0)team.splice(n,1);else if(team.len
 function setAb(id,ab){const n=inTeam(id);if(n>=0)team[n]=id+':'+ab;else pend[id]=ab;save();openDet(id);}
 function save(){try{localStorage.setItem('team',JSON.stringify(team))}catch{}roster();if(!$('modal').hidden&&det)openDet(det,true);}
 /* ---------- lobby ---------- */
+const total=c=>c.stats.reduce((a,b)=>a+b,0);
 function roster(){
-  const q=$('q').value.toLowerCase();
-  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>[c.name,...c.types,...c.abilities,...c.moves].join(' ').toLowerCase().includes(q)).map(c=>{
-    const on=inTeam(c.id)>=0,d=E('div','char'+(on?' on':''),`<div class="ph"></div><div><h3>${c.name}</h3><div class="tps">${c.types.map(pill).join('')}</div>${bars(c)}<div class="ab">Ability: <b>${abOf(c.id)}</b></div></div><button class="add">${on?'✓ In team':'+ Add'}</button>`);
+  const q=$('q').value.toLowerCase(),k=$('sort').value,val=c=>k==='t'?total(c):c.stats[k];
+  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>[c.name,...c.types,...c.abilities,...c.moves].join(' ').toLowerCase().includes(q)).sort((a,b)=>!k?0:k==='az'?a.name.localeCompare(b.name):val(b)-val(a)).map(c=>{
+    const on=inTeam(c.id)>=0,d=E('div','char'+(on?' on':''),`<div class="ph"></div><div><h3>${c.name}</h3><div class="tps">${c.types.map(pill).join('')}</div>${bars(c)}<div class="ab">Total: <b>${total(c)}</b></div><div class="ab">Ability: <b>${abOf(c.id)}</b></div></div><button class="add">${on?'✓ In team':'+ Add'}</button>`);
     d.style.cssText=cols(c);d.querySelector('.ph').append(face(c.id));
     d.querySelector('.add').onclick=e=>{e.stopPropagation();toggle(c.id);};
     d.onclick=()=>openDet(c.id);return d;
@@ -291,7 +328,7 @@ let fresh;connect();
 $('again').onclick=()=>out({t:'rematch'});
 const go=t=>{if(check())return say(check());out({t,team,name:$('name').value,code:$('code').value});};
 for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
-$('q').oninput=()=>D&&roster();
+$('q').oninput=$('sort').onchange=()=>D&&roster();
 $('stop').onclick=()=>{out({t:'leave'});say('Search cancelled.');};
 $('back').onclick=()=>{out({t:'leave'});show(false);say('Build a team of 5 characters.');};
 $('exp').onclick=()=>{$('io').value=team.join(',');$('io').select();};
