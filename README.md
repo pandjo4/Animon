@@ -1,3 +1,9 @@
-# Animon
-Local: `npm install && npm start`, then http://localhost:3000
-Render: New > Web Service > GitHub repo. Build `npm install`, Start `npm start`.
+# Animon Arena
+Anime-inspired turn-based battle game.
+
+## Run locally
+```bash
+npm install
+npm start
+```
+Deploy the repository to Render as a Node web service. Build command: `npm install`; start command: `npm start`.

@@ -321,7 +321,22 @@ yor|Yor Forger|Weapon/Poison|80,120,70,60,80,125|Critical Eye,Speedster,Desperat
 emilia|Emilia|Ice/Spirit|85,45,85,120,110,85|Purifying Body,Soul Link,Multiscale|Ul Huma;Frost Bind;Healing Crystal;Barrier
 inuyasha|Inuyasha|Beast/Wind|100,115,85,85,70,85|Berserker,Resilience,Regeneration|Wind Scar;Claw Rip;Zangetsu;Power Up
 kurapika|Kurapika|Weapon/Psychic|80,100,85,100,90,95|Sniper,Analytic,Iron Will|Chain Jail;Vorpal Strike;Deduction;Sage Healing
-vash|Vash the Stampede|Tech/Light|90,85,80,110,90,115|Sharpshooter,Emergency Exit,Protector|Jericho 941;Angel Arm;Electro Cannon;Mirage`;
+vash|Vash the Stampede|Tech/Light|90,85,80,110,90,115|Sharpshooter,Emergency Exit,Protector|Jericho 941;Angel Arm;Electro Cannon;Mirage
+light|Light Yagami|Psychic/Reality|75,45,70,120,110,85|Analytic,Magic Bounce,Clear Mind|Name Written;Kira Judgment;Manipulation;Deduction
+thorfinn|Thorfinn|Weapon/Martial|80,115,75,50,75,125|Quick Feet,Deadly Strike,Contrary|Vorpal Strike;Sword Flash;Linear Thrust;Counter Blow
+senku|Senku Ishigami|Tech/Psychic|75,35,75,125,120,85|Analytic,Clear Mind,Technician|Electro Cannon;Drone Swarm;Scientific Rebuttal;Phone Microwave
+reigen|Reigen Arataka|Psychic/Neutral|85,45,85,100,115,75|Magic Bounce,Unaware,Moody|Manipulation;Deduction;Flashbang;Barrier
+subaru|Subaru Natsuki|Time/Spirit|100,55,75,80,95,75|Emergency Exit,Regeneration,Iron Will|Time Leap;Reading Steiner;Spirit Focus;Handcuffs
+kaguya|Kaguya Shinomiya|Psychic/Light|80,35,75,115,120,80|Analytic,Magic Bounce,Competitive|Manipulation;Geass Command;Flashbang;Deduction
+joseph|Joseph Joestar|Martial/Spirit|95,100,85,70,90,100|Contrary,Analytic,Intimidate|Thunderbolt;Counter Blow;Flashbang;Power Up
+giorno|Giorno Giovanna|Nature/Reality|95,85,90,110,100,85|Regeneration,Magic Guard,Color Change|Life Siphon;Reality Warp;Healing Crystal;Forest Instinct
+spike|Spike Spiegel|Weapon/Martial|85,110,75,55,85,120|Quick Feet,Technician,Analytic|Knife Storm;Linear Thrust;Counter Blow;Flash Step
+kenshin|Himura Kenshin|Weapon/Martial|85,120,80,45,85,125|Speedster,Deadly Strike,Protector|Sword Flash;Vorpal Strike;Purgatory Slash;Parry
+korosensei|Koro-sensei|Beast/Light|100,90,85,115,115,130|Speedster,Multiscale,Regeneration|Instant Strike;Flash Step;Star Fall;Barrier
+saiki|Kusuo Saiki|Psychic/Reality|90,45,90,135,130,110|Magic Bounce,Unaware,Clear Mind|Psycho Wave;Reality Warp;Time Stop;Barrier
+rudeus|Rudeus Greyrat|Water/Earth|85,45,75,135,105,75|Technician,Clear Mind,Sharpshooter|Water Blade;Stone Spikes;Ice Make;Mana Burst
+akane|Akane Tsunemori|Psychic/Tech|85,55,85,100,115,90|Analytic,Clear Mind,Unaware|Deduction;Electro Cannon;Strategic Strike;Flashbang
+yato|Yato|Weapon/Spirit|90,110,75,85,90,115|Moxie,Speedster,Regeneration|Sword Flash;Spirit Gun;Flash Step;Life Siphon`;
 
 const moves={};for(const l of MOVES.split('\n')){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
 const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');const[first,...extra]=ability.split(',');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};}

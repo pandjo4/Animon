@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animon</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animon Arena</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap">
 <style>
 :root{--bg:#0e0c22;--panel:#1a1738;--panel2:#231f4a;--line:#3a3478;--ink:#f3f1ff;--mute:#a9a4d6;--hot:#ffcf3f;--good:#4ade80;--bad:#fb5b78}
@@ -121,13 +121,31 @@ h1{font-size:42px}.side h2{font-size:22px}
 .char{border-radius:18px 6px 18px 6px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 @media(max-width:900px){.side{max-height:none}}
+
+/* polished lobby and responsive controls */
+:root{--bg:#090d1b;--panel:#111a2d;--panel2:#1a2942;--line:#2b4264;--hot:#ffc857;--mute:#9eb0cc}
+body{background:radial-gradient(1000px 600px at 8% -10%,#244c8060,transparent),radial-gradient(900px 500px at 100% 0,#713a8b30,transparent),var(--bg)}
+.wrap{max-width:1400px;padding:22px}
+.side{background:linear-gradient(160deg,#17243b,#10182a);border-color:#344b6d;box-shadow:0 18px 50px #0005}
+.char{border:1px solid color-mix(in srgb,var(--c1) 60%,#26334a);box-shadow:0 6px 18px #0002}
+.char:hover{box-shadow:0 12px 28px color-mix(in srgb,var(--c1) 30%,transparent)}
+.char.on{border-color:var(--hot)}
+button{font-weight:700}
+button.pri{background:linear-gradient(120deg,#ffd36b,#ff9b54);box-shadow:0 5px 16px #ffad4a22}
+details{border:1px solid var(--line);border-radius:12px;padding:10px;background:#ffffff05}
+details summary{font-weight:800;letter-spacing:.2px}
+.sub{color:var(--mute);font-size:11px;line-height:1.5}
+#random{background:linear-gradient(120deg,#8b5cf6,#4f8cff);color:white;border:0}
+#filein{display:none}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.side{position:static;order:-1}.wrap{padding:10px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media(max-width:520px){header{gap:8px}h1{font-size:29px}.tools>*{width:100%}.grid{grid-template-columns:1fr}.row>*{min-width:0}.side{padding:11px}}
 </style>
 <div class="wrap">
 <header><h1>Animon</h1><div id="msg">Connecting...</div></header>
 <section id="lobby">
  <div class="lay">
   <main>
-   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A–Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="tc" class="pri">Type Chart (x2 / x0.5)</button></div>
+   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A–Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="tc" class="pri">Type Chart</button><button id="random" class="pri">Random Team</button></div>
    <div id="roster" class="grid"></div>
   </main>
   <aside class="side">
@@ -137,7 +155,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
    <div class="row"><button id="create">Create room</button><input id="code" placeholder="Room code" size="7"><button id="join">Join</button></div>
    <button id="stop" class="ghost">Cancel search</button>
    <div id="slots" style="display:grid;gap:8px"></div>
-   <details><summary>Import / Export team</summary><div class="row" style="margin-top:8px"><input id="io" placeholder="goku:Moxie,naruto,..."><button id="imp">Import</button><button id="exp">Export</button></div></details>
+   <details open><summary>Team tools · Import / Export</summary><div class="row" style="margin-top:8px"><button id="exp" class="pri">Download .txt</button><button id="pickfile">Import .txt</button><input id="filein" type="file" accept=".txt,.json,text/plain,application/json" hidden></div><div class="row"><input id="io" placeholder="Paste team code or exported text"><button id="imp">Import text</button></div><small class="sub">Export includes character IDs and selected abilities. Keep the .txt file to restore the exact team.</small></details>
   </aside>
  </div>
 </section>
@@ -179,7 +197,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
 const mvStat=m=>`${m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —'} · Acc ${m.acc||'—'} · PP ${m.pp}`;
 const IMG={},NAMES={goku:'Son Goku',naruto:'Naruto Uzumaki',sasuke:'Sasuke Uchiha',luffy:'Monkey D. Luffy',zoro:'Roronoa Zoro',ichigo:'Ichigo Kurosaki',tanjiro:'Tanjiro Kamado',gray:'Gray Fullbuster',sukuna:'Ryomen Sukuna',gojo:'Satoru Gojo',dio:'Dio Brando',eren:'Eren Yeager',saber:'Artoria Pendragon',shinobu:'Shinobu Kochou',uta:'Uta',mob:'Shigeo Kageyama',itachi:'Itachi Uchiha',jinwoo:'Sung Jin-Woo',allmight:'Toshinori Yagi',gintoki:'Gintoki Sakata',rukia:'Rukia Kuchiki',madoka:'Madoka Kaname',gon:'Gon Freecss',killua:'Killua Zoldyck',yagami:'Light Yagami',lawliet:'L Lawliet',edward:'Edward Elric',mustang:'Roy Mustang',lelouch:'Lelouch Lamperouge',cc:'C.C.',denji:'Denji',power:'Power Chainsaw Man',frieren:'Frieren',fern:'Fern Frieren',asta:'Asta',yuno:'Yuno Black Clover',natsu:'Natsu Dragneel',erza:'Erza Scarlet',kaneki:'Ken Kaneki',touka:'Touka Kirishima',kirito:'Kirito',asuna:'Asuna Yuuki',yusuke:'Yusuke Urameshi',hiei:'Hiei',meliodas:'Meliodas',escanor:'Escanor',rimuru:'Rimuru Tempest',shion:'Shion Slime',megumin:'Megumin',aqua:'Aqua',okabe:'Rintarou Okabe',kurisu:'Kurisu Makise',usagi:'Usagi Tsukino',ami:'Ami Mizuno'};
 const HINT={};
-`Dragon Ball:goku vegeta gohan frieza piccolo|Naruto:naruto sasuke itachi kakashi madara hinata|One Piece:luffy zoro uta sanji ace shanks|Bleach:ichigo rukia aizen byakuya|Kimetsu:tanjiro shinobu nezuko zenitsu inosuke rengoku|One Punch:saitama genos|Fairy Tail:gray natsu erza|Jujutsu:sukuna gojo yuji megumi|JoJo:dio jotaro|Shingeki:eren levi mikasa|Fate:saber|Mob Psycho:mob|Solo Leveling:jinwoo|Hero Academia:allmight deku bakugo todoroki|Gintama:gintoki|Madoka:madoka|Hunter:gon killua hisoka kurapika|Death Note:yagami lawliet|Fullmetal:edward mustang|Code Geass:lelouch cc|Chainsaw:denji power makima|Frieren:frieren fern|Black Clover:asta yuno|Tokyo Ghoul:kaneki touka|Sword Art:kirito asuna|Yu Yu:yusuke hiei|Nanatsu:meliodas escanor|Slime:rimuru shion|Subarashii:megumin aqua|Steins:okabe kurisu|Sailor:usagi ami|SPY:anya yor|Re:Zero:emilia|InuYasha:inuyasha|Trigun:vash`.split('|').forEach(g=>{const n=g.lastIndexOf(':');g.slice(n+1).split(' ').forEach(i=>HINT[i]=g.slice(0,n).toLowerCase());});
+`Dragon Ball:goku vegeta gohan frieza piccolo|Naruto:naruto sasuke itachi kakashi madara hinata|One Piece:luffy zoro uta sanji ace shanks|Bleach:ichigo rukia aizen byakuya|Kimetsu:tanjiro shinobu nezuko zenitsu inosuke rengoku|One Punch:saitama genos|Fairy Tail:gray natsu erza|Jujutsu:sukuna gojo yuji megumi|JoJo:dio jotaro|Shingeki:eren levi mikasa|Fate:saber|Mob Psycho:mob|Solo Leveling:jinwoo|Hero Academia:allmight deku bakugo todoroki|Gintama:gintoki|Madoka:madoka|Hunter:gon killua hisoka kurapika|Death Note:yagami lawliet|Fullmetal:edward mustang|Code Geass:lelouch cc|Chainsaw:denji power makima|Frieren:frieren fern|Black Clover:asta yuno|Tokyo Ghoul:kaneki touka|Sword Art:kirito asuna|Yu Yu:yusuke hiei|Nanatsu:meliodas escanor|Slime:rimuru shion|Subarashii:megumin aqua|Steins:okabe kurisu|Sailor:usagi ami|SPY:anya yor|Re:Zero:emilia|InuYasha:inuyasha|Trigun:vash`.split('|').forEach(g=>{const n=g.lastIndexOf(':');g.slice(n+1).split(' ').forEach(i=>HINT[i]=g.slice(0,n).toLowerCase());});Object.assign(HINT,{light:'death note',thorfinn:'vinland saga',senku:'dr stone',reigen:'mob psycho 100',subaru:'re zero',kaguya:'kaguya sama',joseph:'jojo',giorno:'jojo',spike:'cowboy bebop',kenshin:'rurouni kenshin',korosensei:'assassination classroom',saiki:'saiki kusuo',rudeus:'mushoku tensei',akane:'psycho pass',yato:'noragami'});
 const query_=id=>(NAMES[id]||D.chars[id].name).replace(/ (Chainsaw Man|Black Clover|Slime)$/,'').replace(/^Fern Frieren$/,'Fern');
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
@@ -331,10 +349,28 @@ for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
 $('q').oninput=$('sort').onchange=()=>D&&roster();
 $('stop').onclick=()=>{out({t:'leave'});say('Search cancelled.');};
 $('back').onclick=()=>{out({t:'leave'});show(false);say('Build a team of 5 characters.');};
-$('exp').onclick=()=>{$('io').value=team.join(',');$('io').select();};
-$('imp').onclick=()=>{
-  const t=$('io').value.split(',').map(x=>x.trim()).filter(Boolean);
-  if(t.length!==5||new Set(t.map(tid)).size!==5||!t.every(i=>Object.hasOwn(D.chars,tid(i))))return say('Invalid team: needs 5 different existing characters.');
-  team=t;save();say('Team imported.');
+function exportText(){
+  const payload={format:'ANIMON_TEAM',version:1,team:team.map(entry=>{const [id,ability]=entry.split(':');return {id,ability:ability||D.chars[id].ability};})};
+  return 'ANIMON TEAM EXPORT\\n'+JSON.stringify(payload,null,2)+'\\n';
+}
+function importText(raw){
+  let t;
+  try{
+    const clean=raw.trim().replace(/^ANIMON TEAM EXPORT\\s*/i,'');
+    if(clean.startsWith('{')){const obj=JSON.parse(clean);if(obj.format!=='ANIMON_TEAM'||!Array.isArray(obj.team))throw Error('Unknown export format');t=obj.team.map(x=>`${x.id}:${x.ability||D.chars[x.id]?.ability||''}`);}
+    else t=clean.split(/[\\n,]+/).map(x=>x.trim()).filter(Boolean);
+  }catch(e){say('Could not read this team file: '+e.message);return;}
+  if(t.length!==5||new Set(t.map(tid)).size!==5||!t.every(x=>{const c=D.chars[tid(x)],ab=x.split(':')[1];return c&&(!ab||c.abilities.includes(ab));}))return say('Invalid team: file must contain 5 different characters with valid abilities.');
+  team=t;save();say('Team imported successfully.');
+}
+$('exp').onclick=()=>{if(team.length!==5)return say('Build a full team before exporting.');const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animon-team.txt';a.click();URL.revokeObjectURL(url);$('io').value=exportText();say('Team export downloaded.');};
+$('imp').onclick=()=>importText($('io').value);
+$('pickfile').onclick=()=>$('filein').click();
+$('filein').onchange=async e=>{const f=e.target.files?.[0];if(f){importText(await f.text());e.target.value='';}};
+$('random').onclick=()=>{
+  if(!D)return;
+  const pool=Object.values(D.chars).slice().sort(()=>Math.random()-.5).slice(0,5);
+  team=pool.map(c=>c.id+':'+c.abilities[Math.floor(Math.random()*c.abilities.length)]);
+  save();say('Random team generated. Five characters, random abilities.');
 };
 </script></html>
