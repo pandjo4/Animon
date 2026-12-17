@@ -181,6 +181,7 @@ function state(b,logs,result){
   });
 }
 function start(x,y){
+  x.opp=y;y.opp=x;x.again=y.again=false;
   const p=[x,y].map(ws=>({ws,name:ws.name,team:ws.team.map(make),active:0}));
   p.forEach(s=>s.team.forEach(c=>Object.defineProperty(c,'team',{value:s.team})));
   const b={p,turn:1,need:[true,true],choice:[null,null],forced:false,over:false};
@@ -233,7 +234,22 @@ function resolve(b){
   if(b.turn>MAXT)return finish(b,logs,'draw');
   state(b,logs);
 }
+function player(sock){
+  return {sock,token:require('crypto').randomUUID(),get readyState(){return this.sock?this.sock.readyState:3},
+    send(raw){if(raw.startsWith('{"t":"state"'))this.last=raw;if(this.readyState===1)this.sock.send(raw);}};
+}
+const sessions=new Map();
+function rematch(p){
+  const o=p.opp;if(!o||p.b)return;
+  if(o.name==='Bot'&&!o.token){const n=bot();n.team=o.team;return start(p,n);}
+  if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Protivnik više nije dostupan.'});
+  p.again=true;
+  if(o.again)return start(o,p);
+  send(p,{t:'info',msg:'Čekam da protivnik prihvati revanš...'});send(o,{t:'info',msg:'Protivnik traži revanš. Klikni „Revanš“.'});
+}
 function leave(ws){
+  const o=ws.opp;ws.opp=null;
+  if(o&&o.opp===ws&&!ws.b&&o.token)send(o,{t:'info',msg:'Protivnik je otišao.'});
   if(waiting===ws)waiting=null;
   if(ws.code){rooms.delete(ws.code);ws.code=null;}
   const b=ws.b;
@@ -245,11 +261,22 @@ const server=http.createServer((req,res)=>{
   fs.createReadStream(path.join(__dirname,'index.html')).pipe(res);
 });
 const wss=new WebSocketServer({server,maxPayload:4096});
-wss.on('connection',ws=>{
-  send(ws,{t:'data',chars,moves,info:INFO,chart:CHART});
-  ws.on('message',raw=>{
+wss.on('connection',sock=>{
+  let ws=player(sock);sessions.set(ws.token,ws);
+  send(ws,{t:'data',chars,moves,info:INFO,chart:CHART,token:ws.token});
+  sock.on('message',raw=>{
     let m;try{m=JSON.parse(raw)}catch{return}
     if(!m)return;
+    if(m.t==='resume'){
+      const old=sessions.get(m.token);
+      if(!old||old===ws)return send(ws,{t:'gone'});
+      sessions.delete(ws.token);clearTimeout(old.gone);if(old.sock)old.sock.terminate();old.sock=sock;ws=old;
+      send(ws,{t:'resumed',token:ws.token});
+      if(ws.last&&(ws.b||ws.opp)){sock.send(ws.last);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
+        if(ws.b)send(ws.opp,{t:'info',msg:'Protivnik se vratio.'});}
+      return;
+    }
+    if(m.t==='rematch')return rematch(ws);
     if(m.t==='choice')return choose(ws,m);
     if(m.t==='leave')return leave(ws);
     if(!['search','create','join','bot'].includes(m.t)||ws.b)return;
@@ -268,7 +295,12 @@ wss.on('connection',ws=>{
       rooms.delete(code);host.code=null;start(host,ws);
     }
   });
-  ws.on('close',()=>leave(ws));
+  sock.on('close',()=>{
+    if(ws.sock!==sock)return;ws.sock=null;const p=ws;
+    if(!p.b&&(p===waiting||p.code))leave(p);
+    else if(p.b)send(p.opp,{t:'info',msg:'Protivnik je izgubio vezu. Ima 60 s da se vrati.'});
+    p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);},60000);
+  });
 });
 setInterval(()=>wss.clients.forEach(w=>w.ping()),30000);
 server.listen(process.env.PORT||3000);
