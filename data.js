@@ -62,7 +62,21 @@ Flashbang|Light|X|0|90|10|bln
 Psycho Wave|Psychic|S|90|100|15|spd-1:30
 Reality Warp|Reality|S|95|90|10|cnf20
 Star Fall|Cosmic|S|100|90|8|
-Life Siphon|Spirit|S|75|100|10|drain`;
+Life Siphon|Spirit|S|75|100|10|drain
+Sleep Talk|Neutral|X|0|0|10|talk
+Snore|Sound|S|80|100|15|snore
+Barrier|Psychic|X|0|0|8|shield
+Shadow Bind|Shadow|X|0|90|8|trap
+Mirage|Shadow|X|0|0|10|eva+1
+Smoke Screen|Fire|X|0|100|10|accu-1
+Menace|Demon|X|0|100|10|atk-2
+Armor Break|Tech|X|0|100|10|def-2
+Counter Blow|Martial|P|120|100|8|pr-1
+Frost Bind|Ice|S|60|95|10|chl40
+Shadow Fang|Shadow|P|90|100|15|
+Abyss Wave|Shadow|S|100|90|8|
+Fixed Cut|Weapon|P|0|95|8|fix80
+Soul Crush|Spirit|S|0|85|5|fix100`;
 
 // id|Ime|Tipovi|HP,ATK,DEF,SPA,SPD,SPE|Ability|napadi
 const CHARS=`goku|Goku|Martial/Energy|90,115,80,110,80,105|Berserker|Kamehameha;Ki Punch;Instant Strike;Power Up
@@ -83,12 +97,22 @@ saber|Saber|Divine/Light|95,100,100,95,90,70|Iron Will|Excalibur;Holy Slash;Aval
 genos|Genos|Tech/Fire|80,80,90,125,80,95|Sniper|Electro Cannon;Drone Swarm;Fireball Jutsu;Flashbang
 shinobu|Shinobu|Poison/Nature|70,70,70,95,95,130|Technician|Venom Sting;Virus;Life Siphon;Flashbang
 uta|Uta|Sound/Light|100,45,75,110,110,80|Natural Cure|Echo Burst;Lullaby;Sage Healing;Flashbang
-mob|Mob|Psychic/Spirit|85,50,75,130,100,90|Overpowered|Psycho Wave;Life Siphon;Reality Warp;Total Focus
+mob|Mob|Psychic/Spirit|85,50,75,130,100,90|Overpowered|Psycho Wave;Barrier;Reality Warp;Total Focus
+itachi|Itachi|Shadow/Fire|75,80,70,120,95,110|Clear Mind|Abyss Wave;Amaterasu;Mirage;Sharingan Gaze
+jinwoo|Sung Jinwoo|Shadow/Weapon|95,115,85,90,80,100|Moxie|Shadow Fang;Shadow Bind;Menace;Fixed Cut
+levi|Levi|Weapon/Wind|70,110,70,50,70,130|Sniper|Santoryu;Flying Slash;Smoke Screen;Fixed Cut
+allmight|All Might|Martial/Light|110,130,95,50,75,85|Intimidate|Counter Blow;Gum Pistol;Armor Break;Barrier
+gintoki|Gintoki|Neutral|140,100,85,70,100,35|Regeneration|Sleep Talk;Snore;Normal Punch;Sage Healing
+rukia|Rukia|Ice/Spirit|80,80,75,110,100,90|Unaware|Frost Bind;Ice Make;Soul Crush;Barrier
 madoka|Madoka|Cosmic/Reality|95,50,85,115,105,80|Magic Guard|Star Fall;Reality Warp;Avalon;Psycho Wave`;
 
 const moves={};for(const l of MOVES.split('\n')){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
 const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability,moves:m.split(';')};}
 // Dodatni abilityji koje igrač može izabrati umjesto osnovnog.
 const ALT={goku:'Moxie,Anger Point',vegeta:'Defiant,Competitive',naruto:'Soul Link,Moody',sasuke:'Sniper,Analytic',luffy:'Quick Feet,Contrary',zoro:'Sheer Force,Intimidate',ichigo:'Emergency Exit,Anger Point',tanjiro:'Clear Mind,Unaware',saitama:'Unaware,Sturdy',gray:'Color Change,Protector',sukuna:'Sheer Force,Aftermath',gojo:'Magic Bounce,Clear Mind',dio:'Analytic,Contrary',eren:'Aftermath,Emergency Exit',saber:'Protector,Defiant',genos:'Analytic,Quick Feet',shinobu:'Skill Link,Emergency Exit',uta:'Soul Link,Competitive',mob:'Moody,Color Change',madoka:'Magic Bounce,Multiscale'};
-for(const c of Object.values(chars))c.abilities=[c.ability,...ALT[c.id].split(',')];
-module.exports={CHART,moves,chars};
+for(const c of Object.values(chars))c.abilities=[c.ability,...(ALT[c.id]||'Protector,Analytic').split(',')];
+// [crit šansa %, crit množitelj]; ostali imaju 4% i x1.5
+const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6]};
+for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
+const INFO={Berserker:'+50% ATK ispod pola HP',Desperation:'+30% štete ispod 25% HP',Regeneration:'vraća 1/16 HP po krugu','Critical Eye':'+20% crit šanse',Resilience:'prima 20% manje štete',Moxie:'KO: +25% ATK',Momentum:'KO: +SPE',Adaptability:'jači STAB','Battle Armor':'ne prima crit','Purifying Body':'imun na Burn, Poison, Bleed, Seal',Vampirism:'liječi 25% nanesene štete',Multiscale:'pola štete iznad 75% HP',Intimidate:'na ulasku: protivnik -25% ATK, 2 kruga',Sturdy:'s punim HP preživi s 1 HP','Iron Will':'imun na Fear i Confusion',Sniper:'ignoriše 25% odbrane',Technician:'slabi potezi (do 60) x1.5','Natural Cure':'zamjena čisti status',Overpowered:'+20% štete','Magic Guard':'bez indirektne štete',Contrary:'obrće stat promjene','Clear Mind':'SPA i SPD ne mogu pasti','Soul Link':'25% liječenja ide saigraču','Anger Point':'na crit: +50% ATK','Emergency Exit':'ispod 25% HP sam izlazi (jednom)',Unaware:'ignoriše tuđe buffove','Quick Feet':'uz status +30% SPE','Skill Link':'maksimalan broj udaraca',Aftermath:'na KO oduzima 25% napadaču','Sheer Force':'+30% štete, bez dodatnih efekata',Moody:'svaki krug +25% i -25% nasumično','Color Change':'preuzima tip primljenog napada',Protector:'prvi primljeni napad x0.5',Analytic:'+30% ako je drugi igrao prvi',Defiant:'na pad stata: +50% ATK',Competitive:'na pad stata: +50% SPA','Magic Bounce':'odbija status poteze',Speedster:'+25% SPE','Deadly Strike':'jači crit'};
+module.exports={INFO,CHART,moves,chars};

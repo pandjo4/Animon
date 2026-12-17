@@ -1,7 +1,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
-const {CHART,moves,chars}=require('./data');
+const {CHART,moves,chars,INFO}=require('./data');
 const MAXT=50,STAB=1.5,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
-const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',bln:'Blind',fear:'Fear'};
+const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
 const has=(c,a)=>c.ability===a;
 
@@ -13,7 +13,7 @@ function validate(t){
 }
 function make(entry){
   const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
-  return {...c,ability:ab||c.ability,pct:{},intim:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
+  return {...c,ability:ab||c.ability,pct:{},intim:0,ev:0,ac:0,trap:0,chill:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
 }
 function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
@@ -38,6 +38,7 @@ function change(c,k,n,log,foe){
   return n;
 }
 function pct(c,k,v,log,foe){v=change(c,k,v,log,foe);if(!v)return;c.pct[k]=Math.min(1.5,(c.pct[k]||0)+v);log(`${c.name}: ${k.toUpperCase()} ${v>0?'+':''}${v*100}%`);}
+function stage(c,k,n,log,foe){n=change(c,k,n,log,foe);if(!n)return;c[k]=Math.max(-3,Math.min(3,c[k]+n));log(`${c.name}: ${k==='ev'?'Evasion':'Accuracy'} ${c[k]}`);}
 function boost(c,k,n,log,foe){
   n=change(c,k,n,log,foe);if(!n)return;
   const cur=c.mod&&c.mod.stat===k?c.mod.stage:0, s=Math.max(-3,Math.min(3,cur+n));
@@ -48,7 +49,7 @@ function inflict(c,st,log){
   if(c.status||c.hp<=0)return false;
   if(has(c,'Iron Will')&&(st==='fear'||st==='cnf'))return false;
   if(has(c,'Purifying Body')&&['brn','psn','bld','seal'].includes(st))return false;
-  c.status=st;c.tox=0;if(st==='slp')c.sleep=1+Math.floor(rnd(5));
+  c.status=st;c.tox=0;if(st==='chl')c.chill=2;if(st==='slp')c.sleep=1+Math.floor(rnd(5));
   log(`${c.name} dobija ${NAMES[st]}!`);return true;
 }
 function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} je poražen!`);c.status=c.mod=null;}}
@@ -58,7 +59,7 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Magic Guard'))hurt(c,d,log);};
 
 function enter(side,i,foe,log){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.pct={};old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} šalje: ${c.name}.`);
   const o=foe&&foe.team[foe.active];
   if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 kruga).`);}else if(n>0)pct(o,'atk',0.25,log);}
@@ -69,19 +70,32 @@ function attack(a,d,i,log){
   if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='seal'&&m.cat!=='P')))indirect(a,a.max/16,log);
 }
 function use(a,d,i,log){
-  if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} se budi.`);}else return log(`${a.name} spava.`);}
+  if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} se budi.`);}else if(!(i>=0&&['talk','snore'].includes(moves[a.moves[i]].fx)))return log(`${a.name} spava.`);}
   if(a.status==='frz'){if(chance(20)){a.status=null;log(`${a.name} se odmrznuo.`);}else return log(`${a.name} je zaleđen.`);}
   if(a.status==='par'&&chance(25))return log(`${a.name} je paralizovan i ne može se pomjeriti.`);
   if(a.status==='cnf'&&chance(20)){log(`${a.name} u konfuziji udara sebe!`);return hurt(a,a.max/10,log);}
-  const m=i<0?{name:'Struggle',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
+  if(a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='P')return log(`${a.name} je promrzao i ne može fizički napasti.`);
+  let m=i<0?{name:'Struggle',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
   if(i>=0)a.pp[i]--;
   log(`${a.name} koristi ${m.name}.`);
-  const fx=m.fx.split(' ')[0];
-  if(m.acc){const acc=m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0);if(!chance(acc))return log('Promašaj!'),m;}
+  let fx=m.fx.split(' ')[0];
+  if(fx==='talk'||fx==='snore'){
+    if(a.status!=='slp')return log('Ne uspijeva: lik ne spava.'),m;
+    if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Kroz san: ${m.name}.`);}
+  }
+  const was=a.prot;a.prot=false;
+  if(fx==='shield'){if(was&&chance(67))return log('Štit ne uspijeva.'),m;a.shield=a.prot=true;return log(`${a.name} se štiti.`),m;}
+  if(m.acc){const acc=(m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Unaware')?0:d.ev))));if(!chance(acc))return log('Promašaj!'),m;}
   if(fx==='heal')return heal(a,a.max/2,log),m;
   if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
+  if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
   if(d.hp<=0)return log('Nema mete.'),m;
-  if(m.cat==='X'){if(has(d,'Magic Bounce')){log('Magic Bounce vraća potez!');d=a;}if(!inflict(d,fx,log))log('Nema efekta.');return m;}
+  if(d.shield)return log(`${d.name} blokira napad štitom.`),m;
+  if(m.cat==='X'){if(has(d,'Magic Bounce')){log('Magic Bounce vraća potez!');d=a;}
+    const q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
+    if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
+    else if(fx==='trap'){d.trap=4;log(`${d.name} je zarobljen.`);}
+    else if(!inflict(d,fx,log))log('Nema efekta.');return m;}
   const guard=d.guard&&has(d,'Protector');d.guard=false;
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
@@ -100,7 +114,7 @@ function use(a,d,i,log){
       if(has(a,'Overpowered'))dmg*=1.2;
       if(has(a,'Technician')&&m.power<=60)dmg*=1.5;
       if(has(a,'Desperation')&&a.hp<a.max/4)dmg*=1.3;
-      if(!has(d,'Battle Armor')&&chance(has(a,'Critical Eye')?24:4)){dmg*=has(a,'Deadly Strike')?1.75:1.5;log('Kritični udarac!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
+      if(!has(d,'Battle Armor')&&chance(a.crit+(has(a,'Critical Eye')?20:0))){dmg*=a.critx+(has(a,'Deadly Strike')?0.25:0);log('Kritični udarac!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
     }
     if(guard)dmg*=0.5;
     if(has(d,'Resilience'))dmg*=0.8;
@@ -115,7 +129,7 @@ function use(a,d,i,log){
   log(`Šteta: ${total}.`);
   if(fx==='drain')heal(a,total/2,log);
   if(has(a,'Vampirism'))heal(a,total/4,log);
-  const s=fx.match(/^(brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
+  const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
   if(s&&!has(a,'Sheer Force')&&chance(+s[2]))inflict(d,s[1],log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
   if(db&&d.hp>0&&!has(a,'Sheer Force')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
@@ -130,6 +144,9 @@ function endTurn(c,log){
   if(c.status==='bld'||c.status==='seal')indirect(c,c.max/16,log);
   if(c.hp>0&&has(c,'Regeneration'))heal(c,c.max/16,log);
   if(c.intim>0)c.intim--;
+  if(c.trap>0){c.trap--;indirect(c,c.max/16,log);}
+  if(c.status==='chl'&&--c.chill<=0){c.status=null;log(`${c.name} se ugrijao.`);}
+  c.shield=false;
   if(c.hp>0&&has(c,'Moody')){const k=Object.keys(IDX).sort(()=>Math.random()-0.5);pct(c,k[0],0.25,log);pct(c,k[1],-0.25,log);}
 }
 function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Emergency Exit')||c.exited||c.hp<=0||c.hp>=c.max/4)return;
@@ -137,6 +154,16 @@ function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Em
   if(n!==undefined){c.exited=true;log(`${c.name}: Emergency Exit!`);enter(s,n,b.p[1-i],log);}});}
 
 const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
+function bot(){
+  const ids=Object.keys(chars).sort(()=>Math.random()-0.5).slice(0,5);
+  const ws={name:'Bot',team:ids,readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||!m.need||m.result)return;
+    setTimeout(()=>{const b=ws.b;if(!b||b.over)return;const s=b.p[ws.i],a=s.team[s.active],f=b.p[1-ws.i],d=f.team[f.active];
+      if(a.hp<=0)return choose(ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
+      const score=n=>{const v=moves[n];return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
+      const best=a.moves.map((n,i)=>({i,v:a.pp[i]>0?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
+      choose(ws,{kind:'move',i:best.i});},400);}};
+  return ws;
+}
 const rooms=new Map();let waiting=null;
 
 function timeout(b){
@@ -167,7 +194,7 @@ function choose(ws,c){
   const b=ws.b;if(!b||b.over)return;
   const i=ws.i,s=b.p[i],a=s.team[s.active];
   if(!b.need[i]||!c||!Number.isInteger(c.i))return;
-  if(c.kind==='switch'){if(!s.team[c.i]||c.i===s.active||s.team[c.i].hp<=0)return;}
+  if(c.kind==='switch'){if(a.hp>0&&a.trap>0)return;if(!s.team[c.i]||c.i===s.active||s.team[c.i].hp<=0)return;}
   else{
     if(b.forced||c.kind!=='move')return;
     if(a.pp.every(n=>n<=0))c.i=-1;else if(!(a.pp[c.i]>0))return;
@@ -176,13 +203,14 @@ function choose(ws,c){
   if(b.need.some(Boolean))return send(ws,{t:'wait'});
   resolve(b);
 }
+const prio=fx=>fx==='shield'?4:+(/^pr(-?\d)/.exec(fx)||[0,0])[1];
 function resolve(b){
   const logs=[],log=m=>logs.push(m),[x,y]=b.p;
   if(b.forced){b.p.forEach((s,i)=>{if(b.choice[i])enter(s,b.choice[i].i,b.p[1-i],log);});}
   else{
     log(`Krug ${b.turn}`);
     const acts=b.p.map((s,i)=>{const c=b.choice[i],a=s.team[s.active];
-      return {s,i,c,a,pr:c.kind==='switch'?6:(c.i>=0&&moves[a.moves[c.i]].fx==='pr1'?1:0),spe:stat(a,'spe'),r:Math.random()};});
+      return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
     b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
     acts.sort((p,q)=>q.pr-p.pr||q.spe-p.spe||p.r-q.r);
     for(const t of acts){
@@ -218,16 +246,17 @@ const server=http.createServer((req,res)=>{
 });
 const wss=new WebSocketServer({server,maxPayload:4096});
 wss.on('connection',ws=>{
-  send(ws,{t:'data',chars,moves});
+  send(ws,{t:'data',chars,moves,info:INFO,chart:CHART});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw)}catch{return}
     if(!m)return;
     if(m.t==='choice')return choose(ws,m);
     if(m.t==='leave')return leave(ws);
-    if(!['search','create','join'].includes(m.t)||ws.b)return;
+    if(!['search','create','join','bot'].includes(m.t)||ws.b)return;
     const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
     leave(ws);ws.team=m.team;ws.name=String(m.name||'Igrač').slice(0,20);
-    if(m.t==='search'){
+    if(m.t==='bot')start(ws,bot());
+    else if(m.t==='search'){
       if(waiting){const o=waiting;waiting=null;return start(o,ws);}
       waiting=ws;send(ws,{t:'info',msg:'Tražim protivnika...'});
     }else if(m.t==='create'){
