@@ -1,5 +1,6 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const {CHART,moves,chars,INFO}=require('./data');
+const images=require('./images');
 const MAXT=50,STAB=1.5,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
@@ -20,22 +21,22 @@ function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
   let p=c.pct[k]||0;if(skip)p=Math.min(0,p);v*=Math.max(0.25,1+p);
   if(k==='atk'&&c.intim>0)v*=0.75;
-  if(k==='spe'&&c.status&&has(c,'Quick Feet'))v*=1.3;
+  if(k==='spe'&&c.status&&has(c,'Adrenaline Rush'))v*=1.3;
   if(c.mod&&c.mod.stat===k&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=0.5;
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
-  if(k==='spe'){if(c.status==='par'&&!has(c,'Quick Feet'))v*=0.5;if(has(c,'Speedster'))v*=1.25;if(c.tailwind>0)v*=2;}
-  if(k==='atk'&&has(c,'Berserker')&&c.hp<c.max/2)v*=1.5;
+  if(k==='spe'){if(c.status==='par'&&!has(c,'Adrenaline Rush'))v*=0.5;if(has(c,'Flash Motion'))v*=1.25;if(c.tailwind>0)v*=2;}
+  if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
   return v;
 }
 const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(s.split(' ').includes(d)?2:w.split(' ').includes(d)?0.5:1)},1);
 
 // Only one stat stage change per character: a new one on another stat replaces the old one.
-// Returns the actual direction of change (0 if blocked); Defiant/Competitive react to the foe lowering stats.
+// Returns the actual direction of change (0 if blocked); Rival Fire/Pride Surge react to the foe lowering stats.
 function change(c,k,n,log,foe){
-  if(has(c,'Contrary'))n=-n;
-  if(n<0&&foe&&has(c,'Clear Mind')&&(k==='spa'||k==='spd'))return log(`${c.name}: Clear Mind prevents the drop.`),0;
-  if(n<0&&foe){if(has(c,'Defiant'))pct(c,'atk',0.5,log);if(has(c,'Competitive'))pct(c,'spa',0.5,log);}
+  if(has(c,'Twisted Fate'))n=-n;
+  if(n<0&&foe&&has(c,'Calm Flow')&&(k==='spa'||k==='spd'))return log(`${c.name}: Calm Flow prevents the drop.`),0;
+  if(n<0&&foe){if(has(c,'Rival Fire'))pct(c,'atk',0.5,log);if(has(c,'Pride Surge'))pct(c,'spa',0.5,log);}
   return n;
 }
 function pct(c,k,v,log,foe){v=change(c,k,v,log,foe);if(!v)return;c.pct[k]=Math.min(1.5,(c.pct[k]||0)+v);log(`${c.name}: ${k.toUpperCase()} ${v>0?'+':''}${v*100}%`);}
@@ -48,22 +49,22 @@ function boost(c,k,n,log,foe){
 }
 function inflict(c,st,log){
   if(c.status||c.hp<=0)return false;
-  if(has(c,'Iron Will')&&(st==='fear'||st==='cnf'))return false;
-  if(has(c,'Purifying Body')&&['brn','psn','bld','seal'].includes(st))return false;
+  if(has(c,'Unbroken Soul')&&(st==='fear'||st==='cnf'))return false;
+  if(has(c,'Holy Vessel')&&['brn','psn','bld','seal'].includes(st))return false;
   c.status=st;c.tox=0;if(st==='chl')c.chill=2;if(st==='slp')c.sleep=1+Math.floor(rnd(5));
   log(`${c.name} is afflicted with ${NAMES[st]}!`);return true;
 }
 function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;}}
 function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
-  if(has(c,'Soul Link')){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
-const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Magic Guard'))hurt(c,d,log);};
+  if(has(c,'Nakama Bond')){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
+const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
 function enter(side,i,foe,log){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} sends out ${c.name}.`);
   const o=foe&&foe.team[foe.active];
-  if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)pct(o,'atk',-0.25,log,true);}
+  if(o&&o.hp>0&&has(c,'Conqueror Aura')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)pct(o,'atk',-0.25,log,true);}
 }
 
 function attack(a,d,i,log,b,side){
@@ -76,17 +77,17 @@ function use(a,d,i,log,b,side){
   if(a.status==='par'&&chance(25))return log(`${a.name} is paralyzed and can't move.`);
   if(a.status==='cnf'&&chance(20)){log(`${a.name} hurt itself in confusion!`);return hurt(a,a.max/10,log);}
   if(a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='P')return log(`${a.name} is frostbitten and can't attack physically.`);
-  let m=i<0?{name:'Struggle',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
+  let m=i<0?{name:'Last Stand',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
   if(i>=0)a.pp[i]--;
   log(`${a.name} uses ${m.name}.`);
   let fx=m.fx.split(' ')[0];
   if(fx==='talk'||fx==='snore'){
     if(a.status!=='slp')return log('It failed: the user is not asleep.'),m;
-    if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Sleep Talk calls ${m.name}.`);}
+    if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Sleeping Swordplay calls ${m.name}.`);}
   }
   const was=a.prot;a.prot=false;
   if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
-  if(m.acc){const acc=(m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Unaware')?0:d.ev))));if(!chance(acc))return log('Missed!'),m;}
+  if(m.acc){const acc=(m.acc+(has(a,'Deadeye')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Poker Face')?0:d.ev))));if(!chance(acc))return log('Missed!'),m;}
   if(fx==='heal')return heal(a,a.max/2,log),m;
   if(fx==='lightfield'||fx==='darkfield'){
     b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:5};
@@ -94,61 +95,61 @@ function use(a,d,i,log,b,side){
   }
   if(fx==='trickroom'){
     b.trickRoom=b.trickRoom>0?0:5;
-    log(b.trickRoom>0?'Trick Room reverses Speed order for 5 turns!':'The distorted time field fades.');return m;
+    log(b.trickRoom>0?'Time Cage reverses Speed order for 5 turns!':'The distorted time field fades.');return m;
   }
   if(fx==='tailwind'){
     b.tailwind[side]=4;a.team.forEach(c=>c.tailwind=4);
-    log(`${a.name}'s team is carried by Tailwind! Speed doubled for 4 turns.`);return m;
+    log(`${a.name}'s team is carried by Sky Current! Speed doubled for 4 turns.`);return m;
   }
   if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
   if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
   if(d.hp<=0)return log('No target.'),m;
   if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
-  if(m.cat==='X'){if(has(d,'Magic Bounce')){log('Magic Bounce reflects the move!');d=a;}
+  if(m.cat==='X'){if(has(d,'Mirror Counter')){log('Mirror Counter reflects the move!');d=a;}
     const q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
     if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
     else if(fx==='trap'){d.trap=4;log(`${d.name} is trapped.`);}
-    else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Perish! Switch out before the third end-of-turn countdown.`);}
+    else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Death Mark! Switch out before the third end-of-turn countdown.`);}
     else if(!inflict(d,fx,log))log('No effect.');return m;}
-  const guard=d.guard&&has(d,'Protector');d.guard=false;
+  const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
-  if(h)hits=has(a,'Skill Link')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
+  if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
   const e=eff(m.type,d);const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;
   for(;n<hits&&d.hp>0;n++){
     let dmg;
     if(fx.startsWith('fix'))dmg=+fx.slice(3)*arenaBoost;
     else{
-      const A=stat(a,phys?'atk':'spa',has(d,'Unaware'));let D=stat(d,phys?'def':'spd',has(a,'Unaware'));
-      if(has(a,'Sheer Force'))D/=1.3;
-      if(has(a,'Analytic')&&d.acted)D/=1.3;
-      if(has(a,'Sniper'))D*=0.75;
+      const A=stat(a,phys?'atk':'spa',has(d,'Poker Face'));let D=stat(d,phys?'def':'spd',has(a,'Poker Face'));
+      if(has(a,'Brute Impact'))D/=1.3;
+      if(has(a,'Mastermind')&&d.acted)D/=1.3;
+      if(has(a,'Weak Point'))D*=0.75;
       dmg=((22*m.power*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
-      if(a.types.includes(m.type))dmg*=STAB*(has(a,'Adaptability')?1.25:1);
-      if(has(a,'Overpowered'))dmg*=1.2;
-      if(has(a,'Technician')&&m.power<=60)dmg*=1.5;
-      if(has(a,'Desperation')&&a.hp<a.max/4)dmg*=1.3;
-      if(!has(d,'Battle Armor')&&chance(a.crit+(has(a,'Critical Eye')?20:0))){dmg*=a.critx+(has(a,'Deadly Strike')?0.25:0);log('Critical hit!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
+      if(a.types.includes(m.type))dmg*=STAB*(has(a,'Style Mastery')?1.25:1);
+      if(has(a,'Plot Armor'))dmg*=1.2;
+      if(has(a,'Precise Form')&&m.power<=60)dmg*=1.5;
+      if(has(a,'Last Resolve')&&a.hp<a.max/4)dmg*=1.3;
+      if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))pct(d,'atk',0.5,log);}
     }
     if(guard&&n===0)dmg*=0.5;
-    if(has(d,'Resilience'))dmg*=0.8;
-    if(has(d,'Multiscale')&&d.hp>d.max*0.75)dmg*=0.5;
-    if(has(d,'Sturdy')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
+    if(has(d,'Iron Body'))dmg*=0.8;
+    if(has(d,'Limitless Veil')&&d.hp>d.max*0.75)dmg*=0.5;
+    if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
     const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;
   }
-  if(d.hp&&total&&has(d,'Color Change'))d.types=[m.type];
+  if(d.hp&&total&&has(d,'Mimic Essence'))d.types=[m.type];
   if(hits>1)log(`Hits: ${n}.`);
   if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Arena!`);
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
   if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
   log(`Damage: ${total}.`);
   if(fx==='drain')heal(a,total/2,log);
-  if(has(a,'Vampirism'))heal(a,total/4,log);
+  if(has(a,'Crimson Feast'))heal(a,total/4,log);
   const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
-  if(s&&!has(a,'Sheer Force')&&chance(+s[2]))inflict(d,s[1],log);
+  if(s&&!has(a,'Brute Impact')&&chance(+s[2]))inflict(d,s[1],log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
-  if(db&&d.hp>0&&!has(a,'Sheer Force')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
-  if(!d.hp){if(has(a,'Moxie'))pct(a,'atk',0.25,log);if(has(a,'Momentum'))boost(a,'spe',1,log);if(has(d,'Aftermath'))indirect(a,a.max/4,log);}
+  if(db&&d.hp>0&&!has(a,'Brute Impact')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
+  if(!d.hp){if(has(a,'Bloodlust'))pct(a,'atk',0.25,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
   return m;
 }
 
@@ -157,16 +158,16 @@ function endTurn(c,log){
   if(c.status==='brn')indirect(c,c.max/8,log);
   if(c.status==='psn')indirect(c,c.max*(++c.tox)/16,log);
   if(c.status==='bld'||c.status==='seal')indirect(c,c.max/16,log);
-  if(c.hp>0&&has(c,'Regeneration'))heal(c,c.max/16,log);
+  if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/16,log);
   if(c.intim>0)c.intim--;
   if(c.trap>0){c.trap--;indirect(c,c.max/16,log);}
   if(c.status==='chl'&&--c.chill<=0){c.status=null;log(`${c.name} warmed up.`);}
   c.shield=false;
-  if(c.hp>0&&has(c,'Moody')){const k=Object.keys(IDX).sort(()=>Math.random()-0.5);pct(c,k[0],0.25,log);pct(c,k[1],-0.25,log);}
+  if(c.hp>0&&has(c,'Chaos Heart')){const k=Object.keys(IDX).sort(()=>Math.random()-0.5);pct(c,k[0],0.25,log);pct(c,k[1],-0.25,log);}
 }
-function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Emergency Exit')||c.exited||c.hp<=0||c.hp>=c.max/4)return;
+function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Tactical Retreat')||c.exited||c.hp<=0||c.hp>=c.max/4)return;
   const n=s.team.map((x,j)=>j).filter(j=>j!==s.active&&s.team[j].hp>0).sort((p,q)=>s.team[q].hp-s.team[p].hp)[0];
-  if(n!==undefined){c.exited=true;log(`${c.name}: Emergency Exit!`);enter(s,n,b.p[1-i],log);}});}
+  if(n!==undefined){c.exited=true;log(`${c.name}: Tactical Retreat!`);enter(s,n,b.p[1-i],log);}});}
 
 const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
 function bot(){
@@ -186,13 +187,15 @@ function timeout(b){
     if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
     else choose(s.ws,{kind:'move',i:Math.max(0,a.pp.findIndex(n=>n>0))});});
 }
+const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish});
+const left=s=>s.team.filter(c=>c.hp>0).length;
 function state(b,logs,result){
   clearTimeout(b.timer);if(!result)b.timer=setTimeout(()=>timeout(b),60000);
   b.p.forEach((s,i)=>{
     const o=b.p[1-i],f=o.team[o.active];
     send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],you:{active:s.active,team:s.team},
-      foe:{name:o.name,left:o.team.filter(c=>c.hp>0).length,c:{name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish}}});
+      foe:{name:o.name,left:left(o),c:pub(f)}});
   });
 }
 function start(x,y){
@@ -221,8 +224,9 @@ function choose(ws,c){
 }
 const prio=fx=>fx==='shield'?4:+(/^pr(-?\d)/.exec(fx)||[0,0])[1];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-function broadcastHP(b){b.p.forEach((s,i)=>{const a=s.team[s.active],f=b.p[1-i].team[b.p[1-i].active];send(s.ws,{t:'anim',you:{name:a.name,hp:a.hp,max:a.max},foe:{name:f.name,hp:f.hp,max:f.max}});});}
+function broadcastHP(b){b.p.forEach((s,i)=>{const o=b.p[1-i];send(s.ws,{t:'anim',you:s.team[s.active],foe:{name:o.name,left:left(o),c:pub(o.team[o.active])}});});}
 async function resolve(b){
+  clearTimeout(b.timer);
   const logs=[],log=m=>logs.push(m),[x,y]=b.p;
   if(b.forced){b.p.forEach((s,i)=>{if(b.choice[i])enter(s,b.choice[i].i,b.p[1-i],log);});}
   else{
@@ -235,16 +239,17 @@ async function resolve(b){
       const foe=b.p[1-t.i];
       if(t.c.kind==='switch')enter(t.s,t.c.i,foe,log);
       else if(t.a.hp>0&&t.s.team[t.s.active]===t.a)attack(t.a,foe.team[foe.active],t.c.i,log,b,t.i);
-      t.a.acted=true;exits(b,log);broadcastHP(b);await pause(550);
+      t.a.acted=true;exits(b,log);broadcastHP(b);await pause(1100);
+      if(b.over)return;
     }
     b.p.forEach(s=>endTurn(s.team[s.active],log));
     // Countdown is checked after both actions; switching clears the mark before this point.
     const marked=b.p.map((s,i)=>({s,i,c:s.team[s.active]})).filter(x=>x.c.hp>0&&x.c.perish>0)
       .sort((a,z)=>b.trickRoom>0?stat(a.c,'spe')-stat(z.c,'spe'):stat(z.c,'spe')-stat(a.c,'spe'));
-    for(const x of marked){x.c.perish--;log(`${x.c.name}: Perish countdown ${x.c.perish}.`);if(x.c.perish===0){log(`${x.c.name} is claimed by the Perish mark!`);hurt(x.c,x.c.hp,log);}}
+    for(const x of marked){x.c.perish--;log(`${x.c.name}: Death Mark countdown ${x.c.perish}.`);if(x.c.perish===0){log(`${x.c.name} is claimed by the Death Mark mark!`);hurt(x.c,x.c.hp,log);}}
     if(b.arena&&--b.arena.turns<=0){log(`${b.arena.kind} Arena fades.`);b.arena=null;}
-    if(b.trickRoom>0&&--b.trickRoom===0)log('Trick Room fades.');
-    b.p.forEach((s,i)=>{if(b.tailwind[i]>0&&--b.tailwind[i]===0){s.team.forEach(c=>c.tailwind=0);log(`${s.name}'s Tailwind fades.`);}});
+    if(b.trickRoom>0&&--b.trickRoom===0)log('Time Cage fades.');
+    b.p.forEach((s,i)=>{if(b.tailwind[i]>0&&--b.tailwind[i]===0){s.team.forEach(c=>c.tailwind=0);log(`${s.name}'s Sky Current fades.`);}});
     exits(b,log);
   }
   b.choice=[null,null];
@@ -287,7 +292,7 @@ const server=http.createServer((req,res)=>{
 const wss=new WebSocketServer({server,maxPayload:4096});
 wss.on('connection',sock=>{
   let ws=player(sock);sessions.set(ws.token,ws);
-  send(ws,{t:'data',chars,moves,info:INFO,chart:CHART,token:ws.token});
+  send(ws,{t:'data',images:images.urls,chars,moves,info:INFO,chart:CHART,token:ws.token});
   sock.on('message',raw=>{
     let m;try{m=JSON.parse(raw)}catch{return}
     if(!m)return;
@@ -328,3 +333,4 @@ wss.on('connection',sock=>{
 });
 setInterval(()=>wss.clients.forEach(w=>w.ping()),30000);
 server.listen(process.env.PORT||3000);
+images.fill(chars,()=>wss.clients.forEach(w=>send(w,{t:'images',images:images.urls})));
