@@ -231,7 +231,46 @@ Ul Huma|Ice|S|100|90|10|frz20
 Wind Scar|Wind|S|105|90|8|
 Chain Jail|Weapon|X|0|90|8|trap
 Angel Arm|Light|S|130|75|5|
-Jericho 941|Tech|P|30|95|10|hit2-5`;
+Jericho 941|Tech|P|30|95|10|hit2-5\nLight Arena|Light|X|0|0|5|lightfield
+Light Field|Light|X|0|0|5|lightfield
+Dark Arena|Shadow|X|0|0|5|darkfield
+Dark Field|Shadow|X|0|0|5|darkfield
+Trick Order|Time|X|0|0|5|trickroom
+Temporal Reversal|Time|X|0|0|5|trickroom
+Tailwind|Wind|X|0|0|5|tailwind
+Gale Formation|Wind|X|0|0|5|tailwind
+Perish Strategy|Shadow|X|0|90|5|perish
+Perish Decree|Shadow|X|0|90|5|perish
+Perish Curse|Demon|X|0|90|5|perish
+Yata Mirror|Light|X|0|0|10|shield
+Laser Barrage|Light|S|80|100|15|
+Light Speed Kick|Light|P|90|100|10|
+Femto's Gaze|Shadow|S|70|100|15|fear30
+Crimson Eclipse|Shadow|S|100|90|8|
+Rebirth|Divine|X|0|0|5|heal
+Time Skip|Time|P|70|100|10|pr2
+Vital Point|Weapon|P|85|95|10|
+Shadow Possession|Shadow|X|0|85|10|par
+Shadow Stitch|Shadow|P|75|100|15|
+Tactical Pause|Psychic|X|0|0|8|+spd2
+Gale Scythe|Wind|S|85|100|12|
+Wind Scythe|Wind|S|75|100|15|
+Cyclone|Wind|S|100|85|8|
+Fierce Wings|Wind|P|80|100|15|
+Feather Barrage|Wind|P|25|90|10|hit2-5
+Sky Dive|Wind|P|90|95|10|
+The Goal of All Life|Shadow|S|120|75|5|
+Grasp Heart|Shadow|X|0|90|8|seal50
+Dark Wisdom|Shadow|X|0|0|8|+spa2
+Jashin Ritual|Demon|P|80|100|10|drain
+Scythe Waltz|Weapon|P|95|95|10|
+Decay|Poison|P|90|100|10|psn30
+Disintegration Wave|Demon|S|110|85|8|
+Tenko's Rage|Demon|X|0|0|8|+atk2
+Sound Breathing|Sound|P|85|100|12|
+Explosive Beads|Fire|S|90|95|10|
+Flashy Strike|Light|P|100|90|8|
+`;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
 const CHARS=`goku|Goku|Martial/Energy|90,115,80,110,80,105|Berserker|Kamehameha;Ki Punch;Instant Strike;Power Up
@@ -262,7 +301,6 @@ rukia|Rukia|Ice/Spirit|80,80,75,110,100,90|Unaware|Frost Bind;Ice Make;Soul Crus
 madoka|Madoka|Cosmic/Reality|95,50,85,115,105,80|Magic Guard|Star Fall;Reality Warp;Avalon;Psycho Wave
 gon|Gon Freecss|Martial/Nature|95,115,85,70,75,95|Momentum,Deadly Strike,Anger Point|Jajanken Rock;Jajanken Paper;Jajanken Scissors;Forest Instinct
 killua|Killua Zoldyck|Lightning/Shadow|70,100,65,95,75,130|Speedster,Critical Eye,Quick Feet|Thunderbolt;Godspeed;Claw Rip;Rhythm Echo
-yagami|Light Yagami|Shadow/Reality|75,50,70,125,110,90|Analytic,Competitive,Magic Guard|Name Written;Kira Judgment;God of New World;Manipulation
 lawliet|L Lawliet|Psychic/Neutral|85,65,90,105,110,85|Analytic,Unaware,Clear Mind|Deduction;Capoeira Kick;Handcuffs;Sugar Rush
 edward|Edward Elric|Earth/Tech|85,100,90,100,80,85|Adaptability,Sheer Force,Defiant|Stone Spikes;Automail Blade;Transmute Wall;Earth Fist
 mustang|Roy Mustang|Fire/Tech|80,60,75,130,95,80|Sharpshooter,Desperation,Sniper|Snap Ignition;Flame Alchemy;Oxygen Control;Pyrotechnic Smoke
@@ -336,7 +374,17 @@ korosensei|Koro-sensei|Beast/Light|100,90,85,115,115,130|Speedster,Multiscale,Re
 saiki|Kusuo Saiki|Psychic/Reality|90,45,90,135,130,110|Magic Bounce,Unaware,Clear Mind|Psycho Wave;Reality Warp;Time Stop;Barrier
 rudeus|Rudeus Greyrat|Water/Earth|85,45,75,135,105,75|Technician,Clear Mind,Sharpshooter|Water Blade;Stone Spikes;Ice Make;Mana Burst
 akane|Akane Tsunemori|Psychic/Tech|85,55,85,100,115,90|Analytic,Clear Mind,Unaware|Deduction;Electro Cannon;Strategic Strike;Flashbang
-yato|Yato|Weapon/Spirit|90,110,75,85,90,115|Moxie,Speedster,Regeneration|Sword Flash;Spirit Gun;Flash Step;Life Siphon`;
+yato|Yato|Weapon/Spirit|90,110,75,85,90,115|Moxie,Speedster,Regeneration|Sword Flash;Spirit Gun;Flash Step;Life Siphon
+kizaru|Borsalino (Kizaru)|Light/Space|90,85,85,115,105,110|Speedster,Sharpshooter,Multiscale|Yata Mirror;Light Arena;Laser Barrage;Light Speed Kick
+griffith|Griffith|Shadow/Divine|85,75,80,120,110,105|Magic Bounce,Analytic,Iron Will|Femto's Gaze;Dark Arena;Crimson Eclipse;Rebirth
+hit|Hit|Time/Weapon|85,110,90,95,90,105|Speedster,Technician,Analytic|Time Skip;Trick Order;Vital Point;Flash Step
+shikamaru|Shikamaru Nara|Shadow/Psychic|90,55,95,90,115,65|Analytic,Clear Mind,Unaware|Shadow Possession;Trick Order;Shadow Stitch;Tactical Pause
+temari|Temari|Wind|80,75,75,105,90,100|Sharpshooter,Speedster,Technician|Gale Scythe;Tailwind;Wind Scythe;Cyclone
+hawks|Keigo Takami (Hawks)|Wind/Weapon|80,85,75,95,85,125|Speedster,Quick Feet,Sharpshooter|Fierce Wings;Tailwind;Feather Barrage;Sky Dive
+ainz|Ainz Ooal Gown|Shadow/Spirit|110,55,105,130,125,55|Magic Guard,Iron Will,Resilience|The Goal of All Life;Perish Decree;Grasp Heart;Dark Wisdom
+hidan|Hidan|Demon/Weapon|105,100,100,55,95,75|Regeneration,Resilience,Aftermath|Jashin Ritual;Perish Curse;Scythe Waltz;Immortal Body
+shigaraki|Tomura Shigaraki|Demon/Poison|95,115,85,105,80,90|Aftermath,Sheer Force,Resilience|Decay;Dark Field;Disintegration Wave;Tenko's Rage
+tengen|Tengen Uzui|Sound/Light|90,110,80,70,85,115|Speedster,Deadly Strike,Technician|Sound Breathing;Light Field;Explosive Beads;Flashy Strike`;
 
 const moves={};for(const l of MOVES.split('\n')){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
 const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');const[first,...extra]=ability.split(',');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};}

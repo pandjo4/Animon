@@ -8,12 +8,13 @@ const has=(c,a)=>c.ability===a;
 function validate(t){
   if(!Array.isArray(t)||t.length!==5)return 'A team must have exactly 5 characters.';
   if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'The same character cannot appear twice.';
+  if(new Set(t.map(x=>chars[String(x).split(':')[0]]?.name.toLowerCase())).size!==5)return 'The same character cannot appear twice (duplicate name).';
   const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||(ab!==undefined&&!chars[k].abilities.includes(ab));});
   return bad===undefined?null:'Unknown character on team.';
 }
 function make(entry){
   const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
-  return {...c,ability:ab||c.ability,pct:{},intim:0,ev:0,ac:0,trap:0,chill:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
+  return {...c,ability:ab||c.ability,pct:{},intim:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
 }
 function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
@@ -23,7 +24,7 @@ function stat(c,k,skip){
   if(c.mod&&c.mod.stat===k&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=0.5;
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
-  if(k==='spe'){if(c.status==='par'&&!has(c,'Quick Feet'))v*=0.5;if(has(c,'Speedster'))v*=1.25;}
+  if(k==='spe'){if(c.status==='par'&&!has(c,'Quick Feet'))v*=0.5;if(has(c,'Speedster'))v*=1.25;if(c.tailwind>0)v*=2;}
   if(k==='atk'&&has(c,'Berserker')&&c.hp<c.max/2)v*=1.5;
   return v;
 }
@@ -59,17 +60,17 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Magic Guard'))hurt(c,d,log);};
 
 function enter(side,i,foe,log){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} sends out ${c.name}.`);
   const o=foe&&foe.team[foe.active];
   if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)pct(o,'atk',-0.25,log,true);}
 }
 
-function attack(a,d,i,log){
-  const m=use(a,d,i,log);
+function attack(a,d,i,log,b,side){
+  const m=use(a,d,i,log,b,side);
   if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='seal'&&m.cat!=='P')))indirect(a,a.max/16,log);
 }
-function use(a,d,i,log){
+function use(a,d,i,log,b,side){
   if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} wakes up.`);}else if(!(i>=0&&['talk','snore'].includes(moves[a.moves[i]].fx)))return log(`${a.name} is fast asleep.`);}
   if(a.status==='frz'){if(chance(20)){a.status=null;log(`${a.name} thawed out.`);}else return log(`${a.name} is frozen solid.`);}
   if(a.status==='par'&&chance(25))return log(`${a.name} is paralyzed and can't move.`);
@@ -87,6 +88,18 @@ function use(a,d,i,log){
   if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
   if(m.acc){const acc=(m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Unaware')?0:d.ev))));if(!chance(acc))return log('Missed!'),m;}
   if(fx==='heal')return heal(a,a.max/2,log),m;
+  if(fx==='lightfield'||fx==='darkfield'){
+    b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:5};
+    log(`${b.arena.kind} Arena surrounds the battlefield for 5 turns!`);return m;
+  }
+  if(fx==='trickroom'){
+    b.trickRoom=b.trickRoom>0?0:5;
+    log(b.trickRoom>0?'Trick Room reverses Speed order for 5 turns!':'The distorted time field fades.');return m;
+  }
+  if(fx==='tailwind'){
+    b.tailwind[side]=4;a.team.forEach(c=>c.tailwind=4);
+    log(`${a.name}'s team is carried by Tailwind! Speed doubled for 4 turns.`);return m;
+  }
   if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
   if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
   if(d.hp<=0)return log('No target.'),m;
@@ -95,21 +108,22 @@ function use(a,d,i,log){
     const q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
     if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
     else if(fx==='trap'){d.trap=4;log(`${d.name} is trapped.`);}
+    else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Perish! Switch out before the third end-of-turn countdown.`);}
     else if(!inflict(d,fx,log))log('No effect.');return m;}
   const guard=d.guard&&has(d,'Protector');d.guard=false;
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Skill Link')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
-  const e=eff(m.type,d);let total=0,n=0;
+  const e=eff(m.type,d);const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;
   for(;n<hits&&d.hp>0;n++){
     let dmg;
-    if(fx.startsWith('fix'))dmg=+fx.slice(3);
+    if(fx.startsWith('fix'))dmg=+fx.slice(3)*arenaBoost;
     else{
       const A=stat(a,phys?'atk':'spa',has(d,'Unaware'));let D=stat(d,phys?'def':'spd',has(a,'Unaware'));
       if(has(a,'Sheer Force'))D/=1.3;
       if(has(a,'Analytic')&&d.acted)D/=1.3;
       if(has(a,'Sniper'))D*=0.75;
-      dmg=((22*m.power*A/D)/50+2)*e*(0.85+rnd(0.15));
+      dmg=((22*m.power*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
       if(a.types.includes(m.type))dmg*=STAB*(has(a,'Adaptability')?1.25:1);
       if(has(a,'Overpowered'))dmg*=1.2;
       if(has(a,'Technician')&&m.power<=60)dmg*=1.5;
@@ -124,6 +138,7 @@ function use(a,d,i,log){
   }
   if(d.hp&&total&&has(d,'Color Change'))d.types=[m.type];
   if(hits>1)log(`Hits: ${n}.`);
+  if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Arena!`);
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
   if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
   log(`Damage: ${total}.`);
@@ -175,16 +190,16 @@ function state(b,logs,result){
   clearTimeout(b.timer);if(!result)b.timer=setTimeout(()=>timeout(b),60000);
   b.p.forEach((s,i)=>{
     const o=b.p[1-i],f=o.team[o.active];
-    send(s.ws,{t:'state',turn:b.turn,log:logs,result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
+    send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],you:{active:s.active,team:s.team},
-      foe:{name:o.name,left:o.team.filter(c=>c.hp>0).length,c:{name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability}}});
+      foe:{name:o.name,left:o.team.filter(c=>c.hp>0).length,c:{name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish}}});
   });
 }
 function start(x,y){
   x.opp=y;y.opp=x;x.again=y.again=false;
   const p=[x,y].map(ws=>({ws,name:ws.name,team:ws.team.map(make),active:0}));
   p.forEach(s=>s.team.forEach(c=>Object.defineProperty(c,'team',{value:s.team})));
-  const b={p,turn:1,need:[true,true],choice:[null,null],forced:false,over:false};
+  const b={p,turn:1,need:[true,true],choice:[null,null],forced:false,over:false,arena:null,trickRoom:0,tailwind:[0,0]};
   const logs=[],log=m=>logs.push(m);
   p.forEach((s,i)=>{s.ws.b=b;s.ws.i=i;});
   enter(p[0],0,null,log);enter(p[1],0,p[0],log);
@@ -205,7 +220,9 @@ function choose(ws,c){
   resolve(b);
 }
 const prio=fx=>fx==='shield'?4:+(/^pr(-?\d)/.exec(fx)||[0,0])[1];
-function resolve(b){
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function broadcastHP(b){b.p.forEach((s,i)=>{const a=s.team[s.active],f=b.p[1-i].team[b.p[1-i].active];send(s.ws,{t:'anim',you:{name:a.name,hp:a.hp,max:a.max},foe:{name:f.name,hp:f.hp,max:f.max}});});}
+async function resolve(b){
   const logs=[],log=m=>logs.push(m),[x,y]=b.p;
   if(b.forced){b.p.forEach((s,i)=>{if(b.choice[i])enter(s,b.choice[i].i,b.p[1-i],log);});}
   else{
@@ -213,14 +230,21 @@ function resolve(b){
     const acts=b.p.map((s,i)=>{const c=b.choice[i],a=s.team[s.active];
       return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
     b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
-    acts.sort((p,q)=>q.pr-p.pr||q.spe-p.spe||p.r-q.r);
+    acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
     for(const t of acts){
       const foe=b.p[1-t.i];
       if(t.c.kind==='switch')enter(t.s,t.c.i,foe,log);
-      else if(t.a.hp>0&&t.s.team[t.s.active]===t.a)attack(t.a,foe.team[foe.active],t.c.i,log);
-      t.a.acted=true;exits(b,log);
+      else if(t.a.hp>0&&t.s.team[t.s.active]===t.a)attack(t.a,foe.team[foe.active],t.c.i,log,b,t.i);
+      t.a.acted=true;exits(b,log);broadcastHP(b);await pause(550);
     }
     b.p.forEach(s=>endTurn(s.team[s.active],log));
+    // Countdown is checked after both actions; switching clears the mark before this point.
+    const marked=b.p.map((s,i)=>({s,i,c:s.team[s.active]})).filter(x=>x.c.hp>0&&x.c.perish>0)
+      .sort((a,z)=>b.trickRoom>0?stat(a.c,'spe')-stat(z.c,'spe'):stat(z.c,'spe')-stat(a.c,'spe'));
+    for(const x of marked){x.c.perish--;log(`${x.c.name}: Perish countdown ${x.c.perish}.`);if(x.c.perish===0){log(`${x.c.name} is claimed by the Perish mark!`);hurt(x.c,x.c.hp,log);}}
+    if(b.arena&&--b.arena.turns<=0){log(`${b.arena.kind} Arena fades.`);b.arena=null;}
+    if(b.trickRoom>0&&--b.trickRoom===0)log('Trick Room fades.');
+    b.p.forEach((s,i)=>{if(b.tailwind[i]>0&&--b.tailwind[i]===0){s.team.forEach(c=>c.tailwind=0);log(`${s.name}'s Tailwind fades.`);}});
     exits(b,log);
   }
   b.choice=[null,null];
