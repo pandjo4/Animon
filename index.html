@@ -1,38 +1,170 @@
-<!doctype html><html lang="bs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anime Arena</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anime Arena</title>
 <style>
-:root{--bg:#1d1b3a;--card:#2c2957;--ink:#f6f3ff;--hot:#ffce3a}
-body{margin:0 auto;max-width:860px;padding:14px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
-h1{font:italic 900 38px Impact,system-ui;color:var(--hot);margin:6px 0}
-button,input{font:inherit;padding:9px;border-radius:6px;border:2px solid #6c66b8;background:var(--card);color:var(--ink)}
-button{cursor:pointer;text-align:left}button:disabled{opacity:.4;cursor:default}.on{border-color:var(--hot);background:#4a3f7a}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
-small{display:block;opacity:.75}progress{transition:all .4s;width:100%;accent-color:#54e08a}
-img{width:54px;height:72px;object-fit:cover;border-radius:6px;float:left;margin-right:8px;background:#12112a}
-button{transition:transform .15s,border-color .15s}button:not(:disabled):hover{transform:translateY(-2px);border-color:var(--hot)}
-.fighter{background:var(--card);border-radius:10px;padding:10px;margin:8px 0;overflow:hidden}.fighter img{width:90px;height:120px}
-.hp{height:12px;background:#12112a;border-radius:9px;margin-top:8px;overflow:hidden}.hp i{display:block;height:100%;transition:width .7s,background .7s}
+:root{--bg:#0e0c22;--panel:#1a1738;--panel2:#231f4a;--line:#3a3478;--ink:#f3f1ff;--mute:#a9a4d6;--hot:#ffcf3f;--good:#4ade80;--bad:#fb5b78}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.4 Inter,system-ui,Segoe UI,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#3b2a8c55,transparent),radial-gradient(900px 500px at 100% 0,#c026d333,transparent),var(--bg)}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font:italic 900 34px Impact,system-ui;letter-spacing:1px;background:linear-gradient(90deg,#ffcf3f,#ff7a59,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#msg{flex:1;min-width:200px;padding:9px 14px;border-radius:10px;background:#ffffff0d;border:1px solid var(--line);color:var(--mute)}
+button,input,select{font:inherit;color:var(--ink);border-radius:9px;border:1px solid var(--line);background:var(--panel2);padding:8px 12px}
+input::placeholder{color:#8a85c0}
+button{cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+button:not(:disabled):hover{transform:translateY(-1px);border-color:var(--hot)}
+button:disabled{opacity:.4;cursor:default}
+.pri{background:linear-gradient(135deg,#ffcf3f,#ff8a4c);color:#2a1600;font-weight:700;border:0}
+.ghost{background:transparent}
+.lay{display:grid;grid-template-columns:1fr 350px;gap:18px;align-items:start}
+.side{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.side h2,.tools h2{margin:0;font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:var(--hot)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tools input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+/* type pills */
+.tp{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;box-shadow:inset 0 -2px #0003}
+.tps{display:flex;gap:5px;flex-wrap:wrap}
+/* character cards */
+.char{--c1:#888;--c2:#888;position:relative;display:grid;grid-template-columns:76px 1fr;gap:10px;padding:10px;border-radius:14px;cursor:pointer;
+ border:2px solid color-mix(in srgb,var(--c1) 70%,#000);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 34%,#14122b),color-mix(in srgb,var(--c2) 20%,#14122b));transition:transform .15s,box-shadow .15s}
+.char:hover{transform:translateY(-3px);box-shadow:0 8px 24px color-mix(in srgb,var(--c1) 45%,transparent)}
+.char.on{box-shadow:0 0 0 3px var(--hot),0 8px 24px #ffcf3f44}
+.char h3{margin:0 0 4px;font-size:16px}
+.ph img{width:76px;height:104px;object-fit:cover;border-radius:10px;background:#0b0a1c;border:2px solid #fff2;display:block}
+.ab{font-size:12px;color:#e6e2ff;margin-top:5px}
+.add{position:absolute;top:8px;right:8px;padding:3px 9px;font-size:12px}
+.char.on .add{background:var(--hot);color:#2a1600;border:0;font-weight:700}
+/* stat bars */
+.st{display:grid;grid-template-columns:34px 1fr 28px;align-items:center;gap:6px;font-size:11px;margin:2px 0}
+.st b{color:var(--mute);font-weight:700}.st em{font-style:normal;text-align:right;font-weight:700}
+.bar{height:7px;border-radius:9px;background:#0007;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+/* team slots */
+.slot{--c1:#888;--c2:#888;display:grid;grid-template-columns:50px 1fr auto;gap:8px;align-items:center;padding:7px;border-radius:12px;border:2px solid color-mix(in srgb,var(--c1) 70%,#000);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 30%,#14122b),color-mix(in srgb,var(--c2) 18%,#14122b))}
+.slot.empty{border:2px dashed var(--line);background:none;color:var(--mute);display:block;text-align:center;padding:14px}
+.slot .ph img{width:50px;height:64px}.slot b{font-size:14px}.slot small{display:block;color:#d6d1ff;font-size:11px;margin-top:3px}
+.slot button{padding:3px 8px;font-size:12px}.slot .sc{display:grid;gap:4px}
+.lead{font-size:10px;color:var(--hot);font-weight:800;letter-spacing:1px}
+.abchip{margin-top:3px;padding:2px 8px!important;border-color:var(--hot)!important;color:var(--hot)}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
+.row input{min-width:0}
+details summary{cursor:pointer;color:var(--mute)}
+/* modals */
+#modal{position:fixed;inset:0;background:#05030fcc;backdrop-filter:blur(4px);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+#modal[hidden]{display:none}
+#sheet{position:relative;max-width:min(1280px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 80px #000a;width:100%}
+#sheet.det{max-width:760px}
+.x{position:absolute;top:12px;right:12px;padding:4px 10px}
+#sheet h2{margin:0 0 4px;font-size:24px}
+.sub{color:var(--mute);margin:0 0 14px}
+/* type chart */
+.tcw{overflow:auto;max-height:68vh;border-radius:12px;border:1px solid var(--line)}
+table.tc{border-collapse:separate;border-spacing:2px;margin:0}
+.tc th,.tc td{padding:0;text-align:center}
+.tc thead th{position:sticky;top:0;z-index:2;background:var(--panel);padding-bottom:3px}
+.tc th.rh{position:sticky;left:0;z-index:1;background:var(--panel);text-align:right;padding-right:4px}
+.tc th.corner{left:0;z-index:3;font-size:10px;color:var(--mute);min-width:110px;vertical-align:bottom;line-height:1.2}
+.tc .ch{display:block;writing-mode:vertical-rl;transform:rotate(180deg);height:84px;width:30px;margin:0 auto;border-radius:7px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;line-height:30px;text-transform:uppercase;letter-spacing:.5px}
+.tc .rt{display:block;border-radius:7px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;padding:0 10px;line-height:30px;text-transform:uppercase;letter-spacing:.5px;min-width:104px}
+.tc td{width:30px;height:30px;border-radius:6px;background:#ffffff08;font-weight:800;font-size:12px}
+.tc td.a{background:#4ade8033;color:#86efac;box-shadow:inset 0 0 0 1px #4ade8088}
+.tc td.b{background:#fb5b7833;color:#fda4af;box-shadow:inset 0 0 0 1px #fb5b7888}
+.tc td.hl{filter:brightness(1.6);outline:1px solid #fff4}
+.tc td.hc{background-color:#ffffff1c}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--mute);font-size:12px;align-items:center}
+.legend i{display:inline-block;width:24px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;text-align:center;font:800 12px/20px system-ui;font-style:normal}
+/* details */
+.dh{display:grid;grid-template-columns:130px 1fr;gap:16px;margin-bottom:14px}
+.dh img{width:130px;height:176px;object-fit:cover;border-radius:12px;border:2px solid #fff3;background:#0b0a1c}
+.dh .st{font-size:12px}.dh .bar{height:9px}
+h4{margin:16px 0 8px;color:var(--hot);text-transform:uppercase;letter-spacing:1.5px;font-size:12px}
+.abl{display:grid;gap:8px}
+.abc{display:block;padding:10px 12px;border-radius:11px;border:2px solid var(--line);background:#ffffff08;cursor:pointer}
+.abc:hover{border-color:#fff6}.abc.sel{border-color:var(--hot);background:#ffcf3f1c}
+.abc b{font-size:14px}.abc span{display:block;color:#d6d1ff;margin-top:2px}.abc small{float:right;color:var(--mute)}
+.mvl{display:grid;gap:7px}
+.mvi{padding:8px 12px;border-radius:10px;background:#ffffff0a;border-left:5px solid var(--t)}
+.mvi .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mvi .r1 strong{font-size:14px}
+.mvi .n{margin-left:auto;color:var(--mute);font-size:12px}
+.mvi .fx{color:#d6d1ff;font-size:12px;margin-top:2px}
+/* battle */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.fighter{--c1:#888;--c2:#888;display:grid;grid-template-columns:100px 1fr;gap:12px;padding:12px;border-radius:16px;overflow:hidden;border:2px solid color-mix(in srgb,var(--c1) 70%,#000);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 34%,#14122b),color-mix(in srgb,var(--c2) 20%,#14122b))}
+.fighter.foe{grid-column:2}.fighter.me{grid-column:1;grid-row:2}
+.fighter .ph img{width:100px;height:136px}
+.fighter h3{margin:0;font-size:20px;display:inline}.who{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--hot);font-weight:800}
+.hpt{display:flex;justify-content:space-between;font-weight:700;margin-top:8px}
+.hp{height:14px;background:#0009;border-radius:9px;overflow:hidden;margin-top:3px;border:1px solid #fff2}.hp i{display:block;height:100%;transition:width .7s,background .7s}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;min-height:22px}
+.chip{padding:2px 8px;border-radius:7px;font-size:11px;font-weight:800;background:#fff2}.chip.bad{background:#fb5b7855}.chip.up{background:#4ade8055}
+.fighter .ab{font-size:12px}
 .enter{animation:in .4s}.hit{animation:hit .45s}
 @keyframes in{from{opacity:0;transform:translateX(-30px)}}
 @keyframes hit{20%,60%{transform:translateX(-8px);filter:brightness(2)}40%,80%{transform:translateX(8px)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.panel h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--hot)}
+#moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mv2{--t:#888;text-align:left;border-left:6px solid var(--t);background:linear-gradient(90deg,color-mix(in srgb,var(--t) 22%,var(--panel2)),var(--panel2))}
+.mv2 .r1{display:flex;justify-content:space-between;align-items:center;gap:6px}.mv2 .r2{font-size:12px;color:#d6d1ff;margin-top:3px}.mv2 .r3{font-size:11px;color:var(--mute);margin-top:2px}
+#bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.bn{display:flex;gap:8px;align-items:center;text-align:left}.bn img{width:36px;height:48px;object-fit:cover;border-radius:6px}.bn small{display:block;color:var(--mute)}
+#log{height:200px;overflow:auto;background:#0a0818;padding:10px;border-radius:10px;white-space:pre-line;font:13px/1.5 ui-monospace,Consolas,monospace;color:#d6d1ff}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.side{position:static;order:-1}.arena{grid-template-columns:1fr}.fighter.foe,.fighter.me{grid-column:1;grid-row:auto}.dh{grid-template-columns:90px 1fr}.dh img{width:90px;height:124px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#log{height:220px;overflow:auto;background:#12112a;padding:10px;border-radius:6px;white-space:pre-line}
 </style>
-<h1>Anime Arena</h1><p id="msg">Povezivanje...</p>
+<div class="wrap">
+<header><h1>Anime Arena</h1><div id="msg">Connecting...</div></header>
 <section id="lobby">
-<input id="name" placeholder="Tvoje ime" maxlength="20">
-<p id="count"></p><input id="q" placeholder="Traži: ime, tip, ability, potez"> <button id="bot">Igraj protiv bota</button><details><summary>Tipovi (x2 / x0.5)</summary><div id="chart"></div></details><div id="roster" class="grid"></div>
-<input id="io" placeholder="goku,naruto,..." size="34"> <button id="imp">Importuj tim</button> <button id="exp">Exportuj tim</button>
-<p><button id="search">Traži meč</button> <button id="create">Napravi sobu</button> <input id="code" placeholder="Kod" size="7"> <button id="join">Uđi u sobu</button> <button id="stop">Prekini traženje</button></p>
+ <div class="lay">
+  <main>
+   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><button id="tc" class="pri">Type Chart (x2 / x0.5)</button></div>
+   <div id="roster" class="grid"></div>
+  </main>
+  <aside class="side">
+   <h2>Your Team <span id="count" style="color:var(--mute);font-weight:400"></span></h2>
+   <div id="slots" style="display:grid;gap:8px"></div>
+   <input id="name" placeholder="Your name" maxlength="20">
+   <div class="row"><button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button></div>
+   <div class="row"><button id="create">Create room</button><input id="code" placeholder="Room code" size="7"><button id="join">Join</button></div>
+   <button id="stop" class="ghost">Cancel search</button>
+   <details><summary>Import / Export team</summary><div class="row" style="margin-top:8px"><input id="io" placeholder="goku:Moxie,naruto,..."><button id="imp">Import</button><button id="exp">Export</button></div></details>
+  </aside>
+ </div>
 </section>
 <section id="battle" hidden>
-<div id="foe"></div><div id="me"></div><div id="moves" class="grid"></div><div id="bench" class="grid"></div><div id="log"></div>
-<p><button id="again" hidden>Revanš</button> <button id="back">Napusti / nazad</button></p>
+ <div class="arena"><div id="foe" style="display:contents"></div><div id="me" style="display:contents"></div></div>
+ <div class="panel"><h2>Moves</h2><div id="moves"></div></div>
+ <div class="panel"><h2>Switch</h2><div id="bench"></div></div>
+ <div class="panel"><h2>Battle log</h2><div id="log"></div></div>
+ <p><button id="again" class="pri" hidden>Rematch</button> <button id="back">Leave / back</button></p>
 </section>
+</div>
+<div id="modal" hidden><div id="sheet"></div></div>
 <script>
 const $=id=>document.getElementById(id);
-let D,team=[];
+let D,team=[];const pend={};
 try{team=JSON.parse(localStorage.getItem('team'))||[]}catch{}
 let ws,token=sessionStorage.getItem('token');
+const TC={Martial:'#9a3412',Weapon:'#94a3b8',Fire:'#ef4444',Water:'#3b82f6',Earth:'#854d0e',Wind:'#86efac',Lightning:'#facc15',Ice:'#bfdbfe',Nature:'#16a34a',Poison:'#a855f7',Beast:'#d97706',Psychic:'#ec4899',Spirit:'#818cf8',Demon:'#9f1239',Divine:'#fde68a',Cosmic:'#4338ca',Space:'#7c3aed',Time:'#0d9488',Sound:'#fb923c',Light:'#fef08a',Shadow:'#475569',Tech:'#22d3ee',Energy:'#e879f9',Reality:'#f43f5e',Neutral:'#9ca3af'};
+const ink=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?'#16122e':'#fff'};
+const pill=t=>`<span class="tp" style="--t:${TC[t]};--ink2:${ink(TC[t])}">${t}</span>`;
+const E=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+const tid=e=>e.split(':')[0],SL=['HP','ATK','DEF','SPA','SPD','SPE'];
+const SN={atk:'ATK',def:'DEF',spa:'SPA',spd:'SPD',spe:'SPE'},STN={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
+const CAT={P:'Physical',S:'Special',X:'Status'};
+const cols=c=>`--c1:${TC[c.types[0]]};--c2:${TC[c.types[1]||c.types[0]]}`;
+const bars=c=>c.stats.map((v,i)=>`<div class="st"><b>${SL[i]}</b><span class="bar"><i style="width:${Math.min(100,v/1.4)}%;background:hsl(${Math.min(v,140)},80%,52%)"></i></span><em>${v}</em></div>`).join('');
+function fxText(m){const f=m.fx;if(!f)return '';let x;
+ if(x=f.match(/^pr(-?\d)$/))return `Priority ${x[1]>0?'+':''}${x[1]}`;
+ if(x=f.match(/^\+(atk|def|spa|spd|spe)(\d)$/))return `Raises own ${SN[x[1]]} by ${x[2]} stage${x[2]>1?'s':''}`;
+ if(f==='heal')return 'Restores 50% of max HP';
+ if(x=f.match(/^hit(\d)-(\d)$/))return x[1]===x[2]?`Hits ${x[1]} times`:`Hits ${x[1]}-${x[2]} times`;
+ if(x=f.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)$/))return `${x[3]}% chance to lower foe's ${SN[x[1]]} by ${x[2]}`;
+ if(x=f.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/))return `Lowers foe's ${x[1]==='accu'?'Accuracy':SN[x[1]]} by ${x[2]}`;
+ if(x=f.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)$/))return +x[2]>=100?`Inflicts ${STN[x[1]]}`:`${x[2]}% chance to inflict ${STN[x[1]]}`;
+ if(STN[f])return `Inflicts ${STN[f]}`;
+ if(f==='drain')return 'Heals user for 50% of damage dealt';
+ if(x=f.match(/^fix(\d+)$/))return `Deals a fixed ${x[1]} damage`;
+ return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
+const mvStat=m=>`${m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —'} · Acc ${m.acc||'—'} · PP ${m.pp}`;
 const IMG={},NAMES={goku:'Son Goku',naruto:'Naruto Uzumaki',sasuke:'Sasuke Uchiha',luffy:'Monkey D. Luffy',zoro:'Roronoa Zoro',ichigo:'Ichigo Kurosaki',tanjiro:'Tanjiro Kamado',gray:'Gray Fullbuster',sukuna:'Ryomen Sukuna',gojo:'Satoru Gojo',dio:'Dio Brando',eren:'Eren Yeager',saber:'Artoria Pendragon',shinobu:'Shinobu Kochou',uta:'Uta One Piece',mob:'Shigeo Kageyama',itachi:'Itachi Uchiha',jinwoo:'Sung Jin-Woo',allmight:'Toshinori Yagi',gintoki:'Gintoki Sakata',rukia:'Rukia Kuchiki',madoka:'Madoka Kaname'};
 function face(id){const i=document.createElement('img');i.dataset.id=id;i.alt='';i.referrerPolicy='no-referrer';if(IMG[id])i.src=IMG[id];return i;}
 async function images(){
@@ -42,7 +174,7 @@ async function images(){
     const part=ids.slice(n,n+10);
     const query='{'+part.map(i=>i+':Page(perPage:1){characters(search:'+JSON.stringify(NAMES[i]||D.chars[i].name)+'){image{large}}}').join(' ')+'}';
     try{const r=await(await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})})).json();
-      for(const i of part){const u=r.data?.[i]?.characters[0]?.image.large;if(u)IMG[i]=u;}}catch(e){console.warn('Slike nisu učitane',e);}
+      for(const i of part){const u=r.data?.[i]?.characters[0]?.image.large;if(u)IMG[i]=u;}}catch(e){console.warn('Images failed to load',e);}
   }
   try{localStorage.setItem('img',JSON.stringify(IMG))}catch{}
   document.querySelectorAll('img[data-id]').forEach(i=>{if(IMG[i.dataset.id])i.src=IMG[i.dataset.id];});
@@ -50,54 +182,94 @@ async function images(){
 let ac;
 function beep(f,t=.12,type='square'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t);}catch{}}
 addEventListener('click',e=>{if(e.target.closest('button'))beep(440,.05,'sine');});
-const prev={};
-const out=o=>ws.readyState===1&&ws.send(JSON.stringify(o));
-function el(tag,text,sub){const e=document.createElement(tag);e.textContent=text;if(sub){const s=document.createElement('small');s.textContent=sub;e.append(s);}return e;}
-function check(){return team.length===5?'':'Izaberi još '+(5-team.length)+'.';}
+const prev={},out=o=>ws.readyState===1&&ws.send(JSON.stringify(o));
+const say=t=>$('msg').textContent=t;
+function check(){return team.length===5?'':'Pick '+(5-team.length)+' more.';}
+/* ---------- team helpers ---------- */
+const inTeam=id=>team.findIndex(t=>tid(t)===id);
+const abOf=id=>{const n=inTeam(id);return(n>=0&&team[n].split(':')[1])||pend[id]||D.chars[id].ability;};
+function toggle(id){const n=inTeam(id);if(n>=0)team.splice(n,1);else if(team.length<5)team.push(id+':'+abOf(id));else say('Your team is full (5/5).');save();}
+function setAb(id,ab){const n=inTeam(id);if(n>=0)team[n]=id+':'+ab;else pend[id]=ab;save();openDet(id);}
+function save(){try{localStorage.setItem('team',JSON.stringify(team))}catch{}roster();if(!$('modal').hidden&&det)openDet(det,true);}
+/* ---------- lobby ---------- */
 function roster(){
-  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>[c.name,...c.types,...c.abilities,...c.moves].join(' ').toLowerCase().includes($('q').value.toLowerCase())).map(c=>{
-    const[hp,a,d,sa,sd,sp]=c.stats;
-    const b=el('button',c.name,`${c.types.join(' / ')} | ${c.ability}\nHP ${hp} ATK ${a} DEF ${d} SPA ${sa} SPD ${sd} SPE ${sp}\n${c.moves.join(', ')}`);
-    b.prepend(face(c.id));
-    b.title=c.abilities.map(a=>a+': '+(D.info[a]||'')).join('\n');
-    const n=team.findIndex(t=>t.split(':')[0]===c.id);if(n>=0)b.className='on';
-    b.onclick=()=>{if(n>=0)team.splice(n,1);else if(team.length<5)team.push(c.id);save();};
-    return b;
+  const q=$('q').value.toLowerCase();
+  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>[c.name,...c.types,...c.abilities,...c.moves].join(' ').toLowerCase().includes(q)).map(c=>{
+    const on=inTeam(c.id)>=0,d=E('div','char'+(on?' on':''),`<div class="ph"></div><div><h3>${c.name}</h3><div class="tps">${c.types.map(pill).join('')}</div>${bars(c)}<div class="ab">Ability: <b>${abOf(c.id)}</b></div></div><button class="add">${on?'✓ In team':'+ Add'}</button>`);
+    d.style.cssText=cols(c);d.querySelector('.ph').append(face(c.id));
+    d.querySelector('.add').onclick=e=>{e.stopPropagation();toggle(c.id);};
+    d.onclick=()=>openDet(c.id);return d;
   }));
-  $('count').textContent=`Tim (${team.length}/5): ${team.map(i=>D.chars[i.split(':')[0]].name).join(', ')} ${check()}`;
-  $('count').textContent=`Tim (${team.length}/5) ${check()} `;
-  team.forEach((t,n)=>{const[id,ab]=t.split(':'),c=D.chars[id],s=document.createElement('select');
-    s.append(...c.abilities.map(a=>new Option(c.name+': '+a,a,false,a===ab)));
-    s.onchange=()=>{team[n]=id+':'+s.value;save();};s.title=D.info[s.value]||'';const f=el('button',n?'↑':'★');f.title='Pomjeri naprijed (prvi počinje)';f.onclick=()=>{if(n){[team[n-1],team[n]]=[team[n],team[n-1]];save();}};$('count').append(f,s,' ');});
+  $('count').textContent=`(${team.length}/5) ${check()}`;
+  $('slots').replaceChildren(...Array.from({length:5},(_,n)=>{
+    const t=team[n];if(!t)return E('div','slot empty',`Slot ${n+1} — pick a character`);
+    const id=tid(t),c=D.chars[id],ab=abOf(id),s=E('div','slot',`<div class="ph"></div><div>${n?'':'<span class="lead">★ LEAD</span><br>'}<b>${c.name}</b><div class="tps">${c.types.map(pill).join('')}</div><button class="abchip" title="Click to change ability">${ab} ▾</button><small>${D.info[ab]||''}</small></div><div class="sc"><button title="Move up (first character leads)">↑</button><button title="Remove">✕</button></div>`);
+    s.style.cssText=cols(c);s.querySelector('.ph').append(face(id));
+    const[b1,b2,b3]=s.querySelectorAll('button');
+    b1.onclick=()=>openDet(id);b2.onclick=()=>{if(n){[team[n-1],team[n]]=[team[n],team[n-1]];save();}};b3.onclick=()=>toggle(id);
+    return s;
+  }));
 }
-function save(){try{localStorage.setItem('team',JSON.stringify(team))}catch{}roster();}
-function card(c,title){
-  const d=el('div',`${title}: ${c.name}  ${c.hp}/${c.max} HP`,`${c.types.join(' / ')} | ${c.ability}: ${D.info[c.ability]||''}${c.status?' | status: '+c.status:''}${c.mod?' | '+c.mod.stat+' '+c.mod.stage:''}`);
-  const bar=el('div',''),fill=el('i',''),side=title==='Ti'?'me':'foe',old=prev[side];
-  d.className='fighter '+side;bar.className='hp';bar.append(fill);d.prepend(face(c.id||Object.values(D.chars).find(x=>x.name===c.name).id));d.append(bar);
-  const now=c.hp/c.max*100;fill.style.width=(old&&old.name===c.name?old.hp:now)+'%';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width=now+'%';fill.style.background=now>50?'#54e08a':now>20?'#ffce3a':'#ff5470';}));
+/* ---------- modal ---------- */
+let det=null;
+function modal(cls){$('sheet').className=cls||'';$('modal').hidden=false;document.body.style.overflow='hidden';}
+function closeModal(){$('modal').hidden=true;det=null;document.body.style.overflow='';}
+$('modal').onclick=e=>{if(e.target.id==='modal'||e.target.closest('.x'))closeModal();};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function openDet(id,keep){
+  det=id;const c=D.chars[id],cur=abOf(id),on=inTeam(id)>=0,bst=c.stats.reduce((a,b)=>a+b,0);
+  modal('det');const sh=$('sheet');
+  sh.innerHTML=`<button class="x">✕</button>
+  <div class="dh" style="${cols(c)}"><div class="ph"></div><div><h2>${c.name}</h2><div class="tps" style="margin-bottom:10px">${c.types.map(pill).join('')}</div>${bars(c)}<div class="sub" style="margin:6px 0 0">Base stat total: <b>${bst}</b></div></div></div>
+  <div class="row"><button class="pri" id="dadd" ${!on&&team.length>=5?'disabled':''}>${on?'Remove from team':team.length>=5?'Team is full':'Add to team'}</button></div>
+  <h4>Abilities — pick one for this character</h4><div class="abl">${c.abilities.map(a=>`<label class="abc${a===cur?' sel':''}" data-a="${a}"><b>${a}</b>${a===c.ability?'<small>Default</small>':''}<span>${D.info[a]||''}</span></label>`).join('')}</div>
+  <h4>Moves</h4><div class="mvl">${c.moves.map(n=>{const m=D.moves[n];return `<div class="mvi" style="--t:${TC[m.type]}"><div class="r1">${pill(m.type)}<strong>${n}</strong><span class="tp" style="--t:#ffffff22;--ink2:#ddd">${CAT[m.cat]}</span><span class="n">${mvStat(m)}</span></div>${fxText(m)?`<div class="fx">${fxText(m)}</div>`:''}</div>`;}).join('')}</div>`;
+  sh.querySelector('.dh .ph').append(Object.assign(face(id),{}));
+  $('dadd').onclick=()=>toggle(id);
+  sh.querySelectorAll('.abc').forEach(l=>l.onclick=()=>setAb(id,l.dataset.a));
+  if(keep)return;
+}
+function openChart(){
+  det=null;const T=Object.keys(D.chart);modal();
+  const strong=(a,d)=>D.chart[a][0].split(' ').includes(d),weak=(a,d)=>D.chart[a][1].split(' ').includes(d);
+  $('sheet').innerHTML=`<button class="x">✕</button><h2>Type Chart</h2><p class="sub">Rows are the <b>attacking</b> move type, columns are the <b>defending</b> type. Dual-type defenders multiply both columns (x4, x1, x0.25 are possible).</p>
+  <div class="tcw"><table class="tc"><thead><tr><th class="corner rh">ATTACK ↓<br>DEFENSE →</th>${T.map(t=>`<th><span class="ch" style="--t:${TC[t]};--ink2:${ink(TC[t])}">${t}</span></th>`).join('')}</tr></thead><tbody>${T.map(a=>`<tr><th class="rh"><span class="rt" style="--t:${TC[a]};--ink2:${ink(TC[a])}">${a}</span></th>${T.map((d,i)=>`<td data-c="${i}" class="${strong(a,d)?'a':weak(a,d)?'b':''}" title="${a} → ${d}">${strong(a,d)?'2×':weak(a,d)?'½':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="legend"><span><i style="background:#4ade8033;color:#86efac;box-shadow:inset 0 0 0 1px #4ade8088">2×</i>Super effective (x2)</span><span><i style="background:#fb5b7833;color:#fda4af;box-shadow:inset 0 0 0 1px #fb5b7888">½</i>Not very effective (x0.5)</span><span><i style="background:#ffffff0d"></i>Neutral (x1)</span></div>`;
+  const tb=$('sheet').querySelector('tbody');
+  tb.onmouseover=e=>{const td=e.target.closest('td');tb.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(td)tb.querySelectorAll(`td[data-c="${td.dataset.c}"]`).forEach(x=>x.classList.add('hc'));};
+}
+$('tc').onclick=()=>D&&openChart();
+/* ---------- battle ---------- */
+function card(c,title,side){
+  const old=prev[side],now=c.hp/c.max*100,id=c.id||Object.values(D.chars).find(x=>x.name===c.name).id;
+  const d=E('div','fighter '+side,`<div class="ph"></div><div><span class="who"></span><h3>${c.name}</h3> <span class="tps" style="display:inline-flex;vertical-align:middle">${c.types.map(pill).join('')}</span>
+  <div class="hpt"><span>HP</span><span>${c.hp} / ${c.max}</span></div><div class="hp"><i></i></div>
+  <div class="chips">${c.status?`<span class="chip bad">${STN[c.status]}</span>`:''}${c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:''}</div>
+  <div class="ab"><b>${c.ability}</b>: ${D.info[c.ability]||''}</div></div>`);
+  d.style.cssText=cols(c);d.querySelector('.who').textContent=title;d.querySelector('.ph').append(face(id));
+  const fill=d.querySelector('.hp i');fill.style.width=(old&&old.name===c.name?old.hp:now)+'%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width=now+'%';fill.style.background=now>50?'#4ade80':now>20?'#ffcf3f':'#fb5b78';}));
   if(!old||old.name!==c.name)d.classList.add('enter');else if(c.hp<old.hp){d.classList.add('hit');beep(110,.25,'sawtooth');}
   prev[side]={name:c.name,hp:now};return d;
 }
 function render(s){
   const a=s.you.team[s.you.active];
-  $('foe').replaceChildren(card(s.foe.c,`${s.foe.name} (živih ${s.foe.left})`));
-  $('me').replaceChildren(card(a,'Ti'));
+  $('foe').replaceChildren(card(s.foe.c,`${s.foe.name} · ${s.foe.left} left`,'foe'));
+  $('me').replaceChildren(card(a,'You','me'));
   const act=(kind,i)=>{out({t:'choice',kind,i});lock();};
-  const can=s.need&&!s.result, forced=a.hp<=0||!s.need;
-  const none=a.pp.every(n=>n<=0);
+  const can=s.need&&!s.result,forced=a.hp<=0||!s.need,none=a.pp.every(n=>n<=0);
   $('moves').replaceChildren(...(none?['Struggle']:a.moves).map((n,i)=>{
-    const m=D.moves[n];
-    const b=el('button',n,m&&`${m.type} | ${{P:'Physical',S:'Special',X:'Status'}[m.cat]} | moć ${m.power} | acc ${m.acc||'-'} | PP ${a.pp[i]}${m.fx?' | '+m.fx:''}`);
+    const m=D.moves[n],b=E('button','mv2',m?`<div class="r1"><strong>${n}</strong>${pill(m.type)}</div><div class="r2">${CAT[m.cat]} · ${m.power?'Pow '+m.power:'Pow —'} · Acc ${m.acc||'—'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${fxText(m)}</div>`:`<div class="r1"><strong>Struggle</strong>${pill('Neutral')}</div><div class="r2">No PP left</div>`);
+    if(m)b.style.setProperty('--t',TC[m.type]);
     b.disabled=!can||forced||(!none&&a.pp[i]<=0);b.onclick=()=>act('move',i);return b;
   }));
   $('bench').replaceChildren(...s.you.team.map((c,i)=>{
-    const b=el('button','Zamijeni: '+c.name,`${c.hp}/${c.max} HP ${c.status||''}`);
+    const b=E('button','bn',`<span class="ph"></span><span><b></b><small>${c.hp}/${c.max} HP ${c.status?'· '+STN[c.status]:''}</small></span>`);
+    b.querySelector('b').textContent=c.name;b.querySelector('.ph').append(face(c.id));b.style.borderColor=TC[c.types[0]];
     b.disabled=!can||(a.hp>0&&a.trap>0)||i===s.you.active||c.hp<=0;b.onclick=()=>act('switch',i);return b;
   }));
-  $('msg').textContent=s.result||(s.need?`Krug ${s.turn}: tvoj potez (60 s)`:'Čekaj protivnika...');
-  $('again').hidden=!s.result;if(s.result)beep(s.result==='Pobjeda!'?880:180,.6,'triangle');
+  say(s.result||(s.need?`Turn ${s.turn}: your move (60 s)`:'Waiting for opponent...'));
+  $('again').hidden=!s.result;if(s.result)beep(s.result==='Victory!'?880:180,.6,'triangle');
   $('log').append(s.log.join('\n')+'\n');$('log').scrollTop=1e9;
 }
 function lock(){document.querySelectorAll('#moves button,#bench button').forEach(b=>b.disabled=true);}
@@ -107,25 +279,25 @@ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
 ws.onmessage=e=>{
   const m=JSON.parse(e.data);
   if(m.t==='resumed'){token=m.token;sessionStorage.setItem('token',token);}
-  else if(m.t==='gone'){sessionStorage.setItem('token',token=fresh);show(false);$('msg').textContent='Meč je istekao. Sastavi tim.';}
-  else if(m.t==='data'){D=m;fresh=m.token;if(token)out({t:'resume',token});else sessionStorage.setItem('token',token=m.token);images();team=team.filter(i=>Object.hasOwn(D.chars,i.split(':')[0]));roster();$('chart').replaceChildren(...Object.entries(D.chart).map(([t,[s,w]])=>el('small',`${t}: x2 ${s||'-'} | x0.5 ${w||'-'}`)));$('msg').textContent='Sastavi tim od 5 likova.';}
-  else if(m.t==='state'){if($('battle').hidden){$('log').textContent='';show(true);}render(m);}
-  else if(m.t==='wait')$('msg').textContent='Čekaj protivnika...';
-  else $('msg').textContent=m.msg;
+  else if(m.t==='gone'){sessionStorage.setItem('token',token=fresh);show(false);say('The match expired. Build your team.');}
+  else if(m.t==='data'){D=m;fresh=m.token;if(token)out({t:'resume',token});else sessionStorage.setItem('token',token=m.token);images();team=team.filter(i=>Object.hasOwn(D.chars,tid(i)));roster();say('Build a team of 5 characters.');}
+  else if(m.t==='state'){if($('battle').hidden){$('log').textContent='';closeModal();show(true);}render(m);}
+  else if(m.t==='wait')say('Waiting for opponent...');
+  else say(m.msg);
 };
-ws.onclose=()=>{$('msg').textContent='Veza je prekinuta, spajam ponovo...';lock();setTimeout(connect,2000);};
+ws.onclose=()=>{say('Connection lost, reconnecting...');lock();setTimeout(connect,2000);};
 }
 let fresh;connect();
 $('again').onclick=()=>out({t:'rematch'});
-const go=t=>{if(check())return $('msg').textContent=check();out({t,team,name:$('name').value,code:$('code').value});};
+const go=t=>{if(check())return say(check());out({t,team,name:$('name').value,code:$('code').value});};
 for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
 $('q').oninput=()=>D&&roster();
-$('stop').onclick=()=>{out({t:'leave'});$('msg').textContent='Prekinuto.';};
-$('back').onclick=()=>{out({t:'leave'});show(false);$('msg').textContent='Sastavi tim od 5 likova.';};
+$('stop').onclick=()=>{out({t:'leave'});say('Search cancelled.');};
+$('back').onclick=()=>{out({t:'leave'});show(false);say('Build a team of 5 characters.');};
 $('exp').onclick=()=>{$('io').value=team.join(',');$('io').select();};
 $('imp').onclick=()=>{
   const t=$('io').value.split(',').map(x=>x.trim()).filter(Boolean);
-  if(t.length!==5||new Set(t).size!==5||!t.every(i=>Object.hasOwn(D.chars,i.split(':')[0])))return $('msg').textContent='Neispravan tim: treba 5 različitih postojećih likova.';
-  team=t;save();$('msg').textContent='Tim je učitan.';
+  if(t.length!==5||new Set(t.map(tid)).size!==5||!t.every(i=>Object.hasOwn(D.chars,tid(i))))return say('Invalid team: needs 5 different existing characters.');
+  team=t;save();say('Team imported.');
 };
 </script></html>

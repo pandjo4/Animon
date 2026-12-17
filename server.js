@@ -6,10 +6,10 @@ const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
 const has=(c,a)=>c.ability===a;
 
 function validate(t){
-  if(!Array.isArray(t)||t.length!==5)return 'Tim mora imati tačno 5 likova.';
-  if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'Isti lik ne smije biti dva puta.';
+  if(!Array.isArray(t)||t.length!==5)return 'A team must have exactly 5 characters.';
+  if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'The same character cannot appear twice.';
   const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||(ab!==undefined&&!chars[k].abilities.includes(ab));});
-  return bad===undefined?null:'Nepoznat lik u timu.';
+  return bad===undefined?null:'Unknown character on team.';
 }
 function make(entry){
   const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
@@ -29,11 +29,11 @@ function stat(c,k,skip){
 }
 const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(s.split(' ').includes(d)?2:w.split(' ').includes(d)?0.5:1)},1);
 
-// Samo jedna stat promjena po liku: nova na drugi stat briše staru.
-// Vraća stvarni smjer promjene (0 ako je blokirana); Defiant/Competitive reaguju na protivnikovo smanjenje.
+// Only one stat stage change per character: a new one on another stat replaces the old one.
+// Returns the actual direction of change (0 if blocked); Defiant/Competitive react to the foe lowering stats.
 function change(c,k,n,log,foe){
   if(has(c,'Contrary'))n=-n;
-  if(n<0&&foe&&has(c,'Clear Mind')&&(k==='spa'||k==='spd'))return log(`${c.name}: Clear Mind sprječava pad.`),0;
+  if(n<0&&foe&&has(c,'Clear Mind')&&(k==='spa'||k==='spd'))return log(`${c.name}: Clear Mind prevents the drop.`),0;
   if(n<0&&foe){if(has(c,'Defiant'))pct(c,'atk',0.5,log);if(has(c,'Competitive'))pct(c,'spa',0.5,log);}
   return n;
 }
@@ -50,19 +50,19 @@ function inflict(c,st,log){
   if(has(c,'Iron Will')&&(st==='fear'||st==='cnf'))return false;
   if(has(c,'Purifying Body')&&['brn','psn','bld','seal'].includes(st))return false;
   c.status=st;c.tox=0;if(st==='chl')c.chill=2;if(st==='slp')c.sleep=1+Math.floor(rnd(5));
-  log(`${c.name} dobija ${NAMES[st]}!`);return true;
+  log(`${c.name} is afflicted with ${NAMES[st]}!`);return true;
 }
-function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} je poražen!`);c.status=c.mod=null;}}
-function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} vraća ${h} HP.`);
+function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;}}
+function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
   if(has(c,'Soul Link')){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
 const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Magic Guard'))hurt(c,d,log);};
 
 function enter(side,i,foe,log){
   const old=side.team[side.active];
   if(old&&old.hp>0){old.mod=null;old.pct={};old.ev=old.ac=old.trap=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
-  side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} šalje: ${c.name}.`);
+  side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} sends out ${c.name}.`);
   const o=foe&&foe.team[foe.active];
-  if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 kruga).`);}else if(n>0)pct(o,'atk',0.25,log);}
+  if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)pct(o,'atk',0.25,log);}
 }
 
 function attack(a,d,i,log){
@@ -70,32 +70,32 @@ function attack(a,d,i,log){
   if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='seal'&&m.cat!=='P')))indirect(a,a.max/16,log);
 }
 function use(a,d,i,log){
-  if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} se budi.`);}else if(!(i>=0&&['talk','snore'].includes(moves[a.moves[i]].fx)))return log(`${a.name} spava.`);}
-  if(a.status==='frz'){if(chance(20)){a.status=null;log(`${a.name} se odmrznuo.`);}else return log(`${a.name} je zaleđen.`);}
-  if(a.status==='par'&&chance(25))return log(`${a.name} je paralizovan i ne može se pomjeriti.`);
-  if(a.status==='cnf'&&chance(20)){log(`${a.name} u konfuziji udara sebe!`);return hurt(a,a.max/10,log);}
-  if(a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='P')return log(`${a.name} je promrzao i ne može fizički napasti.`);
+  if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} wakes up.`);}else if(!(i>=0&&['talk','snore'].includes(moves[a.moves[i]].fx)))return log(`${a.name} is fast asleep.`);}
+  if(a.status==='frz'){if(chance(20)){a.status=null;log(`${a.name} thawed out.`);}else return log(`${a.name} is frozen solid.`);}
+  if(a.status==='par'&&chance(25))return log(`${a.name} is paralyzed and can't move.`);
+  if(a.status==='cnf'&&chance(20)){log(`${a.name} hurt itself in confusion!`);return hurt(a,a.max/10,log);}
+  if(a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='P')return log(`${a.name} is frostbitten and can't attack physically.`);
   let m=i<0?{name:'Struggle',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
   if(i>=0)a.pp[i]--;
-  log(`${a.name} koristi ${m.name}.`);
+  log(`${a.name} uses ${m.name}.`);
   let fx=m.fx.split(' ')[0];
   if(fx==='talk'||fx==='snore'){
-    if(a.status!=='slp')return log('Ne uspijeva: lik ne spava.'),m;
-    if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Kroz san: ${m.name}.`);}
+    if(a.status!=='slp')return log('It failed: the user is not asleep.'),m;
+    if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Sleep Talk calls ${m.name}.`);}
   }
   const was=a.prot;a.prot=false;
-  if(fx==='shield'){if(was&&chance(67))return log('Štit ne uspijeva.'),m;a.shield=a.prot=true;return log(`${a.name} se štiti.`),m;}
-  if(m.acc){const acc=(m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Unaware')?0:d.ev))));if(!chance(acc))return log('Promašaj!'),m;}
+  if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
+  if(m.acc){const acc=(m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Unaware')?0:d.ev))));if(!chance(acc))return log('Missed!'),m;}
   if(fx==='heal')return heal(a,a.max/2,log),m;
   if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
   if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
-  if(d.hp<=0)return log('Nema mete.'),m;
-  if(d.shield)return log(`${d.name} blokira napad štitom.`),m;
-  if(m.cat==='X'){if(has(d,'Magic Bounce')){log('Magic Bounce vraća potez!');d=a;}
+  if(d.hp<=0)return log('No target.'),m;
+  if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
+  if(m.cat==='X'){if(has(d,'Magic Bounce')){log('Magic Bounce reflects the move!');d=a;}
     const q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
     if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
-    else if(fx==='trap'){d.trap=4;log(`${d.name} je zarobljen.`);}
-    else if(!inflict(d,fx,log))log('Nema efekta.');return m;}
+    else if(fx==='trap'){d.trap=4;log(`${d.name} is trapped.`);}
+    else if(!inflict(d,fx,log))log('No effect.');return m;}
   const guard=d.guard&&has(d,'Protector');d.guard=false;
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
@@ -114,7 +114,7 @@ function use(a,d,i,log){
       if(has(a,'Overpowered'))dmg*=1.2;
       if(has(a,'Technician')&&m.power<=60)dmg*=1.5;
       if(has(a,'Desperation')&&a.hp<a.max/4)dmg*=1.3;
-      if(!has(d,'Battle Armor')&&chance(a.crit+(has(a,'Critical Eye')?20:0))){dmg*=a.critx+(has(a,'Deadly Strike')?0.25:0);log('Kritični udarac!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
+      if(!has(d,'Battle Armor')&&chance(a.crit+(has(a,'Critical Eye')?20:0))){dmg*=a.critx+(has(a,'Deadly Strike')?0.25:0);log('Critical hit!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
     }
     if(guard)dmg*=0.5;
     if(has(d,'Resilience'))dmg*=0.8;
@@ -123,10 +123,10 @@ function use(a,d,i,log){
     const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;
   }
   if(d.hp&&total&&has(d,'Color Change'))d.types=[m.type];
-  if(hits>1)log(`Pogodaka: ${n}.`);
-  if(!fx.startsWith('fix')&&e>1)log('Super efektivno!');
-  if(e<1&&!fx.startsWith('fix'))log('Nije baš efektivno.');
-  log(`Šteta: ${total}.`);
+  if(hits>1)log(`Hits: ${n}.`);
+  if(!fx.startsWith('fix')&&e>1)log('Super effective!');
+  if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
+  log(`Damage: ${total}.`);
   if(fx==='drain')heal(a,total/2,log);
   if(has(a,'Vampirism'))heal(a,total/4,log);
   const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
@@ -145,7 +145,7 @@ function endTurn(c,log){
   if(c.hp>0&&has(c,'Regeneration'))heal(c,c.max/16,log);
   if(c.intim>0)c.intim--;
   if(c.trap>0){c.trap--;indirect(c,c.max/16,log);}
-  if(c.status==='chl'&&--c.chill<=0){c.status=null;log(`${c.name} se ugrijao.`);}
+  if(c.status==='chl'&&--c.chill<=0){c.status=null;log(`${c.name} warmed up.`);}
   c.shield=false;
   if(c.hp>0&&has(c,'Moody')){const k=Object.keys(IDX).sort(()=>Math.random()-0.5);pct(c,k[0],0.25,log);pct(c,k[1],-0.25,log);}
 }
@@ -175,7 +175,7 @@ function state(b,logs,result){
   clearTimeout(b.timer);if(!result)b.timer=setTimeout(()=>timeout(b),60000);
   b.p.forEach((s,i)=>{
     const o=b.p[1-i],f=o.team[o.active];
-    send(s.ws,{t:'state',turn:b.turn,log:logs,result:result?(result==='draw'?'Neriješeno.':result===s?'Pobjeda!':'Poraz.'):null,
+    send(s.ws,{t:'state',turn:b.turn,log:logs,result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],you:{active:s.active,team:s.team},
       foe:{name:o.name,left:o.team.filter(c=>c.hp>0).length,c:{name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability}}});
   });
@@ -209,7 +209,7 @@ function resolve(b){
   const logs=[],log=m=>logs.push(m),[x,y]=b.p;
   if(b.forced){b.p.forEach((s,i)=>{if(b.choice[i])enter(s,b.choice[i].i,b.p[1-i],log);});}
   else{
-    log(`Krug ${b.turn}`);
+    log(`Turn ${b.turn}`);
     const acts=b.p.map((s,i)=>{const c=b.choice[i],a=s.team[s.active];
       return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
     b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
@@ -242,18 +242,18 @@ const sessions=new Map();
 function rematch(p){
   const o=p.opp;if(!o||p.b)return;
   if(o.name==='Bot'&&!o.token){const n=bot();n.team=o.team;return start(p,n);}
-  if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Protivnik više nije dostupan.'});
+  if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Your opponent is no longer available.'});
   p.again=true;
   if(o.again)return start(o,p);
-  send(p,{t:'info',msg:'Čekam da protivnik prihvati revanš...'});send(o,{t:'info',msg:'Protivnik traži revanš. Klikni „Revanš“.'});
+  send(p,{t:'info',msg:'Waiting for your opponent to accept the rematch...'});send(o,{t:'info',msg:'Your opponent wants a rematch. Click "Rematch".'});
 }
 function leave(ws){
   const o=ws.opp;ws.opp=null;
-  if(o&&o.opp===ws&&!ws.b&&o.token)send(o,{t:'info',msg:'Protivnik je otišao.'});
+  if(o&&o.opp===ws&&!ws.b&&o.token)send(o,{t:'info',msg:'Your opponent left.'});
   if(waiting===ws)waiting=null;
   if(ws.code){rooms.delete(ws.code);ws.code=null;}
   const b=ws.b;
-  if(b&&!b.over)finish(b,['Protivnik je napustio meč.'],b.p[1-ws.i]);
+  if(b&&!b.over)finish(b,['Your opponent left the match.'],b.p[1-ws.i]);
 }
 
 const server=http.createServer((req,res)=>{
@@ -273,7 +273,7 @@ wss.on('connection',sock=>{
       sessions.delete(ws.token);clearTimeout(old.gone);if(old.sock)old.sock.terminate();old.sock=sock;ws=old;
       send(ws,{t:'resumed',token:ws.token});
       if(ws.last&&(ws.b||ws.opp)){sock.send(ws.last);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
-        if(ws.b)send(ws.opp,{t:'info',msg:'Protivnik se vratio.'});}
+        if(ws.b)send(ws.opp,{t:'info',msg:'Your opponent is back.'});}
       return;
     }
     if(m.t==='rematch')return rematch(ws);
@@ -281,24 +281,24 @@ wss.on('connection',sock=>{
     if(m.t==='leave')return leave(ws);
     if(!['search','create','join','bot'].includes(m.t)||ws.b)return;
     const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
-    leave(ws);ws.team=m.team;ws.name=String(m.name||'Igrač').slice(0,20);
+    leave(ws);ws.team=m.team;ws.name=String(m.name||'Player').slice(0,20);
     if(m.t==='bot')start(ws,bot());
     else if(m.t==='search'){
       if(waiting){const o=waiting;waiting=null;return start(o,ws);}
-      waiting=ws;send(ws,{t:'info',msg:'Tražim protivnika...'});
+      waiting=ws;send(ws,{t:'info',msg:'Searching for an opponent...'});
     }else if(m.t==='create'){
       let code;do code=Math.random().toString(36).slice(2,7).toUpperCase();while(rooms.has(code));
-      rooms.set(code,ws);ws.code=code;send(ws,{t:'info',msg:'Kod sobe: '+code});
+      rooms.set(code,ws);ws.code=code;send(ws,{t:'info',msg:'Room code: '+code});
     }else{
       const code=String(m.code||'').trim().toUpperCase(),host=rooms.get(code);
-      if(!host)return send(ws,{t:'error',msg:'Soba ne postoji.'});
+      if(!host)return send(ws,{t:'error',msg:'Room does not exist.'});
       rooms.delete(code);host.code=null;start(host,ws);
     }
   });
   sock.on('close',()=>{
     if(ws.sock!==sock)return;ws.sock=null;const p=ws;
     if(!p.b&&(p===waiting||p.code))leave(p);
-    else if(p.b)send(p.opp,{t:'info',msg:'Protivnik je izgubio vezu. Ima 60 s da se vrati.'});
+    else if(p.b)send(p.opp,{t:'info',msg:'Your opponent lost connection. They have 60 s to return.'});
     p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);},60000);
   });
 });
