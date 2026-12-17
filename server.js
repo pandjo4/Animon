@@ -1,0 +1,208 @@
+const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
+const {CHART,moves,chars}=require('./data');
+const MAXT=50,STAB=1.5,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
+const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',bln:'Blind',fear:'Fear'};
+const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
+const has=(c,a)=>c.ability===a;
+
+function validate(t){
+  if(!Array.isArray(t)||t.length!==5)return 'Tim mora imati tačno 5 likova.';
+  if(new Set(t).size!==5)return 'Isti lik ne smije biti dva puta.';
+  const bad=t.find(id=>typeof id!=='string'||!Object.hasOwn(chars,id));
+  return bad===undefined?null:'Nepoznat lik u timu.';
+}
+function make(id){
+  const c=chars[id],max=c.stats[0]+75;
+  return {...c,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
+}
+function stat(c,k){
+  let v=c.stats[IDX[k]]+20;
+  if(c.mod&&c.mod.stat===k){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
+  if(k==='atk'&&c.status==='brn')v*=0.5;
+  if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
+  if(k==='spe'){if(c.status==='par')v*=0.5;if(has(c,'Speedster'))v*=1.25;}
+  if(k==='atk'&&has(c,'Berserker')&&c.hp<c.max/2)v*=1.5;
+  return v;
+}
+const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(s.split(' ').includes(d)?2:w.split(' ').includes(d)?0.5:1)},1);
+
+// Samo jedna stat promjena po liku: nova na drugi stat briše staru.
+function boost(c,k,n,log){
+  const cur=c.mod&&c.mod.stat===k?c.mod.stage:0, s=Math.max(-3,Math.min(3,cur+n));
+  c.mod=s?{stat:k,stage:s}:null;
+  log(`${c.name}: ${k.toUpperCase()} ${s>0?'+':''}${s}`);
+}
+function inflict(c,st,log){
+  if(c.status||c.hp<=0)return false;
+  if(has(c,'Iron Will')&&(st==='fear'||st==='cnf'))return false;
+  if(has(c,'Purifying Body')&&['brn','psn','bld','seal'].includes(st))return false;
+  c.status=st;c.tox=0;if(st==='slp')c.sleep=1+Math.floor(rnd(5));
+  log(`${c.name} dobija ${NAMES[st]}!`);return true;
+}
+function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} je poražen!`);c.status=c.mod=null;}}
+function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} vraća ${h} HP.`);}}
+const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Magic Guard'))hurt(c,d,log);};
+
+function enter(side,i,foe,log){
+  const old=side.team[side.active];
+  if(old&&old.hp>0){old.mod=null;if(has(old,'Natural Cure'))old.status=null;}
+  side.active=i;const c=side.team[i];log(`${side.name} šalje: ${c.name}.`);
+  const o=foe&&foe.team[foe.active];
+  if(o&&o.hp>0&&has(c,'Intimidate'))boost(o,'atk',-1,log);
+}
+
+function attack(a,d,i,log){
+  if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} se budi.`);}else return log(`${a.name} spava.`);}
+  if(a.status==='frz'){if(chance(20)){a.status=null;log(`${a.name} se odmrznuo.`);}else return log(`${a.name} je zaleđen.`);}
+  if(a.status==='par'&&chance(25))return log(`${a.name} je paralizovan i ne može se pomjeriti.`);
+  if(a.status==='cnf'&&chance(20)){log(`${a.name} u konfuziji udara sebe!`);return hurt(a,a.max/10,log);}
+  const m=i<0?{name:'Struggle',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
+  if(i>=0)a.pp[i]--;
+  log(`${a.name} koristi ${m.name}.`);
+  const fx=m.fx.split(' ')[0];
+  if(m.acc){const acc=m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0);if(!chance(acc))return log('Promašaj!');}
+  if(fx==='heal')return heal(a,a.max/2,log);
+  if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log);
+  if(d.hp<=0)return log('Nema mete.');
+  if(m.cat==='X'){if(!inflict(d,fx,log))log('Nema efekta.');return;}
+  const phys=m.cat==='P';
+  let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
+  if(h)hits=has(a,'Skill Link')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
+  const e=eff(m.type,d);let total=0,n=0;
+  for(;n<hits&&d.hp>0;n++){
+    let dmg;
+    if(fx.startsWith('fix'))dmg=+fx.slice(3);
+    else{
+      const A=stat(a,phys?'atk':'spa');let D=stat(d,phys?'def':'spd');
+      if(has(a,'Sniper'))D*=0.75;
+      dmg=((22*m.power*A/D)/50+2)*e*(0.85+rnd(0.15));
+      if(a.types.includes(m.type))dmg*=STAB*(has(a,'Adaptability')?1.25:1);
+      if(has(a,'Overpowered'))dmg*=1.2;
+      if(has(a,'Technician')&&m.power<=60)dmg*=1.5;
+      if(has(a,'Desperation')&&a.hp<a.max/4)dmg*=1.3;
+      if(!has(d,'Battle Armor')&&chance(has(a,'Critical Eye')?24:4)){dmg*=has(a,'Deadly Strike')?1.75:1.5;log('Kritični udarac!');}
+    }
+    if(has(d,'Resilience'))dmg*=0.8;
+    if(has(d,'Multiscale')&&d.hp>d.max*0.75)dmg*=0.5;
+    if(has(d,'Sturdy')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
+    const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;
+  }
+  if(hits>1)log(`Pogodaka: ${n}.`);
+  if(!fx.startsWith('fix')&&e>1)log('Super efektivno!');
+  if(e<1&&!fx.startsWith('fix'))log('Nije baš efektivno.');
+  log(`Šteta: ${total}.`);
+  if(fx==='drain')heal(a,total/2,log);
+  if(has(a,'Vampirism'))heal(a,total/4,log);
+  const s=fx.match(/^(brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
+  if(s&&chance(+s[2]))inflict(d,s[1],log);
+  const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
+  if(db&&d.hp>0&&chance(+db[3]))boost(d,db[1],-db[2],log);
+  if(!d.hp){if(has(a,'Moxie'))boost(a,'atk',1,log);if(has(a,'Momentum'))boost(a,'spe',1,log);}
+  if((a.status==='bld'&&phys)||(a.status==='seal'&&!phys))indirect(a,a.max/16,log);
+}
+
+function endTurn(c,log){
+  if(c.hp<=0)return;
+  if(c.status==='brn')indirect(c,c.max/8,log);
+  if(c.status==='psn')indirect(c,c.max*(++c.tox)/16,log);
+  if(c.status==='bld'||c.status==='seal')indirect(c,c.max/16,log);
+  if(c.hp>0&&has(c,'Regeneration'))heal(c,c.max/16,log);
+}
+
+const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
+const rooms=new Map();let waiting=null;
+
+function state(b,logs,result){
+  b.p.forEach((s,i)=>{
+    const o=b.p[1-i],f=o.team[o.active];
+    send(s.ws,{t:'state',turn:b.turn,log:logs,result:result?(result==='draw'?'Neriješeno.':result===s?'Pobjeda!':'Poraz.'):null,
+      need:b.need[i],you:{active:s.active,team:s.team},
+      foe:{name:o.name,left:o.team.filter(c=>c.hp>0).length,c:{name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability}}});
+  });
+}
+function start(x,y){
+  const p=[x,y].map(ws=>({ws,name:ws.name,team:ws.team.map(make),active:0}));
+  const b={p,turn:1,need:[true,true],choice:[null,null],forced:false,over:false};
+  const logs=[],log=m=>logs.push(m);
+  p.forEach((s,i)=>{s.ws.b=b;s.ws.i=i;});
+  enter(p[0],0,null,log);enter(p[1],0,p[0],log);
+  state(b,logs);
+}
+function finish(b,logs,winner){b.over=true;state(b,logs,winner);b.p.forEach(s=>s.ws.b=null);}
+function choose(ws,c){
+  const b=ws.b;if(!b||b.over)return;
+  const i=ws.i,s=b.p[i],a=s.team[s.active];
+  if(!b.need[i]||!c||!Number.isInteger(c.i))return;
+  if(c.kind==='switch'){if(!s.team[c.i]||c.i===s.active||s.team[c.i].hp<=0)return;}
+  else{
+    if(b.forced||c.kind!=='move')return;
+    if(a.pp.every(n=>n<=0))c.i=-1;else if(!(a.pp[c.i]>0))return;
+  }
+  b.choice[i]={kind:c.kind,i:c.i};b.need[i]=false;
+  if(b.need.some(Boolean))return send(ws,{t:'wait'});
+  resolve(b);
+}
+function resolve(b){
+  const logs=[],log=m=>logs.push(m),[x,y]=b.p;
+  if(b.forced){b.p.forEach((s,i)=>{if(b.choice[i])enter(s,b.choice[i].i,b.p[1-i],log);});}
+  else{
+    log(`Krug ${b.turn}`);
+    const acts=b.p.map((s,i)=>{const c=b.choice[i],a=s.team[s.active];
+      return {s,i,c,a,pr:c.kind==='switch'?6:(c.i>=0&&moves[a.moves[c.i]].fx==='pr1'?1:0),spe:stat(a,'spe'),r:Math.random()};});
+    acts.sort((p,q)=>q.pr-p.pr||q.spe-p.spe||p.r-q.r);
+    for(const t of acts){
+      const foe=b.p[1-t.i];
+      if(t.c.kind==='switch')enter(t.s,t.c.i,foe,log);
+      else if(t.a.hp>0)attack(t.a,foe.team[foe.active],t.c.i,log);
+    }
+    b.p.forEach(s=>endTurn(s.team[s.active],log));
+  }
+  b.choice=[null,null];
+  const alive=b.p.map(s=>s.team.some(c=>c.hp>0));
+  if(!alive[0]||!alive[1])return finish(b,logs,alive[0]?x:alive[1]?y:'draw');
+  const dead=b.p.map(s=>s.team[s.active].hp<=0);
+  b.forced=dead.some(Boolean);
+  if(!b.forced||!b.counted){b.turn+=b.counted?0:1;}
+  if(b.forced){b.need=dead;b.counted=true;}
+  else{b.counted=false;b.need=[true,true];}
+  if(b.turn>MAXT)return finish(b,logs,'draw');
+  state(b,logs);
+}
+function leave(ws){
+  if(waiting===ws)waiting=null;
+  if(ws.code){rooms.delete(ws.code);ws.code=null;}
+  const b=ws.b;
+  if(b&&!b.over)finish(b,['Protivnik je napustio meč.'],b.p[1-ws.i]);
+}
+
+const server=http.createServer((req,res)=>{
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+  fs.createReadStream(path.join(__dirname,'index.html')).pipe(res);
+});
+const wss=new WebSocketServer({server,maxPayload:4096});
+wss.on('connection',ws=>{
+  send(ws,{t:'data',chars,moves});
+  ws.on('message',raw=>{
+    let m;try{m=JSON.parse(raw)}catch{return}
+    if(!m)return;
+    if(m.t==='choice')return choose(ws,m);
+    if(m.t==='leave')return leave(ws);
+    if(!['search','create','join'].includes(m.t)||ws.b)return;
+    const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
+    leave(ws);ws.team=m.team;ws.name=String(m.name||'Igrač').slice(0,20);
+    if(m.t==='search'){
+      if(waiting){const o=waiting;waiting=null;return start(o,ws);}
+      waiting=ws;send(ws,{t:'info',msg:'Tražim protivnika...'});
+    }else if(m.t==='create'){
+      let code;do code=Math.random().toString(36).slice(2,7).toUpperCase();while(rooms.has(code));
+      rooms.set(code,ws);ws.code=code;send(ws,{t:'info',msg:'Kod sobe: '+code});
+    }else{
+      const code=String(m.code||'').trim().toUpperCase(),host=rooms.get(code);
+      if(!host)return send(ws,{t:'error',msg:'Soba ne postoji.'});
+      rooms.delete(code);host.code=null;start(host,ws);
+    }
+  });
+  ws.on('close',()=>leave(ws));
+});
+setInterval(()=>wss.clients.forEach(w=>w.ping()),30000);
+server.listen(process.env.PORT||3000);
