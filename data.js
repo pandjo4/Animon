@@ -88,4 +88,7 @@ madoka|Madoka|Cosmic/Reality|95,50,85,115,105,80|Magic Guard|Star Fall;Reality W
 
 const moves={};for(const l of MOVES.split('\n')){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
 const chars={};for(const l of CHARS.split('\n')){const[id,name,t,s,ability,m]=l.split('|');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability,moves:m.split(';')};}
+// Dodatni abilityji koje igrač može izabrati umjesto osnovnog.
+const ALT={goku:'Moxie,Anger Point',vegeta:'Defiant,Competitive',naruto:'Soul Link,Moody',sasuke:'Sniper,Analytic',luffy:'Quick Feet,Contrary',zoro:'Sheer Force,Intimidate',ichigo:'Emergency Exit,Anger Point',tanjiro:'Clear Mind,Unaware',saitama:'Unaware,Sturdy',gray:'Color Change,Protector',sukuna:'Sheer Force,Aftermath',gojo:'Magic Bounce,Clear Mind',dio:'Analytic,Contrary',eren:'Aftermath,Emergency Exit',saber:'Protector,Defiant',genos:'Analytic,Quick Feet',shinobu:'Skill Link,Emergency Exit',uta:'Soul Link,Competitive',mob:'Moody,Color Change',madoka:'Magic Bounce,Multiscale'};
+for(const c of Object.values(chars))c.abilities=[c.ability,...ALT[c.id].split(',')];
 module.exports={CHART,moves,chars};

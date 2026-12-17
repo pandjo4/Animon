@@ -32,11 +32,15 @@ function roster(){
   $('roster').replaceChildren(...Object.values(D.chars).map(c=>{
     const[hp,a,d,sa,sd,sp]=c.stats;
     const b=el('button',c.name,`${c.types.join(' / ')} | ${c.ability}\nHP ${hp} ATK ${a} DEF ${d} SPA ${sa} SPD ${sd} SPE ${sp}\n${c.moves.join(', ')}`);
-    const n=team.indexOf(c.id);if(n>=0)b.className='on';
+    const n=team.findIndex(t=>t.split(':')[0]===c.id);if(n>=0)b.className='on';
     b.onclick=()=>{if(n>=0)team.splice(n,1);else if(team.length<5)team.push(c.id);save();};
     return b;
   }));
-  $('count').textContent=`Tim (${team.length}/5): ${team.map(i=>D.chars[i].name).join(', ')} ${check()}`;
+  $('count').textContent=`Tim (${team.length}/5): ${team.map(i=>D.chars[i.split(':')[0]].name).join(', ')} ${check()}`;
+  $('count').textContent=`Tim (${team.length}/5) ${check()} `;
+  team.forEach((t,n)=>{const[id,ab]=t.split(':'),c=D.chars[id],s=document.createElement('select');
+    s.append(...c.abilities.map(a=>new Option(c.name+': '+a,a,false,a===ab)));
+    s.onchange=()=>{team[n]=id+':'+s.value;save();};$('count').append(s,' ');});
 }
 function save(){try{localStorage.setItem('team',JSON.stringify(team))}catch{}roster();}
 function card(c,title){
@@ -59,14 +63,14 @@ function render(s){
     const b=el('button','Zamijeni: '+c.name,`${c.hp}/${c.max} HP ${c.status||''}`);
     b.disabled=!can||i===s.you.active||c.hp<=0;b.onclick=()=>act('switch',i);return b;
   }));
-  $('msg').textContent=s.result||(s.need?`Krug ${s.turn}: tvoj potez`:'Čekaj protivnika...');
+  $('msg').textContent=s.result||(s.need?`Krug ${s.turn}: tvoj potez (60 s)`:'Čekaj protivnika...');
   $('log').append(s.log.join('\n')+'\n');$('log').scrollTop=1e9;
 }
 function lock(){document.querySelectorAll('#moves button,#bench button').forEach(b=>b.disabled=true);}
 function show(fight){$('battle').hidden=!fight;$('lobby').hidden=fight;}
 ws.onmessage=e=>{
   const m=JSON.parse(e.data);
-  if(m.t==='data'){D=m;team=team.filter(i=>Object.hasOwn(D.chars,i));roster();$('msg').textContent='Sastavi tim od 5 likova.';}
+  if(m.t==='data'){D=m;team=team.filter(i=>Object.hasOwn(D.chars,i.split(':')[0]));roster();$('msg').textContent='Sastavi tim od 5 likova.';}
   else if(m.t==='state'){if($('battle').hidden){$('log').textContent='';show(true);}render(m);}
   else if(m.t==='wait')$('msg').textContent='Čekaj protivnika...';
   else $('msg').textContent=m.msg;
@@ -78,8 +82,8 @@ $('stop').onclick=()=>{out({t:'leave'});$('msg').textContent='Prekinuto.';};
 $('back').onclick=()=>{out({t:'leave'});show(false);$('msg').textContent='Sastavi tim od 5 likova.';};
 $('exp').onclick=()=>{$('io').value=team.join(',');$('io').select();};
 $('imp').onclick=()=>{
-  const t=$('io').value.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
-  if(t.length!==5||new Set(t).size!==5||!t.every(i=>Object.hasOwn(D.chars,i)))return $('msg').textContent='Neispravan tim: treba 5 različitih postojećih likova.';
+  const t=$('io').value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(t.length!==5||new Set(t).size!==5||!t.every(i=>Object.hasOwn(D.chars,i.split(':')[0])))return $('msg').textContent='Neispravan tim: treba 5 različitih postojećih likova.';
   team=t;save();$('msg').textContent='Tim je učitan.';
 };
 </script></html>

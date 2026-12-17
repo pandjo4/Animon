@@ -7,27 +7,39 @@ const has=(c,a)=>c.ability===a;
 
 function validate(t){
   if(!Array.isArray(t)||t.length!==5)return 'Tim mora imati tačno 5 likova.';
-  if(new Set(t).size!==5)return 'Isti lik ne smije biti dva puta.';
-  const bad=t.find(id=>typeof id!=='string'||!Object.hasOwn(chars,id));
+  if(new Set(t.map(x=>String(x).split(':')[0])).size!==5)return 'Isti lik ne smije biti dva puta.';
+  const bad=t.find(id=>{if(typeof id!=='string')return true;const[k,ab]=id.split(':');return !Object.hasOwn(chars,k)||(ab!==undefined&&!chars[k].abilities.includes(ab));});
   return bad===undefined?null:'Nepoznat lik u timu.';
 }
-function make(id){
-  const c=chars[id],max=c.stats[0]+75;
-  return {...c,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
+function make(entry){
+  const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
+  return {...c,ability:ab||c.ability,pct:{},intim:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
 }
-function stat(c,k){
+function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
-  if(c.mod&&c.mod.stat===k){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
+  let p=c.pct[k]||0;if(skip)p=Math.min(0,p);v*=Math.max(0.25,1+p);
+  if(k==='atk'&&c.intim>0)v*=0.75;
+  if(k==='spe'&&c.status&&has(c,'Quick Feet'))v*=1.3;
+  if(c.mod&&c.mod.stat===k&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=0.5;
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
-  if(k==='spe'){if(c.status==='par')v*=0.5;if(has(c,'Speedster'))v*=1.25;}
+  if(k==='spe'){if(c.status==='par'&&!has(c,'Quick Feet'))v*=0.5;if(has(c,'Speedster'))v*=1.25;}
   if(k==='atk'&&has(c,'Berserker')&&c.hp<c.max/2)v*=1.5;
   return v;
 }
 const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(s.split(' ').includes(d)?2:w.split(' ').includes(d)?0.5:1)},1);
 
 // Samo jedna stat promjena po liku: nova na drugi stat briše staru.
-function boost(c,k,n,log){
+// Vraća stvarni smjer promjene (0 ako je blokirana); Defiant/Competitive reaguju na protivnikovo smanjenje.
+function change(c,k,n,log,foe){
+  if(has(c,'Contrary'))n=-n;
+  if(n<0&&foe&&has(c,'Clear Mind')&&(k==='spa'||k==='spd'))return log(`${c.name}: Clear Mind sprječava pad.`),0;
+  if(n<0&&foe){if(has(c,'Defiant'))pct(c,'atk',0.5,log);if(has(c,'Competitive'))pct(c,'spa',0.5,log);}
+  return n;
+}
+function pct(c,k,v,log,foe){v=change(c,k,v,log,foe);if(!v)return;c.pct[k]=Math.min(1.5,(c.pct[k]||0)+v);log(`${c.name}: ${k.toUpperCase()} ${v>0?'+':''}${v*100}%`);}
+function boost(c,k,n,log,foe){
+  n=change(c,k,n,log,foe);if(!n)return;
   const cur=c.mod&&c.mod.stat===k?c.mod.stage:0, s=Math.max(-3,Math.min(3,cur+n));
   c.mod=s?{stat:k,stage:s}:null;
   log(`${c.name}: ${k.toUpperCase()} ${s>0?'+':''}${s}`);
@@ -40,18 +52,23 @@ function inflict(c,st,log){
   log(`${c.name} dobija ${NAMES[st]}!`);return true;
 }
 function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} je poražen!`);c.status=c.mod=null;}}
-function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} vraća ${h} HP.`);}}
+function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} vraća ${h} HP.`);
+  if(has(c,'Soul Link')){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
 const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Magic Guard'))hurt(c,d,log);};
 
 function enter(side,i,foe,log){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;if(has(old,'Natural Cure'))old.status=null;}
-  side.active=i;const c=side.team[i];log(`${side.name} šalje: ${c.name}.`);
+  if(old&&old.hp>0){old.mod=null;old.pct={};old.intim=0;old.types=chars[old.id].types;if(has(old,'Natural Cure'))old.status=null;}
+  side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} šalje: ${c.name}.`);
   const o=foe&&foe.team[foe.active];
-  if(o&&o.hp>0&&has(c,'Intimidate'))boost(o,'atk',-1,log);
+  if(o&&o.hp>0&&has(c,'Intimidate')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 kruga).`);}else if(n>0)pct(o,'atk',0.25,log);}
 }
 
 function attack(a,d,i,log){
+  const m=use(a,d,i,log);
+  if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='seal'&&m.cat!=='P')))indirect(a,a.max/16,log);
+}
+function use(a,d,i,log){
   if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} se budi.`);}else return log(`${a.name} spava.`);}
   if(a.status==='frz'){if(chance(20)){a.status=null;log(`${a.name} se odmrznuo.`);}else return log(`${a.name} je zaleđen.`);}
   if(a.status==='par'&&chance(25))return log(`${a.name} je paralizovan i ne može se pomjeriti.`);
@@ -60,11 +77,12 @@ function attack(a,d,i,log){
   if(i>=0)a.pp[i]--;
   log(`${a.name} koristi ${m.name}.`);
   const fx=m.fx.split(' ')[0];
-  if(m.acc){const acc=m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0);if(!chance(acc))return log('Promašaj!');}
-  if(fx==='heal')return heal(a,a.max/2,log);
-  if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log);
-  if(d.hp<=0)return log('Nema mete.');
-  if(m.cat==='X'){if(!inflict(d,fx,log))log('Nema efekta.');return;}
+  if(m.acc){const acc=m.acc+(has(a,'Sharpshooter')?10:0)-(a.status==='bln'?25:0);if(!chance(acc))return log('Promašaj!'),m;}
+  if(fx==='heal')return heal(a,a.max/2,log),m;
+  if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
+  if(d.hp<=0)return log('Nema mete.'),m;
+  if(m.cat==='X'){if(has(d,'Magic Bounce')){log('Magic Bounce vraća potez!');d=a;}if(!inflict(d,fx,log))log('Nema efekta.');return m;}
+  const guard=d.guard&&has(d,'Protector');d.guard=false;
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Skill Link')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
@@ -73,20 +91,24 @@ function attack(a,d,i,log){
     let dmg;
     if(fx.startsWith('fix'))dmg=+fx.slice(3);
     else{
-      const A=stat(a,phys?'atk':'spa');let D=stat(d,phys?'def':'spd');
+      const A=stat(a,phys?'atk':'spa',has(d,'Unaware'));let D=stat(d,phys?'def':'spd',has(a,'Unaware'));
+      if(has(a,'Sheer Force'))D/=1.3;
+      if(has(a,'Analytic')&&d.acted)D/=1.3;
       if(has(a,'Sniper'))D*=0.75;
       dmg=((22*m.power*A/D)/50+2)*e*(0.85+rnd(0.15));
       if(a.types.includes(m.type))dmg*=STAB*(has(a,'Adaptability')?1.25:1);
       if(has(a,'Overpowered'))dmg*=1.2;
       if(has(a,'Technician')&&m.power<=60)dmg*=1.5;
       if(has(a,'Desperation')&&a.hp<a.max/4)dmg*=1.3;
-      if(!has(d,'Battle Armor')&&chance(has(a,'Critical Eye')?24:4)){dmg*=has(a,'Deadly Strike')?1.75:1.5;log('Kritični udarac!');}
+      if(!has(d,'Battle Armor')&&chance(has(a,'Critical Eye')?24:4)){dmg*=has(a,'Deadly Strike')?1.75:1.5;log('Kritični udarac!');if(has(d,'Anger Point'))pct(d,'atk',0.5,log);}
     }
+    if(guard)dmg*=0.5;
     if(has(d,'Resilience'))dmg*=0.8;
     if(has(d,'Multiscale')&&d.hp>d.max*0.75)dmg*=0.5;
     if(has(d,'Sturdy')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
     const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;
   }
+  if(d.hp&&total&&has(d,'Color Change'))d.types=[m.type];
   if(hits>1)log(`Pogodaka: ${n}.`);
   if(!fx.startsWith('fix')&&e>1)log('Super efektivno!');
   if(e<1&&!fx.startsWith('fix'))log('Nije baš efektivno.');
@@ -94,11 +116,11 @@ function attack(a,d,i,log){
   if(fx==='drain')heal(a,total/2,log);
   if(has(a,'Vampirism'))heal(a,total/4,log);
   const s=fx.match(/^(brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
-  if(s&&chance(+s[2]))inflict(d,s[1],log);
+  if(s&&!has(a,'Sheer Force')&&chance(+s[2]))inflict(d,s[1],log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
-  if(db&&d.hp>0&&chance(+db[3]))boost(d,db[1],-db[2],log);
-  if(!d.hp){if(has(a,'Moxie'))boost(a,'atk',1,log);if(has(a,'Momentum'))boost(a,'spe',1,log);}
-  if((a.status==='bld'&&phys)||(a.status==='seal'&&!phys))indirect(a,a.max/16,log);
+  if(db&&d.hp>0&&!has(a,'Sheer Force')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
+  if(!d.hp){if(has(a,'Moxie'))pct(a,'atk',0.25,log);if(has(a,'Momentum'))boost(a,'spe',1,log);if(has(d,'Aftermath'))indirect(a,a.max/4,log);}
+  return m;
 }
 
 function endTurn(c,log){
@@ -107,12 +129,23 @@ function endTurn(c,log){
   if(c.status==='psn')indirect(c,c.max*(++c.tox)/16,log);
   if(c.status==='bld'||c.status==='seal')indirect(c,c.max/16,log);
   if(c.hp>0&&has(c,'Regeneration'))heal(c,c.max/16,log);
+  if(c.intim>0)c.intim--;
+  if(c.hp>0&&has(c,'Moody')){const k=Object.keys(IDX).sort(()=>Math.random()-0.5);pct(c,k[0],0.25,log);pct(c,k[1],-0.25,log);}
 }
+function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Emergency Exit')||c.exited||c.hp<=0||c.hp>=c.max/4)return;
+  const n=s.team.map((x,j)=>j).filter(j=>j!==s.active&&s.team[j].hp>0).sort((p,q)=>s.team[q].hp-s.team[p].hp)[0];
+  if(n!==undefined){c.exited=true;log(`${c.name}: Emergency Exit!`);enter(s,n,b.p[1-i],log);}});}
 
 const send=(ws,o)=>ws.readyState===1&&ws.send(JSON.stringify(o));
 const rooms=new Map();let waiting=null;
 
+function timeout(b){
+  [...b.need].forEach((need,i)=>{if(!need||b.over||!b.need[i])return;const s=b.p[i],a=s.team[s.active];
+    if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
+    else choose(s.ws,{kind:'move',i:Math.max(0,a.pp.findIndex(n=>n>0))});});
+}
 function state(b,logs,result){
+  clearTimeout(b.timer);if(!result)b.timer=setTimeout(()=>timeout(b),60000);
   b.p.forEach((s,i)=>{
     const o=b.p[1-i],f=o.team[o.active];
     send(s.ws,{t:'state',turn:b.turn,log:logs,result:result?(result==='draw'?'Neriješeno.':result===s?'Pobjeda!':'Poraz.'):null,
@@ -122,6 +155,7 @@ function state(b,logs,result){
 }
 function start(x,y){
   const p=[x,y].map(ws=>({ws,name:ws.name,team:ws.team.map(make),active:0}));
+  p.forEach(s=>s.team.forEach(c=>Object.defineProperty(c,'team',{value:s.team})));
   const b={p,turn:1,need:[true,true],choice:[null,null],forced:false,over:false};
   const logs=[],log=m=>logs.push(m);
   p.forEach((s,i)=>{s.ws.b=b;s.ws.i=i;});
@@ -149,13 +183,16 @@ function resolve(b){
     log(`Krug ${b.turn}`);
     const acts=b.p.map((s,i)=>{const c=b.choice[i],a=s.team[s.active];
       return {s,i,c,a,pr:c.kind==='switch'?6:(c.i>=0&&moves[a.moves[c.i]].fx==='pr1'?1:0),spe:stat(a,'spe'),r:Math.random()};});
+    b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
     acts.sort((p,q)=>q.pr-p.pr||q.spe-p.spe||p.r-q.r);
     for(const t of acts){
       const foe=b.p[1-t.i];
       if(t.c.kind==='switch')enter(t.s,t.c.i,foe,log);
-      else if(t.a.hp>0)attack(t.a,foe.team[foe.active],t.c.i,log);
+      else if(t.a.hp>0&&t.s.team[t.s.active]===t.a)attack(t.a,foe.team[foe.active],t.c.i,log);
+      t.a.acted=true;exits(b,log);
     }
     b.p.forEach(s=>endTurn(s.team[s.active],log));
+    exits(b,log);
   }
   b.choice=[null,null];
   const alive=b.p.map(s=>s.team.some(c=>c.hp>0));
