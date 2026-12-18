@@ -54,7 +54,7 @@ Avalon|Divine|X|0|0|5|heal
 Incineration Cannon|Tech|S|110|85|8|
 Micro Missile Salvo|Tech|S|25|90|10|hit2-5
 Wisteria Toxin|Poison|X|0|100|10|psn
-Insect Breath Thrust|Poison|P|65|100|20|psn40
+Insect Breath Thrust|Poison|P|60|100|20|psn40
 World's Lullaby|Sound|X|0|65|8|slp
 New Genesis|Sound|S|90|100|15|cnf20
 Psychic Tsunami|Psychic|S|90|100|15|spd-1:30
@@ -262,6 +262,12 @@ Tenko's Rage|Demon|X|0|0|8|+atk2
 Sound Breathing|Sound|P|85|100|12|
 Explosive Beads|Fire|S|90|95|10|
 Flashy Strike|Light|P|100|90|8|
+Butterfly Flutter Stab|Poison|P|55|100|20|psn30
+Kunai Chain Throw|Weapon|P|30|95|10|hit2-5
+Quick Chant Bullets|Water|S|28|95|10|hit2-5
+Cutting Breeze|Wind|S|55|100|20|bld20
+Dust Wind Flurry|Wind|S|28|95|10|hit2-5
+Cymbal Flurry|Sound|P|30|95|10|hit2-5
 Progressive Knife Strike|Tech|P|85|100|15|bld30
 AT Field|Spirit|X|0|0|8|shield
 Positron Rifle Shot|Tech|S|110|85|8|
@@ -525,7 +531,7 @@ dio|Dio|Time/Demon|95,100,80,85,80,100|Conqueror Aura|Time Stop;Knife Storm;Muda
 eren|Eren|Earth/Beast|120,110,95,40,75,60|Guts|Titan Fist;Rumbling;Titan Crystal Skin;Founding Titan Stomp
 saber|Saber|Divine/Light|95,100,100,95,90,70|Unbroken Soul|Excalibur;Invisible Air Slash;Avalon;Scabbard Ward
 genos|Genos|Tech/Fire|80,80,90,125,80,95|Weak Point|Incineration Cannon;Micro Missile Salvo;Incinerator Volley;Photon Flash
-shinobu|Shinobu|Poison/Nature|75,70,75,95,95,130|Precise Form|Insect Breath Thrust;Wisteria Toxin;Life Drain Touch;Scale Powder Mist
+shinobu|Shinobu|Poison/Nature|75,70,75,95,95,130|Precise Form|Insect Breath Thrust;Wisteria Toxin;Butterfly Flutter Stab;Scale Powder Mist
 uta|Uta|Sound/Light|100,45,75,110,110,80|Fresh Start|New Genesis;World's Lullaby;Healing Melody;Dazzling Stage Lights
 mob|Mob|Psychic/Spirit|85,50,75,130,100,90|Plot Armor|Psychic Tsunami;Perfect Barrier;Psychic Overload;100% Burst
 itachi|Itachi|Shadow/Fire|75,80,70,115,95,105|Calm Flow|Kuroi Tide;Amaterasu;Crow Illusion;Tsukuyomi Gaze
@@ -569,7 +575,7 @@ ami|Sailor Mercury|Water/Sound|80,50,80,110,110,95|Holy Vessel,Mimic Essence,Pok
 gohan|Gohan|Energy/Martial|95,115,85,110,80,95|Rage Awakening,Last Resolve,Iron Body|Father-Son Kamehameha;Masenko;Mystic Blast;Ultimate Awakening
 frieza|Frieza|Cosmic/Psychic|85,80,80,120,90,105|Weak Point,Brute Impact,Conqueror Aura|Death Beam;Death Ball;Imperial Mind Crush;Imperial Glare
 piccolo|Piccolo|Martial/Energy|100,85,105,105,95,80|Hollow Rebirth,Calm Flow,Guardian Oath|Special Beam;Hellzone Grenade;Namekian Regeneration;Namekian Guard
-kakashi|Kakashi Hatake|Lightning/Space|80,95,80,105,90,115|Mastermind,Precise Form,Weak Point|Raikiri;Kamui;Dragon Fire Missile;Copy Wheel Stare
+kakashi|Kakashi Hatake|Lightning/Space|80,95,80,105,90,115|Mastermind,Precise Form,Weak Point|Raikiri;Kamui;Kunai Chain Throw;Copy Wheel Stare
 madara|Madara Uchiha|Shadow/Cosmic|90,100,95,125,90,85|Plot Armor,Conqueror Aura,Calm Flow|Meteor Fall;Black Flames of Hell;Great Fireball Annihilation;Mangekyo Dread
 hinata|Hinata Hyuga|Martial/Psychic|80,90,80,90,100,90|Hawk Vision,Guardian Oath,Nakama Bond|Gentle Fist;Byakugan Pressure Strike;Gentle Chakra Mending;Eight Trigrams Rotation
 sanji|Sanji|Martial/Fire|85,115,80,75,80,120|Adrenaline Rush,Fatal Edge,Rising Spirit|Diable Jambe;Concasse Kick;Anti-Manner Kick Course;Cooking Break
@@ -608,19 +614,19 @@ spike|Spike Spiegel|Weapon/Martial|85,110,75,55,85,120|Adrenaline Rush,Precise F
 kenshin|Himura Kenshin|Weapon/Martial|85,120,80,45,85,125|Flash Motion,Fatal Edge,Guardian Oath|Battojutsu Draw;Ryusosen Barrage;Amakakeru Hirameki;Counter Draw
 korosensei|Koro-sensei|Beast/Light|100,90,85,115,115,130|Flash Motion,Limitless Veil,Hollow Rebirth|Mach 20 Dash;Tentacle Jab;Mach 20 Burst Shot;Mach 20 Evasion Wall
 saiki|Kusuo Saiki|Psychic/Reality|90,45,90,125,120,110|Mirror Counter,Poker Face,Calm Flow|Psychokinetic Surge;Teleport Mirage Trap;Telekinetic Paralysis;Psychokinetic Shell
-rudeus|Rudeus Greyrat|Water/Earth|85,45,75,135,105,75|Precise Form,Calm Flow,Deadeye|Water Cannon Chant;Stone Cannon Chant;Ice Spear Cascade;Magic Overload Burst
+rudeus|Rudeus Greyrat|Water/Earth|85,45,75,135,105,75|Precise Form,Calm Flow,Deadeye|Water Cannon Chant;Stone Cannon Chant;Quick Chant Bullets;Magic Overload Burst
 akane|Akane Tsunemori|Psychic/Tech|85,55,85,100,115,90|Mastermind,Calm Flow,Poker Face|Psycho-Pass Analysis;Dominator Eliminator;Public Safety Doctrine;Dominator Flash
 yato|Yato|Weapon/Spirit|90,110,75,85,90,115|Bloodlust,Flash Motion,Hollow Rebirth|Regalia Flicker;Sekki Spirit Bolt;Phantom Dash;Regalia Soul Drain
 kizaru|Borsalino (Kizaru)|Light/Space|90,85,85,115,105,110|Flash Motion,Deadeye,Limitless Veil|Yata Mirror;Sacred Light Domain;Laser Barrage;Light Speed Kick
 griffith|Griffith|Shadow/Divine|85,75,80,120,110,105|Mirror Counter,Mastermind,Unbroken Soul|Femto's Gaze;Eclipse Domain;Crimson Eclipse;Rebirth
 hit|Hit|Time/Weapon|85,110,90,95,90,105|Flash Motion,Precise Form,Mastermind|Time Skip;Time Cage;Assassin Point;Pocket Time Strike
 shikamaru|Shikamaru Nara|Shadow/Psychic|90,55,95,90,115,65|Mastermind,Calm Flow,Poker Face|Shadow Possession;Shadow Trap Field;Shadow Stitch;Shadow Neck Bind
-temari|Temari|Wind|80,75,75,105,90,100|Deadeye,Flash Motion,Precise Form|Gale Scythe;Great Gale Tailwind;Wind Scythe;Kamaitachi Storm
+temari|Temari|Wind|80,75,75,105,90,100|Deadeye,Flash Motion,Precise Form|Dust Wind Flurry;Great Gale Tailwind;Cutting Breeze;Kamaitachi Storm
 hawks|Keigo Takami (Hawks)|Wind/Weapon|80,85,75,95,85,125|Flash Motion,Adrenaline Rush,Deadeye|Fierce Wings;Sky Current;Red Feather Rain;Hawk Dive
 ainz|Ainz Ooal Gown|Shadow/Spirit|110,55,105,130,125,55|Spirit Ward,Unbroken Soul,Iron Body|The Goal of All Life;Death Clock Decree;Grasp Heart;Fallen Down
 hidan|Hidan|Demon/Weapon|105,100,100,55,95,75|Hollow Rebirth,Iron Body,Final Curse|Jashin Ritual;Death Possession;Scythe Waltz;Jashin's Regeneration
 shigaraki|Tomura Shigaraki|Demon/Poison|95,115,85,105,80,90|Final Curse,Brute Impact,Iron Body|Five Finger Decay;Decay Domain;Disintegration Wave;Tenko's Rage
-tengen|Tengen Uzui|Sound/Light|90,110,80,70,85,115|Flash Motion,Fatal Edge,Precise Form|Sound Breathing;Festival Glow;Explosive Beads;Flashy Strike
+tengen|Tengen Uzui|Sound/Light|90,110,80,70,85,115|Flash Motion,Fatal Edge,Precise Form|Cymbal Flurry;Festival Glow;Explosive Beads;Flashy Strike
 shinji|Shinji Ikari|Tech/Spirit|95,100,85,90,85,90|Rage Awakening,Rising Spirit,Guts|Progressive Knife Strike;AT Field;Positron Rifle Shot;Berserk Rampage
 mugen|Mugen|Martial/Weapon|90,115,75,45,75,115|Adrenaline Rush,Fatal Edge,Chaos Heart|Breakdance Kick;Reverse-Grip Slash;Street Brawl Flurry;Drunken Sway
 akame|Akame|Weapon/Poison|75,115,70,55,70,125|Weak Point,Flash Motion,Fatal Edge|Murasame Cut;Little War Horn;Instant Assassination;Executioner's Strike

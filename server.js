@@ -51,7 +51,7 @@ function state(b,logs,result,skip){
   b.p.forEach((s,i)=>{
     if(s.ws===skip)return;
     const o=b.p[1-i],f=o.team[o.active];
-    send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
+    send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],ms:result?0:TURN_MS,tot:TURN_MS,you:{active:s.active,team:s.team},
       foe:{name:o.name,left:left(o),c:pub(f)}});
   });
@@ -82,7 +82,7 @@ function choose(ws,c,auto){
   resolve(b);
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-function broadcastHP(b){b.p.forEach((s,i)=>{const o=b.p[1-i];send(s.ws,{t:'anim',you:s.team[s.active],foe:{name:o.name,left:left(o),c:pub(o.team[o.active])}});});}
+function broadcastHP(b){b.p.forEach((s,i)=>{const o=b.p[1-i];send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you:s.team[s.active],foe:{name:o.name,left:left(o),c:pub(o.team[o.active])}});});}
 async function resolve(b){
   clearTimeout(b.timer);
   const r=await step(b,async()=>{broadcastHP(b);await pause(1100);return b.over;});

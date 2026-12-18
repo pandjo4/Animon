@@ -101,3 +101,12 @@ Battle animations update each active HP bar after the faster action resolves, be
 ## Balance simulator
 
 `node sim.js` runs the real battle engine without the network (1v1 round robin + random 5v5 teams) and prints the top/bottom win rates. `node sim.js teams 40000` or `node sim.js 1v1 6` for a single mode. After changing stats or moves, run it again and look for anyone far from 50% (the bot AI is simple, so use it to compare characters, not as an absolute truth). `engine.js` holds the battle rules, `server.js` only networking.
+
+## Battle zone effects
+Each side has a backdrop behind its fighter and team card, with a tab showing the turns left.
+- **Sky Current / Great Gale Tailwind:** animated wind streaks behind the side that has it (both players see both sides).
+- **Sacred Light Domain / Festival Glow:** golden light with rays and sparks. The field is global, so it shows on both sides.
+- **Eclipse Domain / Decay Domain:** dark purple fog and an eclipse ring on both sides.
+
+## Precise Form
+Every character with Precise Form has at least one attack with power 60 or less (Shinobu, Temari, Asuna, Spike have two).

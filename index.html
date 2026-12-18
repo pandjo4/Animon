@@ -28,6 +28,41 @@ body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.4 var(--body);
 h4{margin:16px 0 8px;color:var(--hot);text-transform:uppercase;letter-spacing:1.5px;font-size:12px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:11px;line-height:1.5}
 .nothing{color:var(--mute);font-size:12px;padding:6px 2px}
+
+/* ===== battle zones: a backdrop behind each side's fighter + team, plus a tab with the turn counter ===== */
+.arena{position:relative;gap:30px 12px}
+.fighter,.tteam{position:relative;z-index:1}
+.zone,.ztab{position:absolute;grid-column:1/-1;pointer-events:none}
+.zone{inset:-14px;border-radius:24px;overflow:hidden;z-index:0;display:none}
+.zone.on{display:block;animation:zin .6s ease-out}
+@keyframes zin{from{opacity:0;transform:scale(.96)}}
+.zone.windy{background:linear-gradient(110deg,#0a3342,#14606a 55%,#0c3a4a);box-shadow:0 0 0 2px #5eead4aa,0 0 26px #2dd4bf66}
+.zone.light{background:radial-gradient(ellipse at 50% 42%,#ffe98a 0%,#f2b92f 38%,#b9730d 78%,#7a4a08 100%);box-shadow:0 0 0 2px #ffe27a,0 0 30px #ffd34dcc}
+.zone.dark{background:radial-gradient(ellipse at 50% 50%,#2c1250 0%,#140828 55%,#06020f 100%);box-shadow:0 0 0 2px #7c3aedaa,0 0 28px #4c1d95cc}
+.zone i{position:absolute;display:block}
+.l-rays{inset:-70%;background:repeating-conic-gradient(from 0deg,#fff8 0 5deg,transparent 5deg 16deg);mix-blend-mode:soft-light;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.l-spark{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #fff9;bottom:-10px;animation:rise 4.5s ease-in infinite}
+.l-spark:nth-of-type(2){left:15%}.l-spark:nth-of-type(3){left:35%;animation-delay:-1.5s}.l-spark:nth-of-type(4){left:55%;animation-delay:-3s}.l-spark:nth-of-type(5){left:75%;animation-delay:-.8s}.l-spark:nth-of-type(6){left:90%;animation-delay:-2.3s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-190px);opacity:0}}
+.d-fog{width:70%;height:90%;border-radius:50%;background:radial-gradient(#7c3aed66,transparent 65%);filter:blur(6px);left:-15%;top:-10%;animation:drift 9s ease-in-out infinite alternate}
+.d-fog.b{left:auto;right:-20%;top:auto;bottom:-25%;background:radial-gradient(#be123c55,transparent 65%);animation-duration:12s}
+@keyframes drift{to{transform:translate(35%,15%) scale(1.25)}}
+.d-ring{width:70px;height:70px;border-radius:50%;right:18px;top:14px;background:#000;box-shadow:0 0 0 3px #ff7a4a88,0 0 26px 8px #ff3d2e99;animation:beat 3s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 4px #ffb08a,0 0 40px 14px #ff3d2ecc}}
+.wind-svg{position:absolute;inset:0;width:100%;height:100%}
+.wind-svg path{fill:none;stroke:#e6fff9;stroke-width:3;stroke-linecap:round;stroke-dasharray:110 390;opacity:.9;animation:wind 2.4s linear infinite}
+.wind-svg path:nth-child(2){stroke:#8ff3df;stroke-width:2;animation-duration:3.1s;animation-delay:-1.2s}
+.wind-svg path:nth-child(3){stroke-width:2.5;animation-duration:2.7s;animation-delay:-.4s}
+.wind-svg path:nth-child(4){stroke:#8ff3df;stroke-width:2;animation-duration:3.6s;animation-delay:-2s}
+.wind-svg path:nth-child(5){animation-duration:2.9s;animation-delay:-1.7s}
+@keyframes wind{from{stroke-dashoffset:500}to{stroke-dashoffset:0}}
+.ztab{top:-26px;bottom:auto;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.ztab b{padding:4px 14px;border-radius:99px;font:400 17px/1.2 var(--display);letter-spacing:1.5px;color:#fff;border:2px solid #fff6;box-shadow:0 4px 14px #0008;animation:zin .5s ease-out}
+.ztab b em{font-style:normal;color:#ffe27a;font-size:20px}
+.ztab .wind{background:#0e7490}.ztab .light{background:#b7791f}.ztab .dark{background:#4c1d95}
+.arena.fxon .tteam{background:#070b18b3}
+@media(max-width:900px){.arena{gap:34px 10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- 3. header ---------- */
@@ -206,7 +241,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 @keyframes pulse{50%{box-shadow:0 0 0 3px #fb5b7855}}
 .fieldfx{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 .fieldfx:empty{display:none}
-.fieldfx span{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;background:#ffffff14;border:1px solid #ffffff22}
+.fieldfx span{padding:3px 12px;border-radius:99px;font-size:12px;font-weight:800;background:#ffc85722;border:1px solid #ffc85799;color:#ffe3a3}
 .bfield{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
 .bleft{display:grid;gap:12px;align-content:start;min-width:0}
 /* arena: opponent top-right, you bottom-left; the free corners show each side's team */
@@ -446,7 +481,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
  </div>
  <div class="bfield">
   <div class="bleft">
-   <div class="arena"><div id="foeTeam" class="tteam foeT"></div><div id="foe" style="display:contents"></div><div id="me" style="display:contents"></div><div id="meTeam" class="tteam meT"></div></div>
+   <div class="arena" id="arena"><div class="zone" id="zoneFoe" style="grid-row:1"></div><div class="ztab" id="tabFoe" style="grid-row:1"></div><div class="zone" id="zoneMe" style="grid-row:2"></div><div class="ztab" id="tabMe" style="grid-row:2"></div><div id="foeTeam" class="tteam foeT"></div><div id="foe" style="display:contents"></div><div id="me" style="display:contents"></div><div id="meTeam" class="tteam meT"></div></div>
    <div class="recent" id="recent" title="Tap to show the whole last turn"><div class="rh"><span>📜 Last events</span><span id="recentTurn"></span><button id="fullLog" class="mini">Full log</button></div><div class="rl" id="recentLines"></div></div>
   </div>
   <div class="bright">
@@ -686,6 +721,30 @@ function showFighters(m,s){
   fighter('foe',m.foe.c,`${m.foe.name} · ${m.foe.left} left`,s?pipsFoe(m.foe.left):undefined);
   fighter('me',m.you,'You',s?pipsMine(s.you.team,s.you.active):undefined);
 }
+
+/* ---- battle zones: Sky Current wind, Light / Dark domains; both sides see both players' effects ---- */
+const ZK={Light:{c:'light',i:'☀️',n:'Light Domain',h:'<i class="l-rays"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i>'},
+  Dark:{c:'dark',i:'🌑',n:'Dark Domain',h:'<i class="d-fog"></i><i class="d-fog b"></i><i class="d-ring"></i>'}};
+const WIND='<svg class="wind-svg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+ ['M-20 40 C80 5 140 90 240 45 S380 5 470 45 S570 85 640 35 c25-25-10-38-22-15','M-20 95 C60 70 150 130 250 92 S400 60 500 100 S590 125 640 90','M-20 150 C90 120 130 185 250 148 S390 115 480 150 S580 170 640 140 c22-22-12-34-22-14','M-20 195 C70 170 170 215 270 190 S420 160 520 192 S600 205 640 180','M-20 120 C100 100 170 150 290 118 S420 96 520 122 S610 140 640 118'].map(p=>`<path pathLength="500" d="${p}"/>`).join('')+'</svg>';
+function fxLayers(s){
+  const f=s.field&&ZK[s.field.kind]?s.field:null;
+  let any=false;
+  for(const [z,t,tw] of [['zoneFoe','tabFoe',s.foeTailwind],['zoneMe','tabMe',s.tailwind]]){
+    const zone=$(z),tab=$(t);if(!zone)continue;
+    const wind=tw>0,sig=(f?f.kind:'')+(wind?'W':'');
+    if(zone.dataset.sig!==sig){
+      zone.dataset.sig=sig;zone.classList.remove('on','windy','light','dark');void zone.offsetWidth;
+      zone.innerHTML=(wind?WIND:'')+(f?ZK[f.kind].h:'');
+      if(sig)zone.classList.add('on');if(wind)zone.classList.add('windy');if(f)zone.classList.add(ZK[f.kind].c);
+    }
+    const tabSig=sig+'|'+(f?f.turns:'')+'|'+(wind?tw:'');
+    if(tab.dataset.sig!==tabSig){tab.dataset.sig=tabSig;
+      tab.innerHTML=(wind?`<b class="wind">🌬️ Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${ZK[f.kind].i} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'');}
+    any=any||!!sig;
+  }
+  $('arena').classList.toggle('fxon',any);
+}
 /* team trackers in the free corners of the arena (desktop); phones use the pips inside each card */
 function teams(s){
   $('foeTeam').innerHTML=`<h4>${esc(s.foe.name)}</h4><div class="big">${s.foe.left}<small style="font-size:14px;letter-spacing:0"> of 5 left</small></div><div class="pips">${pipsFoe(s.foe.left)}</div>`;
@@ -759,7 +818,7 @@ function openLog(){
 let foeNow=null,meNow=null;
 function render(s){
   const a=s.you.team[s.you.active],foe=s.foe.c;foeNow=foe;meNow=a;
-  showFighters({foe:s.foe,you:a},s);teams(s);
+  showFighters({foe:s.foe,you:a},s);teams(s);fxLayers(s);
   const act=(kind,i)=>{out({t:'choice',kind,i});lock();};
   const can=s.need&&!s.result,forced=a.hp<=0||!s.need,none=a.pp.every(n=>n<=0);
   $('moves').replaceChildren(...(none?['Last Stand']:a.moves).map((n,i)=>{
@@ -772,7 +831,7 @@ function render(s){
     b.querySelector('b').textContent=c.name;b.querySelector('.ph').append(face(c.id));b.style.borderColor=TC[c.types[0]];
     b.disabled=!can||(a.hp>0&&a.trap>0)||i===s.you.active||c.hp<=0;b.onclick=()=>act('switch',i);return b;
   }));
-  const fx=[s.field?`${s.field.kind} Arena · ${s.field.turns} turns`:null,s.trickRoom>0?`Time Cage · ${s.trickRoom} turns`:null,s.tailwind>0?`Your Sky Current · ${s.tailwind} turns`:null].filter(Boolean);
+  const fx=[s.field?`${s.field.kind} Arena · ${s.field.turns} turns`:null,s.trickRoom>0?`Time Cage · ${s.trickRoom} turns`:null,s.tailwind>0?`Your Sky Current · ${s.tailwind} turns`:null,s.foeTailwind>0?`Their Sky Current · ${s.foeTailwind} turns`:null].filter(Boolean);
   $('fieldFx').innerHTML=fx.map(x=>`<span>${esc(x)}</span>`).join('');
   $('turnTxt').textContent=s.result?'Match over':`Turn ${s.turn}`;
   const who=$('turnWho');who.textContent=s.result||(s.need?'Your move':'Waiting for opponent...');who.className=s.need&&!s.result?'mine':'';
@@ -789,7 +848,7 @@ function show(fight){
   if(!fight){clearInterval(tmr);$('toast').hidden=true;}
 }
 function resetBattle(){
-  $('me').replaceChildren();$('foe').replaceChildren();logGroups=[];lastSig='';recentOpen=false;logOpen=false;battleOver=false;
+  $('me').replaceChildren();$('foe').replaceChildren();['zoneFoe','zoneMe','tabFoe','tabMe'].forEach(i=>{$(i).dataset.sig='';$(i).className=i[0]=='z'?'zone':'ztab';$(i).innerHTML='';});logGroups=[];lastSig='';recentOpen=false;logOpen=false;battleOver=false;
   closeModal();setStatus({mode:'idle'});$('notice').hidden=true;show(true);
 }
 
@@ -835,7 +894,7 @@ ws.onmessage=e=>{
     say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');}
   else if(m.t==='status')setStatus(m);
   else if(m.t==='lobby'){lob=m;ui();}
-  else if(m.t==='anim')showFighters(m);
+  else if(m.t==='anim'){showFighters(m);fxLayers(m);}
   else if(m.t==='images'){Object.assign(IMG,m.images);paint();}
   else if(m.t==='state'){if($('battle').hidden||(battleOver&&!m.result))resetBattle();render(m);}
   else if(m.t==='wait'){const w=$('turnWho');w.textContent='Waiting for opponent...';w.className='';}
