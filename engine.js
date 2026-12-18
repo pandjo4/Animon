@@ -84,7 +84,7 @@ function use(a,d,i,log,b,side){
   if(fx==='heal')return heal(a,a.max/2,log),m;
   if(fx==='lightfield'||fx==='darkfield'){
     b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:5};
-    log(`${b.arena.kind} Arena surrounds the battlefield for 5 turns!`);return m;
+    log(`${b.arena.kind} Domain surrounds the battlefield for 5 turns!`);return m;
   }
   if(fx==='trickroom'){
     b.trickRoom=b.trickRoom>0?0:5;
@@ -108,7 +108,7 @@ function use(a,d,i,log,b,side){
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
-  const e=eff(m.type,d);const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;
+  const e=eff(m.type,d);const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
   for(;n<hits&&d.hp>0;n++){
     let dmg;
     if(fx.startsWith('fix'))dmg=+fx.slice(3)*Math.max(0.8,Math.min(1.15,a.stats[phys?1:3]/100))*arenaBoost;
@@ -128,11 +128,12 @@ function use(a,d,i,log,b,side){
     if(has(d,'Iron Body'))dmg*=0.8;
     if(has(d,'Limitless Veil')&&d.hp>d.max*0.75)dmg*=0.5;
     if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
-    const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;
+    const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;trace.push(d.hp);
   }
+  if(trace.length>1&&b)b.trace={t:d,hp:trace,snap};
   if(d.hp&&total&&has(d,'Mimic Essence'))d.types=[m.type];
   if(hits>1)log(`Hits: ${n}.`);
-  if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Arena!`);
+  if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Domain!`);
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
   if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
   log(`Damage: ${total}.`);
@@ -190,16 +191,16 @@ async function step(b,onAction){
     for(const t of acts){
       const foe=b.p[1-t.i];
       if(t.c.kind==='switch')enter(t.s,t.c.i,foe,log);
-      else if(t.a.hp>0&&t.s.team[t.s.active]===t.a)attack(t.a,foe.team[foe.active],t.c.i,log,b,t.i);
-      t.a.acted=true;exits(b,log);
-      if(onAction&&await onAction(logs))return null;
+      else if(t.a.hp>0&&t.s.team[t.s.active]===t.a){b.trace=null;attack(t.a,foe.team[foe.active],t.c.i,log,b,t.i);}
+      t.a.acted=true;const tr=b.trace;b.trace=null;exits(b,log);
+      if(onAction&&await onAction(logs,tr))return null;
     }
     b.p.forEach(s=>endTurn(s.team[s.active],log));
     // Countdown is checked after both actions; switching clears the mark before this point.
     const marked=b.p.map((s,i)=>({s,i,c:s.team[s.active]})).filter(x=>x.c.hp>0&&x.c.perish>0)
       .sort((a,z)=>b.trickRoom>0?stat(a.c,'spe')-stat(z.c,'spe'):stat(z.c,'spe')-stat(a.c,'spe'));
     for(const m of marked){m.c.perish--;log(`${m.c.name}: Death Mark countdown ${m.c.perish}.`);if(m.c.perish===0){log(`${m.c.name} is claimed by the Death Mark mark!`);hurt(m.c,m.c.hp,log);}}
-    if(b.arena&&--b.arena.turns<=0){log(`${b.arena.kind} Arena fades.`);b.arena=null;}
+    if(b.arena&&--b.arena.turns<=0){log(`${b.arena.kind} Domain fades.`);b.arena=null;}
     if(b.trickRoom>0&&--b.trickRoom===0)log('Time Cage fades.');
     b.p.forEach((s,i)=>{if(b.tailwind[i]>0&&--b.tailwind[i]===0){s.team.forEach(c=>c.tailwind=0);log(`${s.name}'s Sky Current fades.`);}});
     exits(b,log);

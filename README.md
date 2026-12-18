@@ -42,6 +42,7 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 
 - **Sacred Light Domain / Festival Glow:** lasts 5 turns. Light-empowered types: Divine, Light, Spirit, Nature, Water, Wind and Cosmic.
 - **Eclipse Domain / Decay Domain:** lasts 5 turns. Dark-empowered types: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality.
+- **Multi-hit moves** are shown one hit at a time (e.g. -25, -25, -25). The engine records the target's HP after every hit and the server sends one frame per hit.
 - Each arena type list contains 7 types; no type appears in both lists. Empowered attacks deal 1.5× damage.
 - **Time Cage:** reverses Speed-based move order for 5 turns. Move priority still takes precedence.
 - **Sky Current:** doubles the user's entire team's Speed for 4 turns.

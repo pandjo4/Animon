@@ -82,10 +82,19 @@ function choose(ws,c,auto){
   resolve(b);
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-function broadcastHP(b){b.p.forEach((s,i)=>{const o=b.p[1-i];send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you:s.team[s.active],foe:{name:o.name,left:left(o),c:pub(o.team[o.active])}});});}
+const HIT_MS=520;   // pause between the single hits of a multi-hit move
+// tr (optional): one hit of a multi-hit move; the target is shown with the HP it had after that hit
+function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
+  let you=s.team[s.active],foe=pub(o.team[o.active]);
+  if(tr&&s.team.includes(tr.t))you={...tr.t,...tr.snap,hp};
+  else if(tr&&o.team.includes(tr.t))foe=pub({...tr.t,...tr.snap,hp});
+  send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});}
 async function resolve(b){
   clearTimeout(b.timer);
-  const r=await step(b,async()=>{broadcastHP(b);await pause(1100);return b.over;});
+  const r=await step(b,async(logs,tr)=>{
+    const multi=tr&&tr.hp.length>1;
+    if(multi)for(let k=0;k<tr.hp.length-1;k++){broadcastHP(b,tr,tr.hp[k]);await pause(HIT_MS);if(b.over)return true;}   // hit 1, 2, ... one at a time
+    broadcastHP(b);await pause(multi?HIT_MS+500:1100);return b.over;});
   if(!r)return; // the match was left while the animation ran
   if(r.winner)return finish(b,r.logs,r.winner);
   state(b,r.logs);
