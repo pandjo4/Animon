@@ -189,9 +189,10 @@ function timeout(b){
 }
 const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish});
 const left=s=>s.team.filter(c=>c.hp>0).length;
-function state(b,logs,result){
+function state(b,logs,result,skip){
   clearTimeout(b.timer);if(!result)b.timer=setTimeout(()=>timeout(b),60000);
   b.p.forEach((s,i)=>{
+    if(s.ws===skip)return;
     const o=b.p[1-i],f=o.team[o.active];
     send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],you:{active:s.active,team:s.team},
@@ -208,7 +209,7 @@ function start(x,y){
   enter(p[0],0,null,log);enter(p[1],0,p[0],log);
   state(b,logs);
 }
-function finish(b,logs,winner){b.over=true;state(b,logs,winner);b.p.forEach(s=>s.ws.b=null);}
+function finish(b,logs,winner,skip){b.over=true;state(b,logs,winner,skip);b.p.forEach(s=>s.ws.b=null);}
 function choose(ws,c){
   const b=ws.b;if(!b||b.over)return;
   const i=ws.i,s=b.p[i],a=s.team[s.active];
@@ -268,6 +269,23 @@ function player(sock){
     send(raw){if(raw.startsWith('{"t":"state"'))this.last=raw;if(this.readyState===1)this.sock.send(raw);}};
 }
 const sessions=new Map();
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ROOM_TTL=15*60000,MAX_ROOMS=500;
+const cleanName=n=>String(n||'').replace(/[\u0000-\u001f<>&"'`]/g,'').trim().slice(0,20)||'Player';
+const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+function newCode(){let c;do{c='';for(let i=0;i<5;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];}while(rooms.has(c));return c;}
+
+// ---- lobby info (online count + public rooms), throttled push to everyone not in a match ----
+let lobT=null;
+function lobbyData(){
+  const rs=[];for(const[code,h]of rooms)if(h.pub&&h.readyState===1)rs.push({code,name:h.name});
+  let online=0;for(const p of sessions.values())if(p.readyState===1)online++;
+  return {t:'lobby',online,searching:waiting&&waiting.readyState===1?1:0,rooms:rs.slice(0,20)};
+}
+function pushLobby(){
+  if(lobT)return;
+  lobT=setTimeout(()=>{lobT=null;const d=JSON.stringify(lobbyData());for(const p of sessions.values())if(p.readyState===1&&!p.b)p.send(d);},250);
+}
+
 function rematch(p){
   const o=p.opp;if(!o||p.b)return;
   if(o.name==='Bot'&&!o.token){const n=bot();n.team=o.team;return start(p,n);}
@@ -282,20 +300,29 @@ function leave(ws){
   if(waiting===ws)waiting=null;
   if(ws.code){rooms.delete(ws.code);ws.code=null;}
   const b=ws.b;
-  if(b&&!b.over)finish(b,['Your opponent left the match.'],b.p[1-ws.i]);
+  // the player who leaves gets no further battle screen; only the opponent is told they won
+  if(b&&!b.over)finish(b,['Your opponent left the match.'],b.p[1-ws.i],ws);
+  pushLobby();
 }
 
 const server=http.createServer((req,res)=>{
-  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
-  fs.createReadStream(path.join(__dirname,'index.html')).pipe(res);
+  if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
+  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
+  if(req.method==='HEAD')return res.end();
+  fs.createReadStream(path.join(__dirname,'index.html')).on('error',()=>res.end('index.html is missing')).pipe(res);
 });
 const wss=new WebSocketServer({server,maxPayload:4096});
 wss.on('connection',sock=>{
   let ws=player(sock);sessions.set(ws.token,ws);
+  let cnt=0,win=Date.now();
   send(ws,{t:'data',images:images.urls,chars,moves,info:INFO,chart:CHART,token:ws.token});
+  pushLobby();
   sock.on('message',raw=>{
+    const now=Date.now();if(now-win>10000){win=now;cnt=0;}if(++cnt>80)return sock.terminate();
+    try{
     let m;try{m=JSON.parse(raw)}catch{return}
-    if(!m)return;
+    if(!m||typeof m!=='object')return;
     if(m.t==='resume'){
       const old=sessions.get(m.token);
       if(!old||old===ws)return send(ws,{t:'gone'});
@@ -303,34 +330,47 @@ wss.on('connection',sock=>{
       send(ws,{t:'resumed',token:ws.token});
       if(ws.last&&(ws.b||ws.opp)){sock.send(ws.last);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
         if(ws.b)send(ws.opp,{t:'info',msg:'Your opponent is back.'});}
+      pushLobby();
       return;
     }
     if(m.t==='rematch')return rematch(ws);
     if(m.t==='choice')return choose(ws,m);
-    if(m.t==='leave')return leave(ws);
+    if(m.t==='leave'){leave(ws);send(ws,{t:'status',mode:'idle'});return;}
     if(!['search','create','join','bot'].includes(m.t)||ws.b)return;
     const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
-    leave(ws);ws.team=m.team;ws.name=String(m.name||'Player').slice(0,20);
+    let host=null;
+    if(m.t==='join'){
+      const code=cleanCode(m.code);host=rooms.get(code);
+      if(host===ws)return send(ws,{t:'error',msg:'That is your own room - share the code with a friend.'});
+      if(!host||host.readyState!==1)return send(ws,{t:'error',msg:'Room not found. Check the code - the room may have been closed.'});
+    }
+    if(m.t==='create'&&rooms.size>=MAX_ROOMS&&!ws.code)return send(ws,{t:'error',msg:'Too many open rooms right now. Try again in a minute.'});
+    leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);
     if(m.t==='bot')start(ws,bot());
     else if(m.t==='search'){
-      if(waiting){const o=waiting;waiting=null;return start(o,ws);}
-      waiting=ws;send(ws,{t:'info',msg:'Searching for an opponent...'});
+      if(waiting&&waiting!==ws&&waiting.readyState===1){const o=waiting;waiting=null;pushLobby();return start(o,ws);}
+      waiting=ws;send(ws,{t:'status',mode:'searching'});pushLobby();
     }else if(m.t==='create'){
-      let code;do code=Math.random().toString(36).slice(2,7).toUpperCase();while(rooms.has(code));
-      rooms.set(code,ws);ws.code=code;send(ws,{t:'info',msg:'Room code: '+code});
+      const code=newCode();ws.pub=!!m.pub;ws.roomAt=Date.now();
+      rooms.set(code,ws);ws.code=code;send(ws,{t:'status',mode:'room',code,pub:ws.pub});pushLobby();
     }else{
-      const code=String(m.code||'').trim().toUpperCase(),host=rooms.get(code);
-      if(!host)return send(ws,{t:'error',msg:'Room does not exist.'});
-      rooms.delete(code);host.code=null;start(host,ws);
+      rooms.delete(host.code);host.code=null;pushLobby();start(host,ws);
     }
+    }catch(e){console.error('message error:',e);}
   });
   sock.on('close',()=>{
     if(ws.sock!==sock)return;ws.sock=null;const p=ws;
     if(!p.b&&(p===waiting||p.code))leave(p);
     else if(p.b)send(p.opp,{t:'info',msg:'Your opponent lost connection. They have 60 s to return.'});
-    p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);},60000);
+    p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);pushLobby();},60000);
+    pushLobby();
   });
+  sock.on('error',()=>{});
 });
 setInterval(()=>wss.clients.forEach(w=>w.ping()),30000);
+// rooms nobody joined are closed after 15 minutes
+setInterval(()=>{const now=Date.now();for(const h of[...rooms.values()])if(now-h.roomAt>ROOM_TTL){leave(h);send(h,{t:'status',mode:'idle'});send(h,{t:'info',msg:'Your room expired after 15 minutes. Create a new one.'});}},30000);
+process.on('uncaughtException',e=>console.error('uncaught:',e));
+process.on('unhandledRejection',e=>console.error('unhandled:',e));
 server.listen(process.env.PORT||3000);
 images.fill(chars,()=>wss.clients.forEach(w=>send(w,{t:'images',images:images.urls})));

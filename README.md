@@ -9,6 +9,19 @@ npm start
 
 Deploy the repository to Render as a Node web service. Build command: `npm install`; start command: `npm start`.
 
+## Multiplayer
+
+1. **Build a team** of exactly 5 *different* characters (each with one of its own abilities).
+2. Press **Save team**. Battle buttons stay locked until the team is valid *and* saved. Up to 10 teams can be saved, loaded and deleted in the sidebar (stored in the browser). Changing the team after saving unlocks nothing until you save again.
+3. Pick a mode:
+   - **Find match** - quick matchmaking against the next player searching.
+   - **Create room** - private (share the code or the *Copy invite link* button) or **Public** (listed under *Open rooms* for everybody). Rooms close after 15 minutes without an opponent.
+   - **Join room** - type a 5-character code, press a public room's *Join*, or open an invite link (`/?room=CODE`).
+   - **Play vs Bot** - unchanged.
+4. After a match: **Rematch**, or **Leave / back** (leaving a running match is a forfeit and asks for confirmation).
+
+The server re-validates every team (5 unique characters, valid abilities), sanitizes names, limits message rate, closes stale rooms and keeps a 60 s reconnect window if a player's connection drops. `GET /health` returns `ok` (use it as the Render health check path).
+
 ## Battle field effects
 
 - **Sacred Light Domain / Festival Glow:** lasts 5 turns. Light-empowered types: Divine, Light, Spirit, Nature, Water, Wind and Cosmic.
