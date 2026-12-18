@@ -85,6 +85,7 @@ h4{margin:16px 0 8px;color:var(--hot);text-transform:uppercase;letter-spacing:1.
 .mvi{padding:8px 12px;border-radius:10px;background:#ffffff0a;border-left:5px solid var(--t)}
 .mvi .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mvi .r1 strong{font-size:14px}
 .mvi .n{margin-left:auto;color:var(--mute);font-size:12px}
+.rulehint{font-size:12px;color:#b9b4e6;margin:8px 2px 0;line-height:1.35}
 .mvi .fx{color:#d6d1ff;font-size:12px;margin-top:2px}
 /* battle */
 .arena{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
@@ -327,7 +328,7 @@ header.top #msg{flex:1;min-width:0;font-size:14px}
 </section>
 <section id="battle" hidden>
  <div class="arena"><div id="foe" style="display:contents"></div><div id="me" style="display:contents"></div></div>
- <div class="panel"><h2>Moves</h2><div id="moves"></div></div>
+ <div class="panel"><h2>Moves</h2><div id="moves"></div><p class="rulehint">Rule: each fighter can have only <b>one</b> stat change at a time. Boosting a different stat replaces the current one (switching out resets it).</p></div>
  <div class="panel"><h2>Switch</h2><div id="bench"></div></div>
  <div class="panel"><h2>Battle log</h2><div id="log"></div></div>
  <p><button id="again" class="pri" hidden>Rematch</button> <button id="back">Leave / back</button></p>
@@ -351,7 +352,7 @@ const cols=c=>`--c1:${TC[c.types[0]]};--c2:${TC[c.types[1]||c.types[0]]}`;
 const bars=c=>c.stats.map((v,i)=>`<div class="st"><b>${SL[i]}</b><span class="bar"><i style="width:${Math.min(100,v/1.4)}%;background:hsl(${Math.min(v,140)},80%,52%)"></i></span><em>${v}</em></div>`).join('');
 function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^pr(-?\d)$/))return `Priority ${x[1]>0?'+':''}${x[1]}`;
- if(x=f.match(/^\+(atk|def|spa|spd|spe)(\d)$/))return `Raises own ${SN[x[1]]} by ${x[2]} stage${x[2]>1?'s':''}`;
+ if(x=f.match(/^\+(atk|def|spa|spd|spe)(\d)$/))return `Raises own ${SN[x[1]]} by ${x[2]} stage${x[2]>1?'s':''} (replaces any other stat change)`;
  if(f==='heal')return 'Restores 50% of max HP';
  if(x=f.match(/^hit(\d)-(\d)$/))return x[1]===x[2]?`Hits ${x[1]} times`:`Hits ${x[1]}-${x[2]} times`;
  if(x=f.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)$/))return `${x[3]}% chance to lower foe's ${SN[x[1]]} by ${x[2]}`;
@@ -364,7 +365,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='trickroom')return 'Reverses Speed order for 5 turns';
  if(f==='tailwind')return 'Doubles your entire team’s Speed for 4 turns';
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
- if(x=f.match(/^fix(\d+)$/))return `Deals a fixed ${x[1]} damage`;
+ if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
 const mvStat=m=>`${m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —'} · Acc ${m.acc||'—'} · PP ${m.pp}`;
 const IMG={};
@@ -516,12 +517,13 @@ function fighter(side,c,title){
   d.style.cssText=cols(c);d.querySelector('.who').textContent=title;
   d.querySelector('.tps').innerHTML=c.types.map(pill).join('');
   d.querySelector('.num').textContent=`${c.hp} / ${c.max}`;
-  d.querySelector('.chips').innerHTML=`${c.status?`<span class="chip bad">${STN[c.status]}</span>`:''}${c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:''}${c.perish>0?`<span class="chip bad">Death Mark ${c.perish}</span>`:''}`;
+  d.querySelector('.chips').innerHTML=`${c.status?`<span class="chip bad">${STN[c.status]}</span>`:''}${c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:''}${c.intim>0?`<span class="chip bad">ATK -25% (${c.intim})</span>`:''}${c.perish>0?`<span class="chip bad">Death Mark ${c.perish}</span>`:''}`;
   d.querySelector('.ab').innerHTML=`<b>${c.ability}</b>: ${D.info[c.ability]||''}`;
   const fill=d.querySelector('.hp i');
   if(fresh){fill.style.transition='none';fill.style.width=now+'%';fill.offsetWidth;fill.style.transition='';}
   else fill.style.width=now+'%';
   fill.style.background=hpColor(now);
+  d.querySelector('.chips').title='Each fighter can only have ONE stat change at a time. A new boost on another stat replaces the old one.';
   // one short blink, only on the fighter that actually lost HP
   if(!fresh&&c.hp<p.hp){d.querySelector('.ph').animate([{opacity:1},{opacity:.25},{opacity:1}],{duration:280});beep(110,.2,'sawtooth');}
   prev[side]={id:c.id,hp:c.hp};

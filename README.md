@@ -46,6 +46,10 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 | Ainz Ooal Gown | Death Mark Decree |
 | Hidan | Death Mark Curse |
 
+## Extra characters (one per anime)
+
+Shinji Ikari (Evangelion), Mugen (Samurai Champloo), Akame (Akame ga Kill!), Shinra Kusakabe (Fire Force), Mikey Sano (Tokyo Revengers), Sebastian Michaelis (Black Butler), Maka Albarn (Soul Eater), Rin Okumura (Blue Exorcist), Ai Hoshino (Oshi no Ko), Alucard (Hellsing Ultimate), Shinichi Izumi (Parasyte), Simon (Gurren Lagann), Ryuko Matoi (Kill la Kill), Ippo Makunouchi (Hajime no Ippo). Each has 4 unique moves and 3 abilities.
+
 ## Character images
 Every character has its own URL in `images.json`. Empty entries are filled automatically when the server starts (AniList, then MyAnimeList). To fix a picture, replace its URL and restart; filled entries are never overwritten. Run locally once and commit `images.json` so Render uses the saved links.
 
@@ -55,3 +59,19 @@ Battle animations update each active HP bar after the faster action resolves, be
 
 - The logo in the top-left is `icon.png`, served in small sizes as `icon-192.png`, `icon-512.png`, `favicon.png` (also used as the home-screen icon through `manifest.webmanifest`). Keep `icon.png` as the source and re-export those sizes if you change it.
 - The team sits in a full-width dock above the character list. On phones a bottom bar offers the next step: Add, Save team, Battle or Cancel.
+
+## Battle rules (v6)
+
+- **One stat change at a time.** A fighter can hold a single stat stage (e.g. ATK +2). A change on another stat replaces it, and the battle log says so. Every ability that changes stats works in stages (Bloodlust, Rage Awakening, Rival Fire, Pride Surge: +1 stage; Chaos Heart: a random stat +1 when nothing is active), so effects can no longer stack on top of a setup move. Switching out resets it.
+- **Poison** deals 1/16, 2/16, then 3/16 of max HP per turn (capped) and the counter resets when the character switches out.
+- **Freeze** thaws with 30% per turn and always after 2 lost turns. **Sleep** lasts 1-3 turns.
+- **Fixed-damage moves** (Serious Series Punch, Name Written, Soul Crush-type, Execution-type) were toned down and scale slightly (x0.8 to x1.15) with the user's ATK/SPA.
+- **Turn limit (50):** more living characters wins, then more remaining HP%. Only a perfect tie is a draw.
+- **Inactivity:** after 60 s the server auto-picks a move; 3 missed turns in a row (`MAX_AFK` in `server.js`) = forfeit.
+- **Damage** was lowered (`DMGK` in `engine.js`, 22 -> 12), so a typical KO takes about 3 hits instead of 2.
+- **Neutral** is now super effective against Space, Time and Reality and only resisted by Earth.
+- **Moves:** all 126 characters have 4 moves that nobody else has (504 moves total).
+
+## Balance simulator
+
+`node sim.js` runs the real battle engine without the network (1v1 round robin + random 5v5 teams) and prints the top/bottom win rates. `node sim.js teams 40000` or `node sim.js 1v1 6` for a single mode. After changing stats or moves, run it again and look for anyone far from 50% (the bot AI is simple, so use it to compare characters, not as an absolute truth). `engine.js` holds the battle rules, `server.js` only networking.
