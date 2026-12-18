@@ -9,6 +9,20 @@ npm start
 
 Deploy the repository to Render as a Node web service. Build command: `npm install`; start command: `npm start`.
 
+## Scripts
+| Command | What it does |
+|---|---|
+| `npm start` | Runs the server. It checks `data.js` first and refuses to start if something is wrong. |
+| `npm run check` | Only the data check (also good for a pre-commit hook or CI). |
+| `npm run images` | Fills empty entries in `images.json` (run locally, then commit the file). |
+| `npm run sim` | Balance simulator (see below). |
+
+## Data check
+`validate-data.js` runs at every start. It stops the server (so a Render deploy fails instead of breaking a match later) when: a move name used by a character does not exist; a character has other than 4 moves or 3 different abilities; a move or character name appears twice; an ability has no description in `INFO`; a move effect is not one the engine understands; types, stats, accuracy or PP are invalid; or a line in the `|` lists has the wrong number of fields. Blank lines in the lists are skipped. Warnings (a move shared by two characters, an unused move) are only printed.
+
+## Data over HTTP
+The lists of characters, moves, abilities and the type chart are served by `GET /api/data` (gzip, `ETag`, so a repeat visit costs a `304`), images by `GET /api/images`. The WebSocket only carries the session and the battle. Fonts (Bangers, Nunito) live in `fonts/` and are served by the server, no Google Fonts.
+
 ## Multiplayer
 
 1. **Build a team** of exactly 5 *different* characters (each with one of its own abilities).
@@ -19,6 +33,8 @@ Deploy the repository to Render as a Node web service. Build command: `npm insta
    - **Join room** - type a 5-character code, press a public room's *Join*, or open an invite link (`/?room=CODE`).
    - **Play vs Bot** - unchanged.
 4. After a match: **Rematch**, or **Leave / back** (leaving a running match is a forfeit and asks for confirmation).
+
+**Restarts:** every match, room and search lives in server memory. After a deploy or when the free Render plan wakes up, a returning player gets the message "The server was restarted, so your match was lost" and lands in the lobby. Each server start has its own id; the client notices a change.
 
 The server re-validates every team (5 unique characters, valid abilities), sanitizes names, limits message rate, closes stale rooms and keeps a 60 s reconnect window if a player's connection drops. `GET /health` returns `ok` (use it as the Render health check path).
 
@@ -51,14 +67,24 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 Shinji Ikari (Evangelion), Mugen (Samurai Champloo), Akame (Akame ga Kill!), Shinra Kusakabe (Fire Force), Mikey Sano (Tokyo Revengers), Sebastian Michaelis (Black Butler), Maka Albarn (Soul Eater), Rin Okumura (Blue Exorcist), Ai Hoshino (Oshi no Ko), Alucard (Hellsing Ultimate), Shinichi Izumi (Parasyte), Simon (Gurren Lagann), Ryuko Matoi (Kill la Kill), Ippo Makunouchi (Hajime no Ippo). Each has 4 unique moves and 3 abilities.
 
 ## Character images
-Every character has its own URL in `images.json`. Empty entries are filled automatically when the server starts (AniList, then MyAnimeList). To fix a picture, replace its URL and restart; filled entries are never overwritten. Run locally once and commit `images.json` so Render uses the saved links.
+Every character has its own URL in `images.json`. Empty entries are filled automatically when the server starts (AniList, then MyAnimeList). To fix a picture, replace its URL and restart; filled entries are never overwritten.
+
+**After adding characters:** run `npm run images` on your computer and commit `images.json`. On Render the file is wiped by every deploy, so a character without a committed image is looked up again after each deploy (about 2 s per character). The server prints a note at start when entries are empty. Set `IMAGE_LOOKUP=off` on Render to use only the committed file.
 
 Battle animations update each active HP bar after the faster action resolves, before showing the slower action's damage.
 
 ## Layout & icon
 
-- The logo in the top-left is `icon.png`, served in small sizes as `icon-192.png`, `icon-512.png`, `favicon.png` (also used as the home-screen icon through `manifest.webmanifest`). Keep `icon.png` as the source and re-export those sizes if you change it.
+- The logo in the top-left is `icon.png` (1024 px, about 0.7 MB), served in small sizes as `icon-192.png`, `icon-512.png`, `favicon.png` (also used as the home-screen icon through `manifest.webmanifest`). Keep `icon.png` as the source and re-export those sizes if you change it; do not commit the full-size original.
+- `index.html` has a single stylesheet (tokens, base, lobby, modals, battle, responsive) with no overriding layers. Put new rules in the right section instead of at the end.
 - The team sits in a full-width dock above the character list. On phones a bottom bar offers the next step: Add, Save team, Battle or Cancel.
+
+## Battle screen
+- **Top bar:** turn number, whose move it is, active field effects and a countdown bar (blue, amber under 20 s, red and pulsing under 10 s). The bar sticks to the top on phones.
+- **Moves** show **×2 / ×4** (green) or **×½ / ×¼** (red) against the opponent's current character. Fixed-damage and status moves have no badge. **Type chart** is one tap away and outlines the opponent's and your active types.
+- **Last events:** the last 3 lines sit right under the fighters (tap to show the whole turn); **Full log** opens the history grouped by turn.
+- Damage and healing appear as numbers over the portrait; statuses and stat stages are icons next to the HP bar.
+- Desktop: opponent's remaining characters top-left, your team bottom-right. Phones: dots inside each fighter card.
 
 ## Battle rules (v6)
 

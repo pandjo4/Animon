@@ -636,8 +636,23 @@ simon|Simon|Cosmic/Tech|100,115,85,95,80,90|Rising Spirit,Guts,Pride Surge|Giga 
 ryuko|Ryuko Matoi|Weapon/Light|90,115,80,70,75,105|Rage Awakening,Brute Impact,Adrenaline Rush|Scissor Blade Slash;Life Fiber Synchronize;Senketsu Burst;Blood Blade Cleave
 ippo|Ippo Makunouchi|Martial/Neutral|100,120,90,45,85,90|Iron Body,Guts,Endless Combo|Dempsey Roll;Gazelle Punch;Peek-a-Boo Guard;Liver Blow`;
 
-const moves={};for(const l of MOVES.split('\n').filter(Boolean)){const[n,type,cat,p,acc,pp,fx]=l.split('|');moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};}
-const chars={};for(const l of CHARS.split('\n').filter(Boolean)){const[id,name,t,s,ability,m]=l.split('|');const[first,...extra]=ability.split(',');chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};}
+// Raw-text parsing. Anything odd (wrong field count, duplicate names) is collected in ISSUES and
+// reported by validate-data.js when the server starts, instead of silently overwriting an entry.
+const ISSUES=[];
+const rows=txt=>txt.split('\n').map(l=>l.trim()).filter(l=>l!==''); // blank/trailing lines are skipped on purpose
+const moves={};
+rows(MOVES).forEach((l,k)=>{const f=l.split('|');
+  if(f.length!==7)return ISSUES.push(`Move #${k+1} ("${f[0]}"): expected 7 fields separated by |, found ${f.length}.`);
+  const[n,type,cat,p,acc,pp,fx]=f;
+  if(Object.hasOwn(moves,n))ISSUES.push(`Move "${n}" is listed twice (entry #${k+1}); the later one would overwrite the first.`);
+  moves[n]={name:n,type,cat,power:+p,acc:+acc,pp:+pp,fx};});
+const chars={};
+rows(CHARS).forEach((l,k)=>{const f=l.split('|');
+  if(f.length!==6)return ISSUES.push(`Character #${k+1} ("${f[0]}"): expected 6 fields separated by |, found ${f.length}.`);
+  const[id,name,t,s,ability,m]=f;
+  if(Object.hasOwn(chars,id))ISSUES.push(`Character id "${id}" is listed twice (entry #${k+1}).`);
+  const[first,...extra]=ability.split(',');
+  chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};});
 // Extra abilities a player can pick instead of the default.
 const ALT={goku:'Bloodlust,Rage Awakening',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Chaos Heart',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',gray:'Mimic Essence,Guardian Oath',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',eren:'Final Curse,Tactical Retreat',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
 for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Guardian Oath,Mastermind').split(','))];delete c.extra;}
@@ -645,4 +660,4 @@ for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c
 const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6],killua:[9,1.5],kirito:[10,1.6],hiei:[9,1.6],gon:[7,1.6]};
 for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
 const INFO={'Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear and Confusion','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits'};
-module.exports={INFO,CHART,moves,chars};
+module.exports={INFO,CHART,moves,chars,ISSUES};

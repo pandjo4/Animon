@@ -2,6 +2,10 @@ const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServe
 const {CHART,moves,chars,INFO}=require('./data');
 const images=require('./images');
 const E=require('./engine');
+const crypto=require('crypto'),zlib=require('zlib');
+// Fail fast: a typo in data.js stops the server (and the Render deploy) here, not in the middle of a match.
+if(!require('./validate-data').assertData(require('./data')))process.exit(1);
+const BOOT=crypto.randomUUID().slice(0,8); // changes on every start; clients use it to notice a restart
 const {make,eff,enter,left,step,rnd}=E;
 const TURN_MS=+process.env.TURN_MS||60000;
 const MAX_AFK=3; // consecutive missed turns (60 s each) before a player forfeits
@@ -43,12 +47,12 @@ function timeout(b){
 }
 const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim});
 function state(b,logs,result,skip){
-  clearTimeout(b.timer);if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
+  clearTimeout(b.timer);b.deadline=result?0:Date.now()+TURN_MS;if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
   b.p.forEach((s,i)=>{
     if(s.ws===skip)return;
     const o=b.p[1-i],f=o.team[o.active];
     send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
-      need:b.need[i],you:{active:s.active,team:s.team},
+      need:b.need[i],ms:result?0:TURN_MS,tot:TURN_MS,you:{active:s.active,team:s.team},
       foe:{name:o.name,left:left(o),c:pub(f)}});
   });
 }
@@ -127,12 +131,31 @@ function leave(ws){
   pushLobby();
 }
 
-const ASSETS={'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png'],'/favicon.png':['favicon.png','image/png'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
+const FONT=n=>['fonts/'+n,'font/woff2'];
+const ASSETS={'/fonts/bangers-400.woff2':FONT('bangers-400.woff2'),'/fonts/nunito-400.woff2':FONT('nunito-400.woff2'),'/fonts/nunito-700.woff2':FONT('nunito-700.woff2'),'/fonts/nunito-800.woff2':FONT('nunito-800.woff2'),'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png'],'/favicon.png':['favicon.png','image/png'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
+// ---- cacheable JSON for the client: characters/moves/chart never change while the server runs, images do ----
+const apiCache={};
+function apiEntry(name){
+  if(apiCache[name])return apiCache[name];
+  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART}:{images:images.urls};
+  const body=Buffer.from(JSON.stringify(obj));
+  return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"'};
+}
+function serveApi(req,res,name){
+  const e=apiEntry(name),h={'Content-Type':'application/json; charset=utf-8','ETag':e.etag,'Cache-Control':'no-cache','Vary':'Accept-Encoding'};
+  if(req.headers['if-none-match']===e.etag){res.writeHead(304,h);return res.end();}
+  const gz=/\bgzip\b/.test(req.headers['accept-encoding']||'');
+  if(gz)h['Content-Encoding']='gzip';
+  res.writeHead(200,h);res.end(req.method==='HEAD'?undefined:gz?e.gz:e.body);
+}
 const server=http.createServer((req,res)=>{
   if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
-  const asset=ASSETS[req.url.split('?')[0]];
-  if(asset){res.writeHead(200,{'Content-Type':asset[1],'Cache-Control':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(__dirname,asset[0])).on('error',()=>res.end()).pipe(res);}
+  const url=req.url.split('?')[0];
+  if(url==='/api/data')return serveApi(req,res,'data');
+  if(url==='/api/images')return serveApi(req,res,'images');
+  const asset=ASSETS[url];
+  if(asset){res.writeHead(200,{'Content-Type':asset[1],'Cache-Control':url.startsWith('/fonts/')?'public, max-age=31536000, immutable':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(__dirname,asset[0])).on('error',()=>res.end()).pipe(res);}
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
   if(req.method==='HEAD')return res.end();
   fs.createReadStream(path.join(__dirname,'index.html')).on('error',()=>res.end('index.html is missing')).pipe(res);
@@ -141,7 +164,7 @@ const wss=new WebSocketServer({server,maxPayload:4096});
 wss.on('connection',sock=>{
   let ws=player(sock);sessions.set(ws.token,ws);
   let cnt=0,win=Date.now();
-  send(ws,{t:'data',images:images.urls,chars,moves,info:INFO,chart:CHART,token:ws.token});
+  send(ws,{t:'hello',token:ws.token,boot:BOOT}); // the big lists come from GET /api/data (cacheable), not from the socket
   pushLobby();
   sock.on('message',raw=>{
     const now=Date.now();if(now-win>10000){win=now;cnt=0;}if(++cnt>80)return sock.terminate();
@@ -150,10 +173,12 @@ wss.on('connection',sock=>{
     if(!m||typeof m!=='object')return;
     if(m.t==='resume'){
       const old=sessions.get(m.token);
-      if(!old||old===ws)return send(ws,{t:'gone'});
+      if(!old||old===ws)return send(ws,{t:'gone',boot:BOOT});
       sessions.delete(ws.token);clearTimeout(old.gone);if(old.sock)old.sock.terminate();old.sock=sock;ws=old;
       send(ws,{t:'resumed',token:ws.token});
-      if(ws.last&&(ws.b||ws.opp)){sock.send(ws.last);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
+      if(ws.last&&(ws.b||ws.opp)){let raw=ws.last;
+        if(ws.b&&!ws.b.over&&ws.b.deadline)try{const o=JSON.parse(raw);o.ms=Math.max(0,ws.b.deadline-Date.now());raw=JSON.stringify(o);}catch{}
+        sock.send(raw);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
         if(ws.b)send(ws.opp,{t:'info',msg:'Your opponent is back.'});}
       pushLobby();
       return;
@@ -198,4 +223,6 @@ setInterval(()=>{const now=Date.now();for(const h of[...rooms.values()])if(now-h
 process.on('uncaughtException',e=>console.error('uncaught:',e));
 process.on('unhandledRejection',e=>console.error('unhandled:',e));
 server.listen(process.env.PORT||3000);
-images.fill(chars,()=>wss.clients.forEach(w=>send(w,{t:'images',images:images.urls})));
+{const missing=Object.keys(chars).filter(id=>!images.urls[id]);
+  if(missing.length)console.warn(`Note: ${missing.length} of ${Object.keys(chars).length} characters have no image in images.json yet. Run "npm run images" locally and commit images.json, otherwise they are looked up again after every deploy.`);}
+images.fill(chars,()=>{delete apiCache.images;wss.clients.forEach(w=>send(w,{t:'images',images:images.urls}));});

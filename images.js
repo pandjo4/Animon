@@ -21,6 +21,7 @@ async function find(id,chars){
 const save=()=>{try{fs.writeFileSync(FILE,JSON.stringify(urls,null,2)+'\n');}catch{}};
 async function fill(chars,done){
   if(broken)return;
+  if(process.env.IMAGE_LOOKUP==='off')return; // e.g. on Render: use only the committed images.json
   for(const id of Object.keys(chars))urls[id]=urls[id]||'';
   save();
   const missing=Object.keys(chars).filter(id=>!urls[id]);
@@ -33,3 +34,8 @@ async function fill(chars,done){
   console.log(bad.length?'No image found for: '+bad.join(', '):'All images saved to images.json');
 }
 module.exports={urls,fill};
+// `npm run images` (run it on your own computer, then commit images.json): fills every empty entry and exits.
+if(require.main===module){
+  const {chars}=require('./data');
+  fill(chars,()=>{}).then(()=>process.exit(0));
+}
