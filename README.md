@@ -50,3 +50,8 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 Every character has its own URL in `images.json`. Empty entries are filled automatically when the server starts (AniList, then MyAnimeList). To fix a picture, replace its URL and restart; filled entries are never overwritten. Run locally once and commit `images.json` so Render uses the saved links.
 
 Battle animations update each active HP bar after the faster action resolves, before showing the slower action's damage.
+
+## Layout & icon
+
+- The logo in the top-left is `icon.png`, served in small sizes as `icon-192.png`, `icon-512.png`, `favicon.png` (also used as the home-screen icon through `manifest.webmanifest`). Keep `icon.png` as the source and re-export those sizes if you change it.
+- The team sits in a full-width dock above the character list. On phones a bottom bar offers the next step: Add, Save team, Battle or Cancel.

@@ -305,9 +305,12 @@ function leave(ws){
   pushLobby();
 }
 
+const ASSETS={'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png'],'/favicon.png':['favicon.png','image/png'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
 const server=http.createServer((req,res)=>{
   if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
+  const asset=ASSETS[req.url.split('?')[0]];
+  if(asset){res.writeHead(200,{'Content-Type':asset[1],'Cache-Control':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(__dirname,asset[0])).on('error',()=>res.end()).pipe(res);}
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
   if(req.method==='HEAD')return res.end();
   fs.createReadStream(path.join(__dirname,'index.html')).on('error',()=>res.end('index.html is missing')).pipe(res);

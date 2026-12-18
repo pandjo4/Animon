@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animon Arena</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d1b"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest"><title>Animon Arena</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap">
 <style>
 :root{--bg:#0e0c22;--panel:#1a1738;--panel2:#231f4a;--line:#3a3478;--ink:#f3f1ff;--mute:#a9a4d6;--hot:#ffcf3f;--good:#4ade80;--bad:#fb5b78}
@@ -162,34 +162,167 @@ details summary{font-weight:800;letter-spacing:.2px}
 .empty{color:var(--mute);font-size:12px;padding:6px 2px}
 .side input[type=text],.side input:not([type]){width:100%}
 .row>input{flex:1 1 0}
+
+/* ===== v3.1 layout: team dock on top, no inner scrollbars, mobile-first controls ===== */
+html{-webkit-text-size-adjust:100%}
+.wrap{--pad:22px;max-width:1480px;padding:20px var(--pad) 40px}
+header.top{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;margin-bottom:18px}
+.logo{width:76px;height:76px;flex:none;display:block;object-fit:cover;border-radius:20px;border:2px solid #ffffff2e;box-shadow:0 0 0 3px #0b1226,0 0 28px #6a5cff66,0 10px 30px #0008}
+header.top #msg{flex:1;min-width:0;font-size:14px}
+#lobby{display:flex;flex-direction:column}
+#lobby[hidden],#battle[hidden]{display:none}
+.dock{order:1}.panels{order:2}.rostersec{order:3}
+/* team dock */
+.dock{background:linear-gradient(160deg,#18263f,#0f1729);border:1px solid #344b6d;border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:0 18px 50px #0005}
+.dockhead{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px}
+.dockhead h2{margin:0;font:400 30px Bangers,Impact,system-ui;letter-spacing:2px;color:var(--hot)}
+.dockhead h2 span{font:800 16px Nunito,system-ui;letter-spacing:0;color:var(--mute);margin-left:4px}
+.dockhead .badge{flex:1;min-width:240px}
+#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-top:8px}
+.slot{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;align-content:start;gap:6px;padding:12px 8px 10px;min-height:0;border-radius:16px;cursor:pointer;text-align:center;transition:transform .15s,box-shadow .15s}
+.slot:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--c1) 35%,transparent)}
+.slot .ph{width:100%;display:flex;justify-content:center}
+.slot .ph img{width:92px;height:122px;border-radius:11px}
+.slot .sinfo{min-width:0;width:100%;display:grid;gap:5px;justify-items:center}
+.slot b{display:block;font-size:14px;line-height:1.2;padding:0}
+.slot .tps{justify-content:center}
+.slot .abchip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:3px 10px!important;border-radius:99px;margin:0;background:#0003}
+.slot .sc{display:flex;gap:6px;margin-top:2px}
+.slot .sc button{width:32px;height:28px;padding:0;display:grid;place-items:center;font-size:15px;line-height:1}
+.slot .sc button:disabled{opacity:.25}
+.lead{position:absolute;top:-9px;left:12px;z-index:1;padding:1px 9px;border-radius:99px;background:var(--hot);color:#2a1600;font-size:10px;font-weight:800;letter-spacing:.8px;box-shadow:0 3px 10px #0006}
+.slot.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:170px;border:2px dashed #3a5278;background:#ffffff05;color:var(--mute);font-weight:700}
+.slot.empty:hover{border-color:var(--hot);color:var(--hot)}
+.slot.empty b{font-size:34px;font-weight:400;color:var(--hot)}
+.dockbar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.dockbar input{flex:1 1 220px;min-width:0}
+.dockbar button{flex:0 0 auto;padding:9px 20px}
+.hint{margin:10px 0 0;font-size:12px;color:var(--mute)}
+/* wide screens: horizontal team cards */
+@media(min-width:1280px){
+ .slot{grid-template-columns:70px minmax(0,1fr);justify-items:stretch;align-items:center;text-align:left;gap:10px;padding:12px;min-height:128px}
+ .slot .ph{width:70px}.slot .ph img{width:70px;height:96px}
+ .slot .sinfo{justify-items:start;align-content:center}
+ .slot b{padding-right:62px}.slot .tps{justify-content:flex-start}
+ .slot .sc{position:absolute;top:8px;right:8px;margin:0;gap:4px}.slot .sc button{width:26px;height:26px;font-size:13px}
+ .slot.empty{min-height:128px}
+}
+/* panels */
+.panels{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:20px}
+.col3{display:grid;gap:16px}
+.card{background:linear-gradient(160deg,#17243b,#10182a);border:1px solid #344b6d;border-radius:18px;padding:16px;box-shadow:0 12px 34px #0004}
+.card summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font:400 22px Bangers,Impact,system-ui;letter-spacing:2px;color:var(--hot);min-height:30px}
+.card summary::-webkit-details-marker{display:none}
+.card summary em{font:700 13px Nunito,system-ui;letter-spacing:0;color:var(--mute);font-style:normal}
+.card summary::after{content:'▾';margin-left:auto;color:var(--mute);font:14px system-ui}
+.card:not([open]) summary::after{content:'▸'}
+.card[open]>summary{margin-bottom:12px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bgrid .full{grid-column:1/-1}
+.bgrid input[type=text],.bgrid input:not([type]){width:100%}
+#search,#bot{min-height:48px;font-size:16px;font-weight:800}
+#bot{background:linear-gradient(135deg,#7c3aed,#db2777);border:0}
+.card #savedList .sv:first-child,.card #rooms .rm:first-child{margin-top:0}
+/* roster toolbar */
+.tools{position:sticky;top:0;z-index:5;margin:0 calc(var(--pad)*-1) 14px;padding:10px var(--pad);background:#090d1bee;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12;display:flex;gap:10px;flex-wrap:wrap}
+.tools input{flex:1 1 260px;min-width:0}
+.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.char h3{padding-right:84px}
+.add{padding:5px 11px}
+/* tablet */
+@media(max-width:1099px){
+ .panels{grid-template-columns:1fr 1fr}
+ .col3{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:start}
+}
+/* phone + small tablet */
+#mbar{display:none}
+@media(max-width:900px){
+ .wrap{--pad:12px;padding-bottom:104px}
+ body.fight .wrap{padding-bottom:30px}
+ .rostersec{order:2}.panels{order:3;margin-top:8px}
+ .tools{position:static;margin:0 0 12px;padding:0;background:none;border:0;backdrop-filter:none}
+ .tools input{flex:1 1 100%}.tools select{flex:1 1 0}.tools button{flex:1 1 0}
+ input,select{font-size:16px;min-height:44px}
+ button{min-height:40px}
+ #mbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0b1325f4;backdrop-filter:blur(12px);border-top:1px solid #344b6d}
+ body.fight #mbar{display:none}
+ #mbar .tinfo{flex:1;min-width:0;font-weight:800;line-height:1.25}
+ #mbar small{display:block;color:var(--mute);font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mbar button{min-height:46px;padding:0 22px;font-size:15px;flex:0 0 auto}
+}
+@media(max-width:700px){
+ .panels,.col3{grid-template-columns:1fr}
+ .dock{padding:12px 10px;border-radius:16px}
+ .dockhead h2{font-size:26px}.dockhead .badge{flex-basis:100%;min-width:0;font-size:12px;padding:8px 10px}
+ #slots{gap:6px;padding-top:10px}
+ .slot{padding:8px 4px 6px;gap:4px;border-radius:12px}
+ .slot .ph img{width:100%;height:auto;aspect-ratio:3/4;border-radius:8px}
+ .slot b{font-size:10.5px;line-height:1.15;min-height:24px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+ .slot .tps,.slot .abchip{display:none}
+ .slot .sc{gap:3px}.slot .sc button{width:26px;height:26px;min-height:0;font-size:13px}
+ .slot.empty{min-height:112px;font-size:10px}.slot.empty b{font-size:26px;min-height:0}
+ .lead{left:50%;transform:translateX(-50%);top:-8px;font-size:9px;padding:1px 7px;white-space:nowrap}
+ .dockbar button{flex:1 1 0;padding:9px 10px}
+ .dockbar input{flex-basis:100%}
+ .hint{font-size:11px}
+ .grid{grid-template-columns:1fr}
+ .logo{width:56px;height:56px;border-radius:15px}
+ header.top{gap:12px;margin-bottom:12px}
+}
+/* battle screen on phones */
+@media(max-width:900px){
+ .arena{gap:10px}
+ .fighter{grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px}
+ .fighter .ph img{width:84px;height:114px}
+ .fighter h3{font-size:18px}.fighter .ab{font-size:11px}
+ .panel{padding:10px}
+ #moves{grid-template-columns:1fr 1fr;gap:8px}
+ .mv2{padding:9px 10px;min-height:78px}
+ .mv2 .r1{flex-wrap:wrap}.mv2 .r1 strong{font-size:14px}.mv2 .tp{font-size:10px;padding:1px 7px}
+ .mv2 .r2{font-size:11px}.mv2 .r3{font-size:10px}
+ #bench{grid-template-columns:1fr 1fr}
+ .bn{padding:6px 8px}
+ #log{height:150px}
+ #battle p{display:flex;gap:10px}#battle p button{flex:1}
+ #sheet{padding:16px 14px;max-height:92dvh;border-radius:16px}
+ #modal{padding:10px}
+ .x{width:40px;height:40px;z-index:3}
+ .mvi .r1 strong{font-size:13px}.mvi .n{margin-left:0;flex-basis:100%}
+}
+@media(max-width:380px){#moves{grid-template-columns:1fr}}
 </style>
 <div class="wrap">
-<header><h1>Animon</h1><div id="msg">Connecting...</div></header>
+<header class="top"><img class="logo" src="/icon-192.png" alt="Animon" width="76" height="76"><div id="msg">Connecting...</div></header>
 <section id="lobby">
- <div class="lay">
-  <main>
-   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A–Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="tc" class="pri">Type Chart</button><button id="random" class="pri">Random Team</button></div>
-   <div id="roster" class="grid"></div>
-  </main>
-  <aside class="side">
-   <h2>Your Team <span id="count" style="color:var(--mute);font-weight:400"></span></h2>
-   <div id="badge" class="badge warn">Loading...</div>
-   <div id="slots" style="display:grid;gap:8px"></div>
-   <div class="row"><input id="tname" placeholder="Team name" maxlength="20"><button id="save" class="pri">Save team</button></div>
-   <details id="savedBox" open><summary>Saved teams (<span id="nsaved">0</span>)</summary><div id="savedList"></div></details>
-   <h3 class="sec">Battle</h3>
-   <input id="name" placeholder="Your player name" maxlength="20">
-   <div class="row"><button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button></div>
-   <div class="roomrow"><button id="create">Create room</button><label class="chk"><input type="checkbox" id="pub"> Public</label></div>
-   <div class="row"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
-   <div id="wait" hidden>
-    <div class="spin"></div><div id="waitTitle"></div>
-    <div id="roomBox" hidden><div id="roomCode"></div><div class="row"><button id="copyCode">Copy code</button><button id="copyLink">Copy invite link</button></div></div>
-    <button id="stop" class="ghost">Cancel</button>
+ <section class="dock">
+  <div class="dockhead"><h2>Your Team <span id="count"></span></h2><div id="badge" class="badge warn">Loading...</div></div>
+  <div id="slots"></div>
+  <div class="dockbar"><input id="tname" placeholder="Team name" maxlength="20"><button id="save" class="pri">Save team</button><button id="random" class="pri">Random team</button></div>
+  <p class="hint">Tap a character to change its ability or make it the lead. The first character leads the battle.</p>
+ </section>
+ <div class="panels">
+  <details class="card acc" id="battleBox" open><summary><span>Battle</span></summary>
+   <div class="bgrid">
+    <input id="name" class="full" placeholder="Your player name" maxlength="20">
+    <button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button>
+    <div class="roomrow full"><button id="create">Create room</button><label class="chk"><input type="checkbox" id="pub"> Public</label></div>
+    <div class="row full"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
+    <div id="wait" class="full" hidden>
+     <div class="spin"></div><div id="waitTitle"></div>
+     <div id="roomBox" hidden><div id="roomCode"></div><div class="row"><button id="copyCode">Copy code</button><button id="copyLink">Copy invite link</button></div></div>
+     <button id="stop" class="ghost">Cancel</button>
+    </div>
    </div>
-   <details id="roomsBox" open><summary>Open rooms · <span id="online">connecting...</span></summary><div id="rooms"></div></details>
-   <details><summary>Team tools · Import / Export</summary><div class="row" style="margin-top:8px"><button id="exp" class="pri">Download .txt</button><button id="pickfile">Import .txt</button><input id="filein" type="file" accept=".txt,.json,text/plain,application/json" hidden></div><div class="row"><input id="io" placeholder="Paste team code or exported text"><button id="imp">Import text</button></div><small class="sub">Export includes character IDs and selected abilities. After importing, press "Save team" to use it in battles.</small></details>
-  </aside>
+  </details>
+  <details class="card acc" id="savedBox" open><summary><span>Saved teams</span><em>(<span id="nsaved">0</span>)</em></summary><div id="savedList"></div></details>
+  <div class="col3">
+   <details class="card acc" id="roomsBox" open><summary><span>Open rooms</span><em id="online">connecting...</em></summary><div id="rooms"></div></details>
+   <details class="card acc" id="ioBox"><summary><span>Import / Export</span></summary><div class="row"><button id="exp" class="pri">Download .txt</button><button id="pickfile">Import .txt</button><input id="filein" type="file" accept=".txt,.json,text/plain,application/json" hidden></div><div class="row" style="margin-top:8px"><input id="io" placeholder="Paste team code or exported text"><button id="imp">Import text</button></div><small class="sub">Export includes character IDs and selected abilities. After importing, press "Save team" to use it in battles.</small></details>
+  </div>
+ </div>
+ <div class="rostersec">
+  <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A–Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="tc" class="pri">Type Chart</button></div>
+  <div id="roster" class="grid"></div>
  </div>
 </section>
 <section id="battle" hidden>
@@ -200,6 +333,7 @@ details summary{font-weight:800;letter-spacing:.2px}
  <p><button id="again" class="pri" hidden>Rematch</button> <button id="back">Leave / back</button></p>
 </section>
 </div>
+<div id="mbar"><div class="tinfo"><div id="mbarTxt"></div><small id="mbarSub"></small></div><button id="mbarBtn" class="pri"></button></div>
 <div id="modal" hidden><div id="sheet"></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -329,11 +463,13 @@ function roster(){
   }));
   $('count').textContent=`(${team.length}/5)`;
   $('slots').replaceChildren(...Array.from({length:5},(_,n)=>{
-    const t=team[n];if(!t)return E('div','slot empty',`Slot ${n+1} — pick a character`);
-    const id=tid(t),c=D.chars[id],ab=abOf(id),s=E('div','slot',`<div class="ph"></div><div>${n?'':'<span class="lead">★ LEAD</span><br>'}<b>${c.name}</b><div class="tps">${c.types.map(pill).join('')}</div><button class="abchip" title="Click to change ability">${ab} ▾</button><small>${D.info[ab]||''}</small></div><div class="sc"><button title="Move up (first character leads)">↑</button><button title="Remove">✕</button></div>`);
-    s.style.cssText=cols(c);s.querySelector('.ph').append(face(id));
-    const[b1,b2,b3]=s.querySelectorAll('button');
-    b1.onclick=()=>openDet(id);b2.onclick=()=>{if(n){[team[n-1],team[n]]=[team[n],team[n-1]];save();}};b3.onclick=()=>toggle(id);
+    const t=team[n];
+    if(!t){const e=E('div','slot empty',`<b>+</b><span>Slot ${n+1}</span>`);e.onclick=()=>$('q').scrollIntoView({behavior:'smooth',block:'center'});return e;}
+    const id=tid(t),c=D.chars[id],ab=abOf(id),s=E('div','slot',`${n?'':'<span class="lead">★ Lead</span>'}<div class="ph"></div><div class="sinfo"><b></b><div class="tps">${c.types.map(pill).join('')}</div><button class="abchip">${ab} ▾</button></div><div class="sc"><button class="up" title="Move toward the lead" aria-label="Move toward the lead">‹</button><button title="Remove" aria-label="Remove">✕</button></div>`);
+    s.style.cssText=cols(c);s.querySelector('.ph').append(face(id));s.querySelector('b').textContent=c.name;
+    const[b1,b2,b3]=s.querySelectorAll('button');b1.title=D.info[ab]||'Change ability';b2.disabled=!n;
+    s.onclick=()=>openDet(id);b1.onclick=e=>{e.stopPropagation();openDet(id);};
+    b2.onclick=e=>{e.stopPropagation();if(n){[team[n-1],team[n]]=[team[n],team[n-1]];save();}};b3.onclick=e=>{e.stopPropagation();toggle(id);};
     return s;
   }));
   ui();
@@ -349,11 +485,12 @@ function openDet(id,keep){
   modal('det');const sh=$('sheet');
   sh.innerHTML=`<button class="x">✕</button>
   <div class="dh" style="${cols(c)}"><div class="ph"></div><div><h2>${c.name}</h2><div class="tps" style="margin-bottom:10px">${c.types.map(pill).join('')}</div>${bars(c)}<div class="sub" style="margin:6px 0 0">Base stat total: <b>${bst}</b></div></div></div>
-  <div class="row"><button class="pri" id="dadd" ${!on&&team.length>=5?'disabled':''}>${on?'Remove from team':team.length>=5?'Team is full':'Add to team'}</button></div>
+  <div class="row"><button class="pri" id="dadd" ${!on&&team.length>=5?'disabled':''}>${on?'Remove from team':team.length>=5?'Team is full':'Add to team'}</button>${on&&inTeam(id)>0?'<button id="dlead">★ Make lead</button>':''}</div>
   <h4>Abilities — pick one for this character</h4><div class="abl">${c.abilities.map(a=>`<label class="abc${a===cur?' sel':''}" data-a="${a}"><b>${a}</b>${a===c.ability?'<small>Default</small>':''}<span>${D.info[a]||''}</span></label>`).join('')}</div>
   <h4>Moves</h4><div class="mvl">${c.moves.map(n=>{const m=D.moves[n];return `<div class="mvi" style="--t:${TC[m.type]}"><div class="r1">${pill(m.type)}<strong>${n}</strong><span class="tp" style="--t:#ffffff22;--ink2:#ddd">${CAT[m.cat]}</span><span class="n">${mvStat(m)}</span></div>${fxText(m)?`<div class="fx">${fxText(m)}</div>`:''}</div>`;}).join('')}</div>`;
   sh.querySelector('.dh .ph').append(Object.assign(face(id),{}));
   $('dadd').onclick=()=>toggle(id);
+  if($('dlead'))$('dlead').onclick=()=>{const n=inTeam(id);team.unshift(team.splice(n,1)[0]);save();};
   sh.querySelectorAll('.abc').forEach(l=>l.onclick=()=>setAb(id,l.dataset.a));
   if(keep)return;
 }
@@ -414,7 +551,7 @@ function render(s){
   $('log').append(s.log.join('\n')+'\n');$('log').scrollTop=1e9;
 }
 function lock(){document.querySelectorAll('#moves button,#bench button').forEach(b=>b.disabled=true);}
-function show(fight){$('battle').hidden=!fight;$('lobby').hidden=fight;}
+function show(fight){document.body.classList.toggle('fight',fight);$('battle').hidden=!fight;$('lobby').hidden=fight;}
 function connect(){
 ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
 ws.onmessage=e=>{
@@ -500,4 +637,29 @@ $('random').onclick=()=>{
   team=pool.map(c=>c.id+':'+c.abilities[Math.floor(Math.random()*c.abilities.length)]);
   save();say('Random team generated. Five characters, random abilities.');
 };
+
+/* ---------- layout helpers: accordions, mobile action bar ---------- */
+const mq=matchMedia('(max-width:900px)');
+function accs(){document.querySelectorAll('details.acc').forEach(d=>{d.open=mq.matches?d.id==='battleBox':d.id!=='ioBox';});}
+accs();mq.addEventListener('change',accs);
+const _setStatus=setStatus;setStatus=function(st){_setStatus(st);if(st.mode!=='idle')$('battleBox').open=true;};
+let mba='add';
+function mbar(){
+  if(!D)return;
+  const b=$('mbarBtn'),p=problems(),sv=isSaved();
+  $('mbarTxt').textContent=`Team ${team.length}/5`;
+  if(status.mode==='searching'){mba='cancel';$('mbarSub').textContent='Searching for an opponent...';b.textContent='Cancel';}
+  else if(status.mode==='room'){mba='cancel';$('mbarSub').textContent='Room '+myCode+' is open';b.textContent='Cancel';}
+  else if(p){mba='add';$('mbarSub').textContent=team.length<5?`Pick ${5-team.length} more`:p;b.textContent='Add';}
+  else if(!sv){mba='save';$('mbarSub').textContent='Valid team, save it to battle';b.textContent='Save team';}
+  else{mba='battle';$('mbarSub').textContent='Team ready';b.textContent='⚔ Battle';}
+}
+const _ui=ui;ui=function(){_ui();mbar();};
+$('mbarBtn').onclick=()=>{
+  if(mba==='cancel')$('stop').click();
+  else if(mba==='save')$('save').click();
+  else if(mba==='battle'){const bx=$('battleBox');bx.open=true;bx.scrollIntoView({behavior:'smooth',block:'start'});}
+  else $('q').scrollIntoView({behavior:'smooth',block:'center'});
+};
+mbar();
 </script></html>
