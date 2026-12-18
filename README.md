@@ -63,6 +63,22 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 | Ainz Ooal Gown | Death Mark Decree |
 | Hidan | Death Mark Curse |
 
+## Added in v10
+
+| Character | Anime | What makes it special |
+|---|---|---|
+| Atem (Yami Yugi) | Yu-Gi-Oh! | **Mirror Trap**: the first damaging hit after switching in costs the attacker 1/6 of its max HP; Mirror Force shield, Slifer Thunder Force |
+| Seto Kaiba | Yu-Gi-Oh! | **Ruthless Pride**: moves with power 100+ deal x1.25; Burst Stream of Destruction |
+| Baki Hanma | Baki | Oni Blood + Endless Combo: Hanma Barrage always hits the maximum number of times |
+| Gabimaru the Hollow | Hell's Paradise | Bleed, Smoke Bomb Veil (Blind), Tao Restoration; Hollow Rebirth |
+| David Martinez | Cyberpunk: Edgerunners | Fastest newcomer: Sandevistan Overdrive (+2 SPE), priority Afterimage Strike, Mantis Blade Frenzy |
+| Okarun | Dandadan | Turbo Dash (priority), Curse Wail (Fear), Turbo Granny Full Form; Flash Motion |
+| Allen Walker | D.Gray-man | **Exorcist Eye**: resisted attacks deal neutral damage (the x1/2 badge on move buttons disappears too) |
+| Revy (Two Hands) | Black Lagoon | Dual Beretta Barrage hits 3-5 times; 12% crit chance |
+| Hyakkimaru | Dororo | **Reclaimed Body**: on KO restores 25% max HP; Reclaim Strike drains, Soul Sight raises Evasion |
+
+New characters have empty entries in `images.json`; run `npm run images` once on your computer (or edit the URLs by hand) and commit the file.
+
 ## Extra characters (one per anime)
 
 Shinji Ikari (Evangelion), Mugen (Samurai Champloo), Akame (Akame ga Kill!), Shinra Kusakabe (Fire Force), Mikey Sano (Tokyo Revengers), Sebastian Michaelis (Black Butler), Maka Albarn (Soul Eater), Rin Okumura (Blue Exorcist), Ai Hoshino (Oshi no Ko), Alucard (Hellsing Ultimate), Shinichi Izumi (Parasyte), Simon (Gurren Lagann), Ryuko Matoi (Kill la Kill), Ippo Makunouchi (Hajime no Ippo). Each has 4 unique moves and 3 abilities.

@@ -54,7 +54,7 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
 function enter(side,i,foe,log){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} sends out ${c.name}.`);
   const o=foe&&foe.team[foe.active];
   if(o&&o.hp>0&&has(c,'Conqueror Aura')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)setStage(o,'atk',1,log);}
@@ -108,7 +108,7 @@ function use(a,d,i,log,b,side){
   const phys=m.cat==='P';
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
-  const e=eff(m.type,d);const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
+  let e=eff(m.type,d);if(has(a,'Exorcist Eye')&&e<1)e=1;const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
   for(;n<hits&&d.hp>0;n++){
     let dmg;
     if(fx.startsWith('fix'))dmg=+fx.slice(3)*Math.max(0.8,Math.min(1.15,a.stats[phys?1:3]/100))*arenaBoost;
@@ -120,6 +120,7 @@ function use(a,d,i,log,b,side){
       dmg=((DMGK*m.power*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
       if(a.types.includes(m.type))dmg*=STAB*(has(a,'Style Mastery')?1.25:1);
       if(has(a,'Plot Armor'))dmg*=1.2;
+      if(has(a,'Ruthless Pride')&&m.power>=100)dmg*=1.25;
       if(has(a,'Precise Form')&&m.power<=60)dmg*=1.5;
       if(has(a,'Last Resolve')&&a.hp<a.max/4)dmg*=1.3;
       if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))boost(d,'atk',1,log);}
@@ -132,6 +133,7 @@ function use(a,d,i,log,b,side){
   }
   if(trace.length>1&&b)b.trace={t:d,hp:trace,snap};
   if(d.hp&&total&&has(d,'Mimic Essence'))d.types=[m.type];
+  if(total>0&&has(d,'Mirror Trap')&&!d.sprung&&a.hp>0){d.sprung=true;log(`${d.name}'s Mirror Trap reflects the attack!`);indirect(a,a.max/6,log);}
   if(hits>1)log(`Hits: ${n}.`);
   if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Domain!`);
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
@@ -143,7 +145,7 @@ function use(a,d,i,log,b,side){
   if(s&&!has(a,'Brute Impact')&&chance(+s[2]))inflict(d,s[1],log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
   if(db&&d.hp>0&&!has(a,'Brute Impact')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
-  if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
+  if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
   return m;
 }
 

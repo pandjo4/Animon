@@ -512,6 +512,42 @@ Great Gale Tailwind|Wind|X|0|0|5|tailwind
 Shadow Neck Bind|Shadow|S|80|100|15|spe-1:30
 Unseen Hand Crush|Spirit|S|95|95|10|
 Fallen Down|Shadow|S|90|100|12|
+Dark Magic Attack|Psychic|S|95|95|12|
+Slifer Thunder Force|Divine|S|115|85|5|
+Heart of the Cards|Spirit|X|0|0|10|+spa2
+Mirror Force|Reality|X|0|0|8|shield
+White Lightning|Energy|S|100|90|10|
+Burst Stream of Destruction|Energy|S|130|75|5|
+Kaiba Corp Strike|Tech|S|90|95|15|spd-1:30
+Monster Reborn|Spirit|X|0|0|5|heal
+Demon Back Smash|Demon|P|105|90|8|
+Hanma Barrage|Martial|P|28|95|10|hit2-5
+Oni Awakening|Demon|X|0|0|8|+atk2
+Chin Crusher Hook|Martial|P|85|90|15|cnf20
+Ninpo Shadow Cleave|Shadow|P|90|100|15|bld30
+Crimson Hollow Slash|Shadow|P|115|85|8|
+Tao Restoration|Spirit|X|0|0|8|heal
+Smoke Bomb Veil|Shadow|X|0|90|10|bln
+Sandevistan Overdrive|Time|X|0|0|8|+spe2
+Mantis Blade Frenzy|Weapon|P|26|95|10|hit2-5
+Gorilla Arms Smash|Tech|P|105|90|8|
+Afterimage Strike|Time|P|55|100|15|pr1
+Turbo Granny Kick|Spirit|P|95|95|12|
+Turbo Dash|Spirit|P|50|100|20|pr1
+Curse Wail|Spirit|X|0|90|10|fear
+Turbo Granny Full Form|Beast|P|120|80|5|
+Crown Clown Slash|Light|P|95|100|15|
+Cross Grave|Light|S|110|85|8|
+Clown Belt|Spirit|X|0|0|8|shield
+Noah's Memory|Shadow|S|90|100|12|fear30
+Dual Beretta Barrage|Weapon|P|22|90|10|hit3-5
+Cutlass Execution|Weapon|P|100|95|10|bld20
+Dead Eye Headshot|Weapon|P|120|75|5|
+Molotov Cocktail|Fire|P|80|95|15|brn30
+Hellblade Slash|Weapon|P|85|100|15|bld30
+Prosthetic Arm Cannon|Weapon|P|110|85|8|
+Soul Sight|Spirit|X|0|0|8|eva+1
+Reclaim Strike|Demon|P|90|95|10|drain
 `;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
@@ -640,7 +676,16 @@ alucard|Alucard|Demon/Shadow|110,100,85,115,90,90|Hollow Rebirth,Crimson Feast,F
 shinichi|Shinichi Izumi|Beast/Weapon|85,105,80,75,80,100|Mimic Essence,Hollow Rebirth,Mastermind|Migi Blade Arm;Parasite Whip;Migi's Analysis;Cell Regeneration
 simon|Simon|Cosmic/Tech|100,115,85,95,80,90|Rising Spirit,Guts,Pride Surge|Giga Drill Breaker;Spiral Surge;Drill Pierce;Pierce the Heavens
 ryuko|Ryuko Matoi|Weapon/Light|90,115,80,70,75,105|Rage Awakening,Brute Impact,Adrenaline Rush|Scissor Blade Slash;Life Fiber Synchronize;Senketsu Burst;Blood Blade Cleave
-ippo|Ippo Makunouchi|Martial/Neutral|100,120,90,45,85,90|Iron Body,Guts,Endless Combo|Dempsey Roll;Gazelle Punch;Peek-a-Boo Guard;Liver Blow`;
+ippo|Ippo Makunouchi|Martial/Neutral|100,120,90,45,85,90|Iron Body,Guts,Endless Combo|Dempsey Roll;Gazelle Punch;Peek-a-Boo Guard;Liver Blow
+atem|Atem (Yami Yugi)|Psychic/Divine|85,60,85,112,95,90|Mirror Trap,Mastermind,Plot Armor|Dark Magic Attack;Slifer Thunder Force;Heart of the Cards;Mirror Force
+kaiba|Seto Kaiba|Tech/Energy|90,75,85,114,85,95|Ruthless Pride,Pride Surge,Deadeye|White Lightning;Burst Stream of Destruction;Kaiba Corp Strike;Monster Reborn
+baki|Baki Hanma|Martial/Demon|92,118,88,40,80,100|Oni Blood,Endless Combo,Guts|Demon Back Smash;Hanma Barrage;Oni Awakening;Chin Crusher Hook
+gabimaru|Gabimaru the Hollow|Shadow/Weapon|85,115,80,60,75,110|Hollow Rebirth,Bloodlust,Unbroken Soul|Ninpo Shadow Cleave;Crimson Hollow Slash;Tao Restoration;Smoke Bomb Veil
+david|David Martinez|Tech/Time|82,116,76,60,68,130|Rising Spirit,Oni Blood,Adrenaline Rush|Sandevistan Overdrive;Mantis Blade Frenzy;Gorilla Arms Smash;Afterimage Strike
+okarun|Okarun|Spirit/Beast|90,115,75,65,75,115|Flash Motion,Rage Awakening,Rising Spirit|Turbo Granny Kick;Turbo Dash;Curse Wail;Turbo Granny Full Form
+allen|Allen Walker|Light/Spirit|95,100,90,100,85,90|Exorcist Eye,Nakama Bond,Holy Vessel|Crown Clown Slash;Cross Grave;Clown Belt;Noah's Memory
+revy|Revy (Two Hands)|Weapon/Fire|80,115,70,65,70,110|Deadeye,Hawk Vision,Bloodlust|Dual Beretta Barrage;Cutlass Execution;Dead Eye Headshot;Molotov Cocktail
+hyakkimaru|Hyakkimaru|Weapon/Demon|90,120,80,50,90,100|Reclaimed Body,Guts,Spirit Ward|Hellblade Slash;Prosthetic Arm Cannon;Soul Sight;Reclaim Strike`;
 
 // Raw-text parsing. Anything odd (wrong field count, duplicate names) is collected in ISSUES and
 // reported by validate-data.js when the server starts, instead of silently overwriting an entry.
@@ -663,7 +708,7 @@ rows(CHARS).forEach((l,k)=>{const f=l.split('|');
 const ALT={goku:'Bloodlust,Rage Awakening',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Chaos Heart',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',gray:'Mimic Essence,Guardian Oath',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',eren:'Final Curse,Tactical Retreat',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
 for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Guardian Oath,Mastermind').split(','))];delete c.extra;}
 // [crit chance %, crit multiplier]; others have 4% and x1.5
-const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6],killua:[9,1.5],kirito:[10,1.6],hiei:[9,1.6],gon:[7,1.6]};
+const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6],killua:[9,1.5],kirito:[10,1.6],hiei:[9,1.6],gon:[7,1.6],revy:[12,1.6],baki:[6,1.6],okarun:[7,1.6]};
 for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
-const INFO={'Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear and Confusion','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits'};
+const INFO={'Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear and Confusion','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits','Mirror Trap':'First damaging hit taken after switching in: the attacker loses 1/6 of its max HP','Ruthless Pride':'Moves with power 100 or more deal x1.25','Exorcist Eye':'Resisted attacks deal neutral damage instead','Reclaimed Body':'On KO: restores 25% of max HP'};
 module.exports={INFO,CHART,moves,chars,ISSUES};
