@@ -45,10 +45,10 @@ const nextMsg=(w,pred,ms=2000)=>new Promise((res,rej)=>{const to=setTimeout(()=>
     r=await fetch(s.base+'/manifest.webmanifest');const man=await r.json();
     t.ok(/manifest\+json/.test(r.headers.get('content-type')),'manifest has the right content type');
     t.ok(man.name&&man.short_name&&man.start_url&&man.scope==='/'&&man.display==='standalone','manifest: name, start_url, scope, display');
-    t.ok(man.icons.some(i=>i.sizes==='192x192')&&man.icons.some(i=>i.sizes==='512x512'&&i.purpose==='any')&&man.icons.some(i=>i.purpose==='maskable'),'manifest: 192, 512 and a maskable icon');
+    t.ok(man.icons.some(i=>i.sizes==='192x192')&&man.icons.some(i=>i.sizes==='512x512'&&i.purpose==='any')&&man.icons.length===2,'manifest: exactly the 192 and 512 icons');
     for(const i of man.icons){const f=await fetch(s.base+i.src);t.ok(f.status===200&&/image\/png/.test(f.headers.get('content-type')),`icon ${i.src} is served`);}
-    t.eq((await fetch(s.base+'/apple-touch-icon.png')).status,200,'apple-touch-icon is served');
-    t.ok(/apple-touch-icon\.png/.test(html)&&/rel="manifest"/.test(html),'index.html links the manifest and the apple-touch-icon');
+    t.eq((await fetch(s.base+'/icon-192.png')).status,200,'icon-192 (also favicon and home-screen icon) is served');
+    t.ok(/rel="apple-touch-icon" href="\/icon-192\.png"/.test(html)&&/rel="manifest"/.test(html),'index.html links the manifest and the apple-touch-icon');
     t.ok(/id="install"/.test(html),'the Install button exists in the page');
 
     r=await fetch(s.base+'/sw.js');const sw=await r.text();

@@ -93,8 +93,8 @@ const fallback=a=>{const u=usable(a);return u.length?u[0]:-1;};
 
 function attack(a,d,i,log,b,side){
   const m=use(a,d,i,log,b,side);
-  // Burn and Bleed: 1/16 max HP every time the user performs a PHYSICAL move. Seal: 1/16 every time it performs a SPECIAL attack (status moves cost nothing).
-  if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='brn'&&m.cat==='P')||(a.status==='seal'&&m.cat==='S')))indirect(a,a.max/DOT,log);
+  // Burn: 1/16 max HP every time the user performs a PHYSICAL move. Bleed: 1/16 every time it performs ANY attack move (physical or special). Seal: 1/16 every time it performs a SPECIAL attack. Status moves cost nothing.
+  if(m&&a.hp>0&&((a.status==='bld'&&(m.cat==='P'||m.cat==='S'))||(a.status==='brn'&&m.cat==='P')||(a.status==='seal'&&m.cat==='S')))indirect(a,a.max/DOT,log);
 }
 function use(a,d,i,log,b,side){
   // King Engine: before every move of the foe there is a 20% chance that it is frightened and loses the move (no PP spent)

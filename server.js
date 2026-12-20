@@ -93,7 +93,7 @@ function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
   let you=s.team[s.active],foe=pub(o.team[o.active]);
   if(tr&&s.team.includes(tr.t))you={...tr.t,...tr.snap,hp};
   else if(tr&&o.team.includes(tr.t))foe=pub({...tr.t,...tr.snap,hp});
-  send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});}
+  send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});}
 async function resolve(b){
   clearTimeout(b.timer);
   let r;
@@ -166,12 +166,12 @@ const VER={};for(const f of VERSIONED){const b=read(f);VER[f]=sha(b).slice(0,10)
 const BUILD=sha(Buffer.from(Object.values(VER).join())).slice(0,10);
 // the files that make the app start, also kept by the service worker (see sw.js)
 const FONTS=['bangers-400','nunito-400','nunito-700','nunito-800'].map(n=>'/fonts/'+n+'.woff2');
-const ICONS={'/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/icon-maskable-512.png':'icon-maskable-512.png','/apple-touch-icon.png':'apple-touch-icon.png','/favicon.png':'favicon.png'};
+const ICONS={'/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
 const vurl=f=>'/'+f+'?v='+VER[f];
 addMem('/',read('index.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>VER[f]||m),TYPE['.html']);
 addMem('/offline.html',read('offline.html'),TYPE['.html']);
 addMem('/manifest.webmanifest',read('manifest.webmanifest'),TYPE['.webmanifest']);
-addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...Object.keys(ICONS).filter(u=>u!=='/favicon.png'),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
+addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...Object.keys(ICONS),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
 const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),...Object.fromEntries(Object.entries(ICONS).map(([u,f])=>[u,[f,'image/png']]))};   // streamed from disk
 // ---- cacheable JSON for the client: characters/moves/chart never change while the server runs, images do ----
 const apiCache={};
@@ -203,7 +203,7 @@ const server=http.createServer((req,res)=>{
   const q=req.url.indexOf('?'),url=q<0?req.url:req.url.slice(0,q),query=q<0?'':req.url.slice(q+1);
   if(url==='/api/data')return serveApi(req,res,'data');
   if(url==='/api/images')return serveApi(req,res,'images');
-  if(url==='/favicon.ico'){res.writeHead(302,{Location:'/favicon.png'});return res.end();}
+  if(url==='/favicon.ico'){res.writeHead(302,{Location:'/icon-192.png'});return res.end();}
   const m=mem.get(url);
   if(m){
     // a versioned URL whose ?v= matches the file may be cached for a year; everything else is revalidated (ETag, so usually a 304)

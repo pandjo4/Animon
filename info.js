@@ -32,7 +32,7 @@ const STATUS_CARDS=[
  {c:'#bfdbfe',i:'🧊',n:'Freeze',d:'The character cannot act. Each turn it has a 30% chance to thaw, and it always thaws after 2 lost turns.',t:['30% thaw per turn','Max 2 turns'],im:'Snow Reindeer'},
  {c:'#facc15',i:'⚡',n:'Paralysis',d:'SPE is halved and the character has a 25% chance to lose its turn.',t:['SPE x0.5','25% no move'],im:''},
  {c:'#818cf8',i:'💤',n:'Sleep',d:'The character cannot act for 1 to 3 turns. Moves that work only while asleep (Sleeping Swordplay, Nose-Picking Snore Bomb) still go off.',t:['1 to 3 turns'],im:''},
- {c:'#9f1239',i:'🩸',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical move.',t:['1/16 per turn','1/16 per physical move'],im:'Holy Vessel'},
+ {c:'#9f1239',i:'🩸',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical or special attack move.',t:['1/16 per turn','1/16 per physical or special attack move'],im:'Holy Vessel'},
  {c:'#64748b',i:'🔒',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special attack move. SPA is reduced by 25%.',t:['1/16 per turn','1/16 per special attack move','SPA x0.75'],im:'Holy Vessel'},
  {c:'#ec4899',i:'💫',n:'Confusion',d:'Each turn there is a 20% chance that the character hurts itself for 1/10 of its max HP instead of moving.',t:['20% self hit','1/10 HP'],im:'Unbroken Soul'},
  {c:'#38bdf8',i:'🥶',n:'Frostbite',d:'Status (non-damaging) moves cannot be used. Physical and special attacks still work. It wears off after 2 turns.',t:['No status moves','2 turns'],im:'Snow Reindeer'},

@@ -34,11 +34,12 @@ const max16=c=>Math.floor(c.max/16);
   const {a:s0}=fresh(null),{a:s1}=fresh('seal');
   t.eq(E.stat(s1,'spa')/E.stat(s0,'spa'),0.75,'Seal: SPA x0.75');t.eq(E.stat(s1,'atk'),E.stat(s0,'atk'),'Seal: ATK unchanged');
 }
-// ---- Bleed (unchanged): 1/16 per turn and per physical move ----
+// ---- Bleed: 1/16 per turn and per attack move (physical or special) ----
 {
   const {a}=fresh('bld');t.eq(loss(a,()=>E.endTurn(a,()=>{})),max16(a),'Bleed: 1/16 at the end of the turn');
   const {a:b,d}=fresh('bld');t.eq(loss(b,()=>useOnce(b,d,{i:0})),max16(b),'Bleed: physical move costs 1/16');
-  const {a:c,d:e}=fresh('bld');t.eq(loss(c,()=>useOnce(c,e,{i:1})),0,'Bleed: special move is free');
+  const {a:c,d:e}=fresh('bld');t.eq(loss(c,()=>useOnce(c,e,{i:1})),max16(c),'Bleed: special attack move costs 1/16 too');
+  const {a:f,d:g}=fresh('bld');t.eq(loss(f,()=>useOnce(f,g,{i:f.moves.indexOf(X)})),0,'Bleed: status move is free');
 }
 // ---- Frostbite: status moves cannot be used, 2 turns ----
 {
@@ -75,6 +76,6 @@ const max16=c=>Math.floor(c.max/16);
   t.ok(card('Burn').t.includes('1/16 per turn')&&card('Burn').t.includes('1/16 per physical move')&&card('Burn').t.includes(`ATK x${E.BURN_ATK}`),'Statuses sheet: Burn matches the engine');
   t.ok(card('Seal').t.includes('1/16 per turn')&&card('Seal').t.includes('1/16 per special attack move')&&card('Seal').t.includes(`SPA x${E.SEAL_SPA}`),'Statuses sheet: Seal matches the engine');
   t.ok(/Status \(non-damaging\) moves cannot be used/.test(card('Frostbite').d)&&card('Frostbite').t.includes('2 turns'),'Statuses sheet: Frostbite matches the engine');
-  t.ok(/1\/16/.test(card('Bleed').d)&&/physical/.test(card('Bleed').d),'Statuses sheet: Bleed matches the engine');
+  t.ok(/1\/16/.test(card('Bleed').d)&&/physical or special attack move/.test(card('Bleed').d)&&card('Bleed').t.includes('1/16 per physical or special attack move'),'Statuses sheet: Bleed matches the engine');
   t.done();
 })();

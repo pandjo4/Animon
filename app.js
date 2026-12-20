@@ -244,22 +244,24 @@ function showFighters(m,s){
 /* ---- battle zones: Sky Current wind, Light / Dark domains; both sides see both players' effects ---- */
 const ZK={Light:{c:'light',i:'☀️',n:'Light Domain',h:'<i class="l-rays"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i>'},
   Dark:{c:'dark',i:'🌙',n:'Dark Domain',h:'<i class="d-stars"></i><i class="d-stars b"></i><i class="d-cloud"></i><i class="d-cloud b"></i><i class="d-moon"></i><i class="d-shoot"></i>'}};
+/* Time Cage (Hit, Shikamaru): reverse Speed order. Unlike Light/Dark it can run together with a domain and with Sky Current, so it is its own layer drawn on top: counter-clockwise clock, rewind arrows */
+const TIME='<i class="tm"><i class="t-flash"></i><i class="t-face"></i><i class="t-face b"></i><i class="t-hand"></i><i class="t-hand h"></i><i class="t-rew" style="--y:14%">«««</i><i class="t-rew" style="--y:46%;animation-delay:-2.1s">«««</i><i class="t-rew" style="--y:78%;animation-delay:-4.2s">«««</i></i>';
 const WIND='<svg class="wind-svg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
  ['M-20 40 C80 5 140 90 240 45 S380 5 470 45 S570 85 640 35 c25-25-10-38-22-15','M-20 95 C60 70 150 130 250 92 S400 60 500 100 S590 125 640 90','M-20 150 C90 120 130 185 250 148 S390 115 480 150 S580 170 640 140 c22-22-12-34-22-14','M-20 195 C70 170 170 215 270 190 S420 160 520 192 S600 205 640 180','M-20 120 C100 100 170 150 290 118 S420 96 520 122 S610 140 640 118'].map(p=>`<path pathLength="500" d="${p}"/>`).join('')+'</svg>';
 function fxLayers(s){
-  const f=s.field&&ZK[s.field.kind]?s.field:null;
+  const f=s.field&&ZK[s.field.kind]?s.field:null,tr=s.trickRoom>0?s.trickRoom:0;
   let any=false;
   for(const [z,t,tw] of [['zoneFoe','tabFoe',s.foeTailwind],['zoneMe','tabMe',s.tailwind]]){
     const zone=$(z),tab=$(t);if(!zone)continue;
-    const wind=tw>0,sig=(f?f.kind:'')+(wind?'W':'');
+    const wind=tw>0,sig=(f?f.kind:'')+(wind?'W':'')+(tr?'T':'');
     if(zone.dataset.sig!==sig){
-      zone.dataset.sig=sig;zone.classList.remove('on','windy','light','dark');void zone.offsetWidth;
-      zone.innerHTML=(wind?WIND:'')+(f?ZK[f.kind].h:'');
-      if(sig)zone.classList.add('on');if(wind)zone.classList.add('windy');if(f)zone.classList.add(ZK[f.kind].c);
+      zone.dataset.sig=sig;zone.classList.remove('on','windy','light','dark','time');void zone.offsetWidth;
+      zone.innerHTML=(wind?WIND:'')+(f?ZK[f.kind].h:'')+(tr?TIME:'');
+      if(sig)zone.classList.add('on');if(wind)zone.classList.add('windy');if(f)zone.classList.add(ZK[f.kind].c);if(tr)zone.classList.add('time');
     }
-    const tabSig=sig+'|'+(f?f.turns:'')+'|'+(wind?tw:'');
+    const tabSig=sig+'|'+(f?f.turns:'')+'|'+(wind?tw:'')+'|'+(tr||'');
     if(tab.dataset.sig!==tabSig){tab.dataset.sig=tabSig;
-      tab.innerHTML=(wind?`<b class="wind">🌬️ Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${ZK[f.kind].i} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'');}
+      tab.innerHTML=(wind?`<b class="wind">🌬️ Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${ZK[f.kind].i} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'')+(tr?`<b class="time">⏳ Time Cage · <em>${tr}</em></b>`:'');}
     any=any||!!sig;
   }
   $('arena').classList.toggle('fxon',any);$('arena').classList.toggle('dk',!!f&&f.kind==='Dark');

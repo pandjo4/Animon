@@ -1,6 +1,15 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## What is new in v17 (red/blue look, new icon, Bleed, Time Cage field)
+
+- **New icon.** The old icons (including `favicon.png`, `apple-touch-icon.png` and `icon-maskable-512.png`) are gone. Three files remain: `icon.png`, `icon-512.png`, `icon-192.png`; the manifest, `index.html`, `server.js` and the tests were updated to match.
+- **Red/blue design.** Accent colour is now red (selection, primary buttons, headings) with blue as the second colour (Random team, Statuses, info chips, notices). The Animon title is a red-to-blue gradient and the page glows red on the right and blue on the left, to match the icon. Light Domain stays golden and Dark Domain stays night blue on purpose. Warning (amber) badges are unchanged because amber means "warning".
+- **Bleed** now costs 1/16 max HP for every attack move, physical **or** special (status moves are still free). Statuses sheet, engine comment, README table and `test-status.js` were updated.
+- **Time Cage has its own look** (Hit's Time Cage and Shikamaru's Shadow Trap Field): a red | blue split backdrop with a clock whose hands run **counter-clockwise**, a clockwise-turning inner ring, « « « rewind arrows, a flash when it starts, and a "Time Cage" tab with the turns left. It shows on both sides of the arena, like the other fields.
+  - Light and Dark Domain replace each other (only one domain at a time); **Time Cage runs independently** of them and of Sky Current. When it is active together with a domain or wind, the domain/wind keeps its backdrop and the clock is drawn faintly on top (50%), so nothing hides anything else.
+  - Fix: the mid-turn `anim` message from the server did not contain the Time Cage turns, so the effect would have disappeared while a turn was being played. It is now included.
+
 ## What is new in v16 (four slow heavy hitters for Time Cage teams)
 
 Characters with very low SPE and big HP/ATK, made to team up with the Time Cage setters (Hit, Shikamaru Nara). When Time Cage is up the slower character moves first, so they hit before everything. Outside Time Cage they move last, which is where **Mastermind** (+30% damage when moving after the foe) pays off. There is no Steel type in this game, so Weapon / Earth stand in for "steel".
@@ -49,7 +58,7 @@ Six new supporting moves were added for them (Shunko Strike, Flash Goddess Kick,
 |---|---|---|---|
 | Burn | 1/16 max HP (was 1/8) | 1/16 max HP each time it uses a **physical** move | ATK x0.75 (was x0.6) |
 | Seal | 1/16 max HP | 1/16 max HP each time it uses a **special attack** move (status moves are free now) | SPA x0.75 |
-| Bleed | 1/16 max HP | 1/16 max HP each time it uses a physical move | none (unchanged) |
+| Bleed | 1/16 max HP | 1/16 max HP each time it uses a physical or special attack move (status moves are free) | none |
 | Frostbite | none | none | **Status (non-damaging) moves cannot be used**; physical and special attacks still work. Wears off after 2 turns (was: physical moves blocked) |
 
 While frostbitten the status moves are greyed out on the move buttons ("Blocked by Frostbite"). If nothing is left to use (only status moves, or no PP), **Last Stand** takes over, the same way it already did at 0 PP. The server refuses a blocked move, and the bot and the inactivity auto-pick never choose one. The numbers live in `BURN_ATK`, `SEAL_SPA`, `DOT` and `blocked()` in `engine.js`; the Statuses sheet (`info.js`) was updated and a test checks that it matches the engine.
@@ -228,7 +237,7 @@ Battle animations update each active HP bar after the faster action resolves, be
 
 ## Layout & icon
 
-- The logo in the top-left is `icon.png` (1024 px, about 0.7 MB), served in small sizes as `icon-192.png`, `icon-512.png`, `favicon.png` (also used as the home-screen icon through `manifest.webmanifest`). Keep `icon.png` as the source and re-export those sizes if you change it; do not commit the full-size original.
+- There are exactly three icon files, all made from the same red/blue artwork: `icon.png` (1024 px, the source), `icon-512.png` and `icon-192.png`. The logo in the top-left, the favicon, the Apple home-screen icon and the PWA manifest all use `icon-192.png` / `icon-512.png`. To change the icon, replace `icon.png` and re-export the two smaller sizes.
 - `style.css` is a single stylesheet (tokens, base, lobby, modals, battle, responsive) with no overriding layers. Put new rules in the right section instead of at the end. `index.html` only holds the markup.
 - The team sits in a full-width dock above the character list. On phones a bottom bar offers the next step: Add, Save team, Battle or Cancel.
 
