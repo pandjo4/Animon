@@ -1,4 +1,4 @@
-const {CHART,moves,chars,INSTINCTS}=require('./data');
+const {CHART,moves,chars,INSTINCTS,TITANS}=require('./data');
 const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
@@ -12,11 +12,13 @@ function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
   if(k==='atk'&&c.intim>0)v*=0.75;
   if(k==='spe'&&c.status&&has(c,'Adrenaline Rush'))v*=1.3;
-  if(c.mod&&c.mod.stat===k&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
+  const titan=c.form==='titan'&&TITANS[c.ability]===k;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
+  if(c.mod&&c.mod.stat===k&&!titan&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=0.5;
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
   if(k==='spe'){if(c.status==='par'&&!has(c,'Adrenaline Rush'))v*=0.5;if(has(c,'Flash Motion'))v*=1.25;if(c.tailwind>0)v*=2;}
   if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
+  if(titan)v*=2.5;   // maximum, the same as +3 stages
   if(k==='atk'&&c.form==='monster')v*=2.5;   // Monster Point: same as +3 stages, but a form: it survives switching and other stat changes
   return v;
 }
@@ -51,6 +53,9 @@ function inflict(c,st,log){
 }
 function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));
   if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;return;}
+  if(c.hp<c.max*0.75&&TITANS[c.ability]&&!c.form){   // Titan shift: once, the first time HP is below 75%; it stays until the battle ends, even after healing or switching
+    c.form='titan';log(`${c.name} transforms into the ${c.ability}! ${SN[TITANS[c.ability]]} is now at its maximum (x2.5) until the battle ends.`);
+  }
   if(c.hp<c.max/2){   // one-time triggers, checked after every loss of HP
     if(has(c,'Monster Point')&&!c.form){c.form='monster';log(`${c.name} activates Monster Point and becomes Monster Chopper! ATK x2.5 until the battle ends.`);}
     if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}
@@ -66,6 +71,7 @@ function enter(side,i,foe,log){
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   const o=foe&&foe.team[foe.active];
+  if(o&&o.hp>0&&has(c,'Frozen Throne')){log(`${c.name}'s Frozen Throne chills the battlefield.`);boost(o,'spe',-1,log,true);}
   if(o&&o.hp>0&&has(c,'Conqueror Aura')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)setStage(o,'atk',1,log);}
 }
 
@@ -157,6 +163,7 @@ function use(a,d,i,log,b,side){
     if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
     if(d.sub==="Ocean's Protection")dmg*=0.8;
     if(has(d,'Iron Body'))dmg*=0.8;
+    if(has(d,'Thrill of Battle')&&d.hp<d.max/2)dmg*=0.75;
     if(has(d,'Limitless Veil')&&d.hp>d.max*0.75)dmg*=0.5;
     if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
     const before=d.hp;hurt(d,dmg,log);total+=before-d.hp;trace.push(d.hp);
@@ -174,6 +181,7 @@ function use(a,d,i,log,b,side){
   if(has(a,'Crimson Feast'))heal(a,total/4,log);
   const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
   if(s&&!has(a,'Brute Impact')&&chance(+s[2]))inflict(d,s[1],log);
+  if(has(a,'Prominence Burn')&&m.type==='Fire'&&d.hp>0&&!d.status&&!has(a,'Brute Impact')&&chance(30))inflict(d,'brn',log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
   if(db&&d.hp>0&&!has(a,'Brute Impact')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
   if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}

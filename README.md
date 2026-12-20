@@ -79,6 +79,36 @@ The server re-validates every team (5 unique characters, valid abilities), sanit
 
 New characters have empty entries in `images.json`; run `npm run images` once on your computer (or edit the URLs by hand) and commit the file.
 
+## Added in v12
+
+**Titan Shift.** Five characters can turn into a Titan. The first time their HP drops below 75% the portrait changes and one stat goes to the maximum (x2.5, the same as +3 stages) until the battle ends. Healing or switching out does not undo it, and a stat stage on that stat no longer counts.
+
+| Character | Ability | Stat at maximum |
+|---|---|---|
+| Eren Yeager | Attack Titan | ATK |
+| Reiner Braun (new) | Armored Titan | DEF |
+| Annie Leonhart (new) | Female Titan | SPA |
+| Ymir (new) | Jaw Titan | SPE |
+| Armin Arlert (new) | Colossal Titan | SPD |
+
+The Titan ability is the default (first) ability of these characters, so a player can still pick one of the other two instead. The table lives in `TITANS` in `data.js`, the rule in `hurt()` and `stat()` in `engine.js`. The form portrait comes from `images.json` under the key `<id>_titan` (for example `eren_titan`). While that entry is empty the game draws its own Titan portrait, so nothing is missing. Paste a URL into the entry to use real art.
+
+**Other new characters:** Kenpachi Zaraki (Thrill of Battle), Endeavor (Prominence Burn), Esdeath (Frozen Throne).
+
+| New ability | Effect |
+|---|---|
+| Thrill of Battle | Takes 25% less damage while below 50% HP |
+| Prominence Burn | Fire moves have an extra 30% chance to burn the target |
+| Frozen Throne | On entry the foe's SPE drops by 1 stage |
+
+**Statuses sheet.** A new **Statuses** button sits between the sort menu and **Type Chart** (and next to Type chart on the battle screen). It explains every status and battle effect with the exact numbers the engine uses.
+
+**Fixes.** Type pills no longer stick out of team cards (the info column could grow wider than the card). The two buttons on the team cards on wide screens now have their own column, so long names like Hyakkimaru are no longer covered.
+
+**Type and stat corrections** (only the clearly wrong ones): Roy Mustang Fire/Tech became Fire/Wind (he has no Tech move and uses Oxygen Control), Rintaro Okabe Time/Space became Time/Reality (he has no Space move), Madara Uchiha Shadow/Cosmic became Fire/Cosmic (his moves are Fire and Cosmic, and his SPA went from 125 to 115 to compensate). Keigo Takami (Hawks) and Shinobu had their ATK and SPA swapped (all of their damaging moves are physical) and got a little more HP and bulk, since both sat at the bottom of the win rates.
+
+New characters have empty entries in `images.json`. Run `npm run images` once on your computer and commit the file.
+
 ## Extra characters (one per anime)
 
 Shinji Ikari (Evangelion), Mugen (Samurai Champloo), Akame (Akame ga Kill!), Shinra Kusakabe (Fire Force), Mikey Sano (Tokyo Revengers), Sebastian Michaelis (Black Butler), Maka Albarn (Soul Eater), Rin Okumura (Blue Exorcist), Ai Hoshino (Oshi no Ko), Alucard (Hellsing Ultimate), Shinichi Izumi (Parasyte), Simon (Gurren Lagann), Ryuko Matoi (Kill la Kill), Ippo Makunouchi (Hajime no Ippo). Each has 4 unique moves and 3 abilities.

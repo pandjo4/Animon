@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
-const {CHART,moves,chars,INFO}=require('./data');
+const {CHART,moves,chars,INFO,TITANS}=require('./data');
 const images=require('./images');
 const E=require('./engine');
 const crypto=require('crypto'),zlib=require('zlib');
@@ -146,7 +146,7 @@ const ASSETS={'/fonts/bangers-400.woff2':FONT('bangers-400.woff2'),'/fonts/nunit
 const apiCache={};
 function apiEntry(name){
   if(apiCache[name])return apiCache[name];
-  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART}:{images:images.urls};
+  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS}:{images:images.urls};
   const body=Buffer.from(JSON.stringify(obj));
   return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"'};
 }

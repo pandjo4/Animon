@@ -8,7 +8,7 @@ const FX=[
   /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|monster)$/,
   /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/
 ];
-function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[]}){
+function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={}}){
   const errors=[...ISSUES],warnings=[];
   const types=Object.keys(CHART),isType=t=>types.includes(t);
 
@@ -18,6 +18,13 @@ function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[]}){
     const [s,w]=row.map(x=>x.split(' ').filter(Boolean));
     for(const d of [...s,...w])if(!isType(d))errors.push(`CHART "${t}": unknown type "${d}".`);
     for(const d of s)if(w.includes(d))errors.push(`CHART "${t}": "${d}" is both strong and weak.`);
+  }
+
+  // titan abilities
+  for(const [a,k] of Object.entries(TITANS)){
+    if(!INFO[a])errors.push(`TITANS "${a}": no description in INFO.`);
+    if(!['atk','def','spa','spd','spe'].includes(k))errors.push(`TITANS "${a}": "${k}" is not a stat.`);
+    if(!Object.values(chars).some(c=>c.abilities.includes(a)))warnings.push(`Titan ability "${a}" is not available to any character.`);
   }
 
   // moves

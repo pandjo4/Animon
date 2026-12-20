@@ -101,6 +101,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 button.pri{background:linear-gradient(120deg,#ffd36b,#ff9b54);color:#2a1600;border:0;box-shadow:0 5px 16px #ffad4a22}
 .ghost{background:transparent}
 #random{background:linear-gradient(120deg,#8b5cf6,#4f8cff);color:#fff;border:0}
+#stx{background:linear-gradient(120deg,#14b8a6,#3b82f6);color:#fff;border:0}
 #search,#bot{min-height:46px;font-size:16px;font-weight:800}
 #bot{background:linear-gradient(135deg,#7c3aed,#db2777);border:0}
 #filein{display:none}
@@ -110,8 +111,8 @@ button.pri{background:linear-gradient(120deg,#ffd36b,#ff9b54);color:#2a1600;bord
 .chk input{width:auto;padding:0}
 
 /* ---------- 5. shared bits: type pills, stat bars, cards ---------- */
-.tp{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;box-shadow:inset 0 -2px #0003}
-.tps{display:flex;gap:5px;flex-wrap:wrap}
+.tp{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;padding:2px 9px;border-radius:99px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;box-shadow:inset 0 -2px #0003}
+.tps{display:flex;gap:5px;flex-wrap:wrap;min-width:0;max-width:100%}
 .st{display:grid;grid-template-columns:34px 1fr 28px;align-items:center;gap:6px;font-size:11px;margin:2px 0}
 .st b{color:var(--mute);font-weight:700}.st em{font-style:normal;text-align:right;font-weight:700}
 .bar{height:7px;border-radius:9px;background:#0007;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
@@ -151,8 +152,8 @@ button.pri{background:linear-gradient(120deg,#ffd36b,#ff9b54);color:#2a1600;bord
 .slot:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--c1) 35%,transparent)}
 .slot .ph{width:100%;display:flex;justify-content:center}
 .slot .ph img{width:92px;height:122px;border-radius:11px}
-.slot .sinfo{min-width:0;width:100%;display:grid;gap:5px;justify-items:center}
-.slot b{display:block;font-size:14px;line-height:1.2}
+.slot .sinfo{min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;justify-items:center}
+.slot b{display:block;max-width:100%;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .slot .tps{justify-content:center}
 .abchip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin:0;padding:3px 10px;border-radius:99px;background:#0003;border-color:var(--hot);color:var(--hot)}
 .slot .sc{display:flex;gap:6px;margin-top:2px}
@@ -168,12 +169,13 @@ button.pri{background:linear-gradient(120deg,#ffd36b,#ff9b54);color:#2a1600;bord
   background:#090d1bee;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
 .tools input{flex:1 1 260px;min-width:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.char{--c1:#888;--c2:#888;position:relative;display:grid;grid-template-columns:76px 1fr;gap:10px;padding:10px;border-radius:18px 6px 18px 6px;cursor:pointer;
+.char{--c1:#888;--c2:#888;position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px;border-radius:18px 6px 18px 6px;cursor:pointer;
   border:1px solid color-mix(in srgb,var(--c1) 60%,#26334a);box-shadow:0 6px 18px #0002;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 34%,#14122b),color-mix(in srgb,var(--c2) 20%,#14122b));transition:transform .15s,box-shadow .15s}
 .char:hover{transform:translateY(-3px);box-shadow:0 12px 28px color-mix(in srgb,var(--c1) 30%,transparent)}
 .char.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot),0 8px 24px #ffc85744}
-.char h3{margin:0 0 4px;padding-right:84px;font-size:16px}
+.char>div{min-width:0}
+.char h3{margin:0 0 4px;padding-right:84px;font-size:16px;overflow-wrap:anywhere}
 .ph img{width:76px;height:104px;object-fit:cover;border-radius:10px;background:#0b0a1c;border:2px solid #fff2;display:block}
 .ab{font-size:12px;color:#e6e2ff;margin-top:5px}
 .add{position:absolute;top:8px;right:8px;padding:5px 11px;font-size:12px}
@@ -224,8 +226,20 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 .tc td.foe{box-shadow:inset 0 0 0 2px #fff8}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--mute);font-size:12px;align-items:center}
 .legend i{display:inline-block;width:24px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;text-align:center;font:800 12px/20px system-ui;font-style:normal}
+/* statuses sheet (same look as the type chart: coloured chips on the dark panel) */
+#sheet.stsheet{max-width:1080px}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stc{padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);border-left:5px solid var(--t)}
+.sth{display:flex;align-items:center;gap:8px}
+.sti{font-size:18px;line-height:1}
+.stn{padding:2px 10px;border-radius:7px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;box-shadow:inset 0 -2px #0003}
+.stc p{margin:7px 0 6px;font-size:13px;line-height:1.4;color:#e6e2ff}
+.stt{display:flex;gap:5px;flex-wrap:wrap}
+.stt span{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#ffffff14;border:1px solid #ffffff1a}
+.stc small{display:block;margin-top:6px;color:var(--mute);font-size:11px}
 /* character details */
-.dh{display:grid;grid-template-columns:130px 1fr;gap:16px;margin-bottom:14px}
+.dh{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;margin-bottom:14px}
+.dh h2{overflow-wrap:anywhere}
 .dh img{width:130px;height:176px;object-fit:cover;border-radius:12px;border:2px solid #fff3;background:#0b0a1c}
 .dh .st{font-size:12px}.dh .bar{height:9px}
 .abl{display:grid;gap:8px}
@@ -269,7 +283,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 .fighter.me{grid-column:1;grid-row:2}
 .fighter .ph{position:relative}
 .fighter .ph img{width:100px;height:136px}
-.fighter h3{margin:0;font-size:20px;display:inline}
+.fighter h3{margin:0;font-size:20px;display:inline;overflow-wrap:anywhere}
 .who{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--hot);font-weight:800}
 .hpt{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:8px;font-weight:800;min-height:24px}
 .hpt .num{margin-left:auto}
@@ -363,11 +377,11 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 #mbar{display:none}
 /* wide desktop: horizontal team cards */
 @media(min-width:1280px){
-  .slot{grid-template-columns:70px minmax(0,1fr);justify-items:stretch;align-items:center;text-align:left;gap:10px;padding:10px 12px;min-height:112px}
+  .slot{grid-template-columns:70px minmax(0,1fr) auto;justify-items:stretch;align-items:center;text-align:left;gap:10px;padding:10px 12px;min-height:112px}
   .slot .ph{width:70px}.slot .ph img{width:70px;height:96px}
   .slot .sinfo{justify-items:start;align-content:center}
-  .slot b{padding-right:62px}.slot .tps{justify-content:flex-start}
-  .slot .sc{position:absolute;top:8px;right:8px;margin:0;gap:4px}.slot .sc button{width:26px;height:26px;font-size:13px}
+  .slot .tps{justify-content:flex-start}
+  .slot .sc{flex-direction:column;align-self:start;margin:0;gap:4px}.slot .sc button{width:26px;height:26px;font-size:13px}
   .slot.empty{min-height:56px}
   .dockbar{flex:0 0 auto;flex-wrap:nowrap}
   .dockbar input{flex:0 1 180px}
@@ -487,7 +501,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
   </div>
  </div>
  <div class="rostersec">
-  <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A–Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="tc" class="pri">Type Chart</button></div>
+  <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A-Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="stx">Statuses</button><button id="tc" class="pri">Type Chart</button></div>
   <div id="roster" class="grid"></div>
  </div>
 </section>
@@ -503,7 +517,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
    <div class="recent" id="recent" title="Tap to show the whole last turn"><div class="rh"><span>📜 Last events</span><span id="recentTurn"></span><button id="fullLog" class="mini">Full log</button></div><div class="rl" id="recentLines"></div></div>
   </div>
   <div class="bright">
-   <div class="panel"><h2>Moves <button id="bchart" class="mini">Type chart</button></h2><div id="moves"></div><p class="rulehint"><b>×2</b> / <b>×½</b>: how effective the move is against the opponent's current character. Each fighter holds one stat change at a time.</p></div>
+   <div class="panel"><h2>Moves <button id="bchart" class="mini">Type chart</button> <button id="bstat" class="mini">Statuses</button></h2><div id="moves"></div><p class="rulehint"><b>×2</b> / <b>×½</b>: how effective the move is against the opponent's current character. Each fighter holds one stat change at a time.</p></div>
    <div class="panel"><h2>Switch</h2><div id="bench"></div></div>
    <p class="actions"><button id="again" class="pri" hidden>Rematch</button><button id="back">Leave / back</button></p>
   </div>
@@ -549,11 +563,51 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
 const powVar=m=>/^byhp/.test(m.fx||'')?'Power varies':m.fx==='monster'?'Power 80 / 120':null;
-const mvStat=m=>`${powVar(m)||(m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —')} · Acc ${m.acc||'—'} · PP ${m.pp}`;
+const mvStat=m=>`${powVar(m)||(m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power -')} · Acc ${m.acc||'-'} · PP ${m.pp}`;
 const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
-const imgUrl=(id,form)=>(form&&IMG[id+'_'+form])||IMG[id]||'';
+
+/* ---- Titan form portraits: images.json key "<id>_titan" is used when it has a URL, otherwise this drawing ---- */
+const TITAN_LOOK={
+ eren:{n:'ATTACK TITAN',skin:'#b4403a',dark:'#6b1d1d',glow:'#7f1d1d',eye:'#86efac',hair:'#17111a',kind:'attack'},
+ reiner:{n:'ARMORED TITAN',skin:'#a0453b',dark:'#5a1b18',glow:'#78350f',eye:'#fde68a',plates:'#d6d3d1',kind:'armored'},
+ annie:{n:'FEMALE TITAN',skin:'#c2524a',dark:'#7a2323',glow:'#1e3a8a',eye:'#93c5fd',hair:'#f2c14e',kind:'female'},
+ ymir:{n:'JAW TITAN',skin:'#a33f3a',dark:'#5e1a1a',glow:'#581c87',eye:'#fde047',hair:'#3b2a1f',kind:'jaw'},
+ armin:{n:'COLOSSAL TITAN',skin:'#c9524a',dark:'#7f1d1d',glow:'#9a3412',eye:'#ffffff',kind:'colossal'}
+};
+const titanCache={};
+function titanArt(id){
+  const L=TITAN_LOOK[id];if(!L)return '';
+  if(titanCache[id])return titanCache[id];
+  const k=L.kind,jaw=k==='jaw',col=k==='colossal',arm=k==='armored',fem=k==='female',rx=col?86:fem?72:78,ry=jaw?104:96;
+  let g=`<defs><radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${L.glow}"/><stop offset="1" stop-color="#0c0710"/></radialGradient>`
+   +`<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.skin}"/><stop offset="1" stop-color="${L.dark}"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="7"/></filter></defs>`
+   +`<rect width="300" height="408" fill="url(#bg)"/>`
+   +`<g filter="url(#bl)" fill="#fff" opacity=".28"><ellipse cx="60" cy="90" rx="46" ry="30"/><ellipse cx="248" cy="70" rx="52" ry="34"/><ellipse cx="150" cy="30" rx="70" ry="28"/>${col?'<ellipse cx="38" cy="220" rx="40" ry="62"/><ellipse cx="262" cy="230" rx="40" ry="62"/>':''}</g>`;
+  if(L.hair&&!jaw)g+=`<path d="M70 150Q56 232 78 306Q88 232 92 172Z M230 150Q244 232 222 306Q212 232 208 172Z" fill="${L.hair}"/>`;
+  g+=`<path d="M0 408V338Q42 296 112 292H188Q258 296 300 338V408Z" fill="url(#sk)"/><rect x="108" y="230" width="84" height="76" fill="${L.dark}"/>`
+   +`<path d="M30 362Q70 330 110 342M270 362Q230 330 190 342M60 396Q100 362 140 374M240 396Q200 362 160 374" stroke="${L.dark}" stroke-width="3" fill="none" opacity=".7"/>`;
+  if(jaw)g+=`<path d="M82 200Q86 306 150 312Q214 306 218 200Z" fill="${L.skin}"/><path d="M74 150L52 96L98 124Z M226 150L248 96L202 124Z" fill="${L.skin}"/>`;
+  g+=`<ellipse cx="150" cy="165" rx="${rx}" ry="${ry}" fill="url(#sk)"/>`
+   +`<g stroke="${L.dark}" stroke-width="2.5" fill="none" opacity=".55"><path d="M96 120Q150 100 204 120M92 150Q110 190 102 230M208 150Q190 190 198 230M120 96Q150 88 180 96M150 100V140M120 200Q150 190 180 200"/></g>`
+   +`<g stroke="#fff" stroke-width="2" fill="none" opacity=".13"><path d="M104 112Q150 94 196 112M110 172Q122 200 118 226M190 172Q178 200 182 226"/></g>`;
+  if(L.hair)g+=jaw?`<path d="M80 130Q90 66 150 62Q210 66 220 130Q196 96 150 94Q104 96 80 130Z" fill="${L.hair}"/>`:`<path d="M68 152Q58 58 150 48Q242 58 232 152Q214 96 150 92Q86 96 68 152Z" fill="${L.hair}"/>`;
+  if(fem)g+=`<path d="M96 112Q150 84 204 112L196 100Q150 78 104 100Z" fill="${L.hair}"/>`;
+  g+=`<path d="M98 138Q122 124 140 142M202 138Q178 124 160 142" stroke="${L.dark}" stroke-width="7" fill="none" stroke-linecap="round"/>`
+   +`<ellipse cx="118" cy="152" rx="${col?20:17}" ry="${col?13:10}" fill="#150a0c"/><ellipse cx="182" cy="152" rx="${col?20:17}" ry="${col?13:10}" fill="#150a0c"/>`
+   +`<circle cx="118" cy="152" r="${col?10:5}" fill="${L.eye}"/><circle cx="182" cy="152" r="${col?10:5}" fill="${L.eye}"/>`
+   +`<path d="M142 178l-5 14M158 178l5 14" stroke="${L.dark}" stroke-width="4" stroke-linecap="round"/>`
+   +`<path d="M98 216Q150 250 202 216Q198 254 150 258Q102 254 98 216Z" fill="#2a0a0c"/>`;
+  const tw=jaw?11:9.5;
+  for(let i=0;i<8;i++){const x=106+i*(jaw?11.6:11.8);g+=`<rect x="${x}" y="${217+Math.abs(i-3.5)*1.4}" width="${tw}" height="${jaw?15:12}" rx="2" fill="#f5f0e6"/><rect x="${x}" y="${242-Math.abs(i-3.5)*1.2}" width="${tw}" height="${jaw?14:11}" rx="2" fill="#efe9dc"/>`;}
+  if(arm){const P=`fill="${L.plates}" stroke="#44403c" stroke-width="3" stroke-linejoin="round"`;
+    g+=`<path d="M90 122Q150 68 210 122L198 152Q150 120 102 152Z" ${P}/><path d="M80 172L112 192L104 250L76 216Z" ${P}/><path d="M220 172L188 192L196 250L224 216Z" ${P}/><path d="M118 262Q150 282 182 262L172 290H128Z" ${P}/><path d="M6 344L104 296L112 340L30 388Z" ${P}/><path d="M294 344L196 296L188 340L270 388Z" ${P}/>`;}
+  g+=`<rect y="372" width="300" height="36" fill="#000" opacity=".55"/><text x="150" y="397" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="22" letter-spacing="3" fill="#fff">${L.n}</text>`
+   +`<rect x="3" y="3" width="294" height="402" rx="22" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>`;
+  return titanCache[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408" width="300" height="408">${g}</svg>`);
+}
+const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):'')))||IMG[id]||'';
 function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
   i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=imgUrl(id,form)||blank(id);return i;}
 const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=imgUrl(i.dataset.id,i.dataset.form);if(u&&i.getAttribute('src')!==u){i.onerror=()=>{i.onerror=null;i.src=blank(i.dataset.id);};i.src=u;}});
@@ -674,13 +728,49 @@ function openDet(id,keep){
   sh.innerHTML=`<button class="x">✕</button>
   <div class="dh" style="${cols(c)}"><div class="ph"></div><div><h2>${c.name}</h2><div class="tps" style="margin-bottom:10px">${c.types.map(pill).join('')}</div>${bars(c)}<div class="sub" style="margin:6px 0 0">Base stat total: <b>${bst}</b></div></div></div>
   <div class="row"><button class="pri" id="dadd" ${!on&&team.length>=5?'disabled':''}>${on?'Remove from team':team.length>=5?'Team is full':'Add to team'}</button>${on&&inTeam(id)>0?'<button id="dlead">★ Make lead</button>':''}</div>
-  <h4>Abilities — pick one for this character</h4><div class="abl">${c.abilities.map(a=>`<label class="abc${a===cur?' sel':''}" data-a="${a}"><b>${a}</b>${a===c.ability?'<small>Default</small>':''}<span>${D.info[a]||''}</span></label>`).join('')}</div>
+  <h4>Abilities: pick one for this character</h4><div class="abl">${c.abilities.map(a=>`<label class="abc${a===cur?' sel':''}" data-a="${a}"><b>${a}</b>${a===c.ability?'<small>Default</small>':''}<span>${D.info[a]||''}</span></label>`).join('')}</div>
   <h4>Moves</h4><div class="mvl">${c.moves.map(n=>{const m=D.moves[n];return `<div class="mvi" style="--t:${TC[m.type]}"><div class="r1">${pill(m.type)}<strong>${n}</strong><span class="tp" style="--t:#ffffff22;--ink2:#ddd">${CAT[m.cat]}</span><span class="n">${mvStat(m)}</span></div>${fxText(m)?`<div class="fx">${fxText(m)}</div>`:''}</div>`;}).join('')}</div>`;
   sh.querySelector('.dh .ph').append(Object.assign(face(id),{}));
   $('dadd').onclick=()=>toggle(id);
   if($('dlead'))$('dlead').onclick=()=>{const n=inTeam(id);team.unshift(team.splice(n,1)[0]);save();};
   sh.querySelectorAll('.abc').forEach(l=>l.onclick=()=>setAb(id,l.dataset.a));
   if(keep)return;
+}
+
+/* ---------- statuses and battle effects sheet ---------- */
+const STATUS_CARDS=[
+ {c:'#ef4444',i:'🔥',n:'Burn',d:'Loses 1/8 of max HP at the end of every turn. ATK is halved.',t:['1/8 HP per turn','ATK x0.5'],im:'Holy Vessel'},
+ {c:'#a855f7',i:'☠️',n:'Poison',d:'Loses 1/16 of max HP at the end of the first turn, then 2/16, then 3/16 every turn after that. The count starts over when the character switches out.',t:['1/16, 2/16, 3/16 per turn'],im:'Holy Vessel'},
+ {c:'#bfdbfe',i:'🧊',n:'Freeze',d:'The character cannot act. Each turn it has a 30% chance to thaw, and it always thaws after 2 lost turns.',t:['30% thaw per turn','Max 2 turns'],im:'Snow Reindeer'},
+ {c:'#facc15',i:'⚡',n:'Paralysis',d:'SPE is halved and the character has a 25% chance to lose its turn.',t:['SPE x0.5','25% no move'],im:''},
+ {c:'#818cf8',i:'💤',n:'Sleep',d:'The character cannot act for 1 to 3 turns. Moves that work only while asleep (Sleeping Swordplay, Nose-Picking Snore Bomb) still go off.',t:['1 to 3 turns'],im:''},
+ {c:'#9f1239',i:'🩸',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical move.',t:['1/16 per turn','1/16 per physical move'],im:'Holy Vessel'},
+ {c:'#64748b',i:'🔒',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special or status move.',t:['1/16 per turn','1/16 per special or status move'],im:'Holy Vessel'},
+ {c:'#ec4899',i:'💫',n:'Confusion',d:'Each turn there is a 20% chance that the character hurts itself for 1/10 of its max HP instead of moving.',t:['20% self hit','1/10 HP'],im:'Unbroken Soul'},
+ {c:'#38bdf8',i:'🥶',n:'Frostbite',d:'Physical moves cannot be used. It wears off after 2 turns.',t:['No physical moves','2 turns'],im:'Snow Reindeer'},
+ {c:'#94a3b8',i:'🙈',n:'Blind',d:'The accuracy of every move is lowered by 25 points.',t:['Accuracy -25'],im:''},
+ {c:'#7c3aed',i:'😱',n:'Fear',d:'ATK and SPA are reduced by 20%.',t:['ATK x0.8','SPA x0.8'],im:'Unbroken Soul'}
+];
+const EFFECT_CARDS=[
+ {c:'#4ade80',i:'▲',n:'Stat stages',d:'ATK, DEF, SPA, SPD or SPE can go from -3 to +3. A character holds only one stat change at a time, so changing another stat replaces the old one. Switching out resets it.',t:['+1 x1.5','+2 x2','+3 x2.5','-1 x0.67','-2 x0.5','-3 x0.4']},
+ {c:'#fbbf24',i:'🎯',n:'Accuracy and Evasion',d:'Each stage moves the hit chance by 15%, from -3 to +3. The attacker\'s accuracy stage and the target\'s evasion stage cancel each other out.',t:['15% per stage']},
+ {c:'#9f1239',i:'🔻',n:'Intimidated',d:'ATK is reduced by 25% for 2 turns. Conqueror Aura applies it when its owner enters the battle.',t:['ATK x0.75','2 turns']},
+ {c:'#d97706',i:'🪤',n:'Trapped',d:'The character cannot switch out for 4 turns and loses 1/16 of its max HP at the end of each of them.',t:['4 turns','1/16 HP per turn']},
+ {c:'#475569',i:'💀',n:'Death Mark',d:'A countdown of 3 begins. It drops by 1 at the end of every turn and the character faints at 0. Switching out removes the mark.',t:['3 turns']},
+ {c:'#22d3ee',i:'🛡️',n:'Shield',d:'Blocks the opponent\'s move for this turn. Using it again right after has a 67% chance to fail.',t:['1 turn','67% fail if repeated']},
+ {c:'#fef08a',i:'☀️',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['5 turns','Both sides']},
+ {c:'#6d28d9',i:'🌙',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
+ {c:'#0d9488',i:'⏳',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['5 turns','Both sides']},
+ {c:'#86efac',i:'🌪️',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
+ {c:'#d97706',i:'👹',n:'Monster Point',d:'The first time Chopper\'s HP drops below 50% he becomes Monster Chopper: ATK x2.5 until the battle ends, even after switching.',t:['Below 50% HP','ATK x2.5']},
+ {c:'#b4403a',i:'💥',n:'Titan Form',d:'The first time a Titan character drops below 75% HP it transforms and its stat goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on that stat no longer counts.',t:['Below 75% HP','Attack Titan: ATK','Armored Titan: DEF','Female Titan: SPA','Jaw Titan: SPE','Colossal Titan: SPD']}
+];
+function openStatus(){
+  det=null;logOpen=false;modal('stsheet');
+  const card=x=>`<div class="stc" style="--t:${x.c};--ink2:${ink(x.c)}"><div class="sth"><span class="sti">${x.i}</span><span class="stn">${x.n}</span></div><p>${x.d}</p><div class="stt">${x.t.map(t=>`<span>${t}</span>`).join('')}</div>${x.im?`<small>Immune: ${x.im}</small>`:''}</div>`;
+  $('sheet').innerHTML=`<button class="x">✕</button><h2>Statuses</h2><p class="sub">A character can hold only one status at a time. A status stays when the character switches out, unless its ability is Fresh Start.</p>
+  <h4>Status conditions</h4><div class="stg">${STATUS_CARDS.map(card).join('')}</div>
+  <h4>Battle effects</h4><div class="stg">${EFFECT_CARDS.map(card).join('')}</div>`;
 }
 function openChart(foeTypes=[],myTypes=[]){
   det=null;logOpen=false;const T=Object.keys(D.chart);modal();
@@ -693,6 +783,8 @@ function openChart(foeTypes=[],myTypes=[]){
   tb.onmouseover=e=>{const td=e.target.closest('td');tb.querySelectorAll('.hc').forEach(x=>x.classList.remove('hc'));if(td)tb.querySelectorAll(`td[data-c="${td.dataset.c}"]`).forEach(x=>x.classList.add('hc'));};
 }
 $('tc').onclick=()=>D&&openChart();
+$('stx').onclick=()=>D&&openStatus();
+$('bstat').onclick=()=>D&&openStatus();
 $('bchart').onclick=()=>D&&foeNow&&openChart(foeNow.types,meNow.types);
 $('fullLog').onclick=e=>{e.stopPropagation();openLog();};
 $('recent').onclick=()=>{recentOpen=!recentOpen;renderRecent();};
@@ -712,6 +804,7 @@ const efBadge=(m,foe,atk)=>{
 };
 const chipsHtml=c=>
   (c.form==='monster'?'<span class="chip bad">👹 Monster Point · ATK ×2.5</span>':'')+
+  (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">💥 ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
   (c.status?`<span class="chip bad">${SI[c.status]||'●'} ${STN[c.status]}</span>`:'')+
   (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?'▲':'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
   (c.intim>0?`<span class="chip bad">🔻 ATK -25% (${c.intim})</span>`:'')+
@@ -855,7 +948,7 @@ function powBattle(m,foe,a){
   const bh=/^byhp(\d+)$/.exec(m.fx||'');
   if(bh&&D.chars[foe.id])return 'Pow '+Math.max(40,Math.min(125,Math.round(D.chars[foe.id].stats[0]*bh[1]/100)));
   if(m.fx==='monster')return 'Pow '+(a.form==='monster'?120:80);
-  return m.power?'Pow '+m.power:'Pow —';
+  return m.power?'Pow '+m.power:'Pow -';
 }
 function render(s){
   const a=s.you.team[s.you.active],foe=s.foe.c;foeNow=foe;meNow=a;
@@ -863,7 +956,7 @@ function render(s){
   const act=(kind,i)=>{out({t:'choice',kind,i});lock();};
   const can=s.need&&!s.result,forced=a.hp<=0||!s.need,none=a.pp.every(n=>n<=0);
   $('moves').replaceChildren(...(none?['Last Stand']:a.moves).map((n,i)=>{
-    const m=D.moves[n],b=E('button','mv2',m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'—'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">No PP left</div>`);
+    const m=D.moves[n],b=E('button','mv2',m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'-'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">No PP left</div>`);
     if(m)b.style.setProperty('--t',TC[m.type]);
     b.disabled=!can||forced||(!none&&a.pp[i]<=0);b.onclick=()=>act('move',i);return b;
   }));
