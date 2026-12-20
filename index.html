@@ -280,6 +280,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 .chip.bad{background:#fb5b7855}.chip.up{background:#4ade8055}
 .fighter .ab{margin-top:6px}
 .enter{animation:in .4s}
+.fighter.form{box-shadow:0 0 0 2px #fb5b78,0 0 26px #fb5b7888}
 @keyframes in{from{opacity:0;transform:translateX(-30px)}}
 /* floating damage / heal number */
 .dmg{position:absolute;left:50%;top:38%;z-index:2;transform:translateX(-50%);pointer-events:none;white-space:nowrap;
@@ -536,6 +537,10 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)$/))return +x[2]>=100?`Inflicts ${STN[x[1]]}`:`${x[2]}% chance to inflict ${STN[x[1]]}`;
  if(STN[f])return `Inflicts ${STN[f]}`;
  if(f==='drain')return 'Heals user for 50% of damage dealt';
+ if(f==='drain25')return 'Heals user for 25% of damage dealt';
+ if(x=f.match(/^recoil(\d+)$/))return `Recoil: the user loses ${x[1]}% of the damage it deals`;
+ if(f==='monster')return 'Power 120 while in Monster Point form, otherwise 80';
+ if(x=f.match(/^byhp(\d+)$/))return `Power is ${x[1]}% of the target's base HP stat (min 40, max 125); its current HP does not matter`;
  if(f==='lightfield')return '5 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
  if(f==='darkfield')return '5 turns: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality deal 1.5× damage';
  if(f==='trickroom')return 'Reverses Speed order for 5 turns';
@@ -543,13 +548,15 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
-const mvStat=m=>`${m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —'} · Acc ${m.acc||'—'} · PP ${m.pp}`;
+const powVar=m=>/^byhp/.test(m.fx||'')?'Power varies':m.fx==='monster'?'Power 80 / 120':null;
+const mvStat=m=>`${powVar(m)||(m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power —')} · Acc ${m.acc||'—'} · PP ${m.pp}`;
 const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
-function face(id){const i=document.createElement('img');i.dataset.id=id;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
-  i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=IMG[id]||blank(id);return i;}
-const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=IMG[i.dataset.id];if(u&&i.getAttribute('src')!==u){i.onerror=()=>{i.onerror=null;i.src=blank(i.dataset.id);};i.src=u;}});
+const imgUrl=(id,form)=>(form&&IMG[id+'_'+form])||IMG[id]||'';
+function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
+  i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=imgUrl(id,form)||blank(id);return i;}
+const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=imgUrl(i.dataset.id,i.dataset.form);if(u&&i.getAttribute('src')!==u){i.onerror=()=>{i.onerror=null;i.src=blank(i.dataset.id);};i.src=u;}});
 let ac;
 function beep(f,t=.12,type='square'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t);}catch{}}
 addEventListener('click',e=>{if(e.target.closest('button'))beep(440,.05,'sine');});
@@ -704,6 +711,7 @@ const efBadge=(m,foe,atk)=>{
   return `<span class="ef ${e>=4?'x4':e>1?'x2':e<=.25?'q':'h'}" title="${e>1?'Super effective':'Not very effective'} against ${esc(foe.name)}">${EFL[e]}</span>`;
 };
 const chipsHtml=c=>
+  (c.form==='monster'?'<span class="chip bad">👹 Monster Point · ATK ×2.5</span>':'')+
   (c.status?`<span class="chip bad">${SI[c.status]||'●'} ${STN[c.status]}</span>`:'')+
   (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?'▲':'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
   (c.intim>0?`<span class="chip bad">🔻 ATK -25% (${c.intim})</span>`:'')+
@@ -717,13 +725,19 @@ function fighter(side,c,title,pips){
   const now=Math.max(0,c.hp/c.max*100),fresh=!d||!p||p.id!==c.id;
   if(fresh){
     d=E('div','fighter enter '+side,`<div class="ph"></div><div class="fi"><span class="who"></span><h3>${c.name}</h3> <span class="tps"></span><div class="hpt"><span>HP</span><span class="chips"></span><span class="num"></span></div><div class="hp"><i></i></div><div class="ab"></div><div class="pips"></div></div>`);
-    d.querySelector('.ph').append(face(c.id));root.replaceChildren(d);
+    d.querySelector('.ph').append(face(c.id,c.form));root.replaceChildren(d);
   }
   d.style.cssText=cols(c);d.querySelector('.who').textContent=title;
   d.querySelector('.tps').innerHTML=c.types.map(pill).join('');
   d.querySelector('.num').textContent=`${c.hp} / ${c.max}`;
   d.querySelector('.chips').innerHTML=chipsHtml(c);
-  d.querySelector('.ab').innerHTML=`<b>${c.ability}</b>: ${D.info[c.ability]||''}`;
+  d.querySelector('.ab').innerHTML=`<b>${c.ability}</b>: ${D.info[c.ability]||''}`+(c.sub?`<br><b>${c.sub}</b>: ${D.info[c.sub]||''}`:'');
+  d.classList.toggle('form',!!c.form);
+  if(!fresh&&(p.form||null)!==(c.form||null)){   // transformation: swap the portrait right now
+    const im=d.querySelector('.ph img');if(c.form)im.dataset.form=c.form;else delete im.dataset.form;
+    const u=imgUrl(c.id,c.form);if(u)im.src=u;
+    im.animate([{filter:'brightness(3)',transform:'scale(1.25)'},{filter:'none',transform:'scale(1)'}],{duration:700});
+  }
   if(pips!==undefined)d.querySelector('.pips').innerHTML=pips;
   const fill=d.querySelector('.hp i');
   if(fresh){fill.style.transition='none';fill.style.width=now+'%';fill.offsetWidth;fill.style.transition='';}
@@ -734,7 +748,7 @@ function fighter(side,c,title,pips){
     floatNum(d.querySelector('.ph'),c.hp-p.hp);
     if(c.hp<p.hp){d.querySelector('.ph img').animate([{opacity:1},{opacity:.25},{opacity:1}],{duration:280});beep(110,.2,'sawtooth');}
   }
-  prev[side]={id:c.id,hp:c.hp};
+  prev[side]={id:c.id,hp:c.hp,form:c.form||null};
 }
 function showFighters(m,s){
   fighter('foe',m.foe.c,`${m.foe.name} · ${m.foe.left} left`,s?pipsFoe(m.foe.left):undefined);
@@ -770,7 +784,7 @@ function teams(s){
   const box=E('div','mates');
   s.you.team.forEach((c,i)=>{
     const m=E('div','mate'+(i===s.you.active?' cur':'')+(c.hp>0?'':' out'),`<span></span><div class="mini-hp"><i></i></div><small></small>`);
-    m.prepend(face(c.id));m.querySelector('span').textContent=c.name.split(' ')[0];
+    m.prepend(face(c.id,c.form));m.querySelector('span').textContent=c.name.split(' ')[0];
     const pct=Math.max(0,c.hp/c.max*100),f=m.querySelector('i');f.style.width=pct+'%';f.style.background=hpColor(pct);
     m.querySelector('small').textContent=c.status?SI[c.status]||'':'';m.title=`${c.name}: ${c.hp}/${c.max} HP`;
     box.append(m);
@@ -793,6 +807,7 @@ function startTimer(ms,tot){
 /* ---- battle log: kept per turn, rendered with icons; last 3 lines under the fighters ---- */
 let logGroups=[],lastSig='',logOpen=false;
 const RULES=[
+  [/Monster Point/,'crit','👹'],[/Fish-Man Instinct|Master of the Sea/,'field','🌊'],[/King Engine|frightened/,'stat','👑'],[/hurt by recoil/,'dmgn','↩'],
   [/^Super effective!/,'sup','⬆'],[/^Not very effective/,'res','⬇'],[/^Critical hit/,'crit','✦'],
   [/fainted!$|claimed by the Death Mark/,'ko','💀'],
   [/^Missed!|^No effect|^No target|failed/,'miss','💨'],
@@ -835,19 +850,26 @@ function openLog(){
 }
 /* ---- render one state message ---- */
 let foeNow=null,meNow=null;
+// power shown on a move button: resolves 'depends on the foe's base HP' and the Monster Point form the same way the engine does
+function powBattle(m,foe,a){
+  const bh=/^byhp(\d+)$/.exec(m.fx||'');
+  if(bh&&D.chars[foe.id])return 'Pow '+Math.max(40,Math.min(125,Math.round(D.chars[foe.id].stats[0]*bh[1]/100)));
+  if(m.fx==='monster')return 'Pow '+(a.form==='monster'?120:80);
+  return m.power?'Pow '+m.power:'Pow —';
+}
 function render(s){
   const a=s.you.team[s.you.active],foe=s.foe.c;foeNow=foe;meNow=a;
   showFighters({foe:s.foe,you:a},s);teams(s);fxLayers(s);
   const act=(kind,i)=>{out({t:'choice',kind,i});lock();};
   const can=s.need&&!s.result,forced=a.hp<=0||!s.need,none=a.pp.every(n=>n<=0);
   $('moves').replaceChildren(...(none?['Last Stand']:a.moves).map((n,i)=>{
-    const m=D.moves[n],b=E('button','mv2',m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${m.power?'Pow '+m.power:'Pow —'} · Acc ${m.acc||'—'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">No PP left</div>`);
+    const m=D.moves[n],b=E('button','mv2',m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'—'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">No PP left</div>`);
     if(m)b.style.setProperty('--t',TC[m.type]);
     b.disabled=!can||forced||(!none&&a.pp[i]<=0);b.onclick=()=>act('move',i);return b;
   }));
   $('bench').replaceChildren(...s.you.team.map((c,i)=>{
     const b=E('button','bn',`<span class="ph"></span><span><b></b><small>${c.hp}/${c.max} HP ${c.status?'· '+STN[c.status]:''}</small></span>`);
-    b.querySelector('b').textContent=c.name;b.querySelector('.ph').append(face(c.id));b.style.borderColor=TC[c.types[0]];
+    b.querySelector('b').textContent=c.name;b.querySelector('.ph').append(face(c.id,c.form));b.style.borderColor=TC[c.types[0]];
     b.disabled=!can||(a.hp>0&&a.trap>0)||i===s.you.active||c.hp<=0;b.onclick=()=>act('switch',i);return b;
   }));
   const fx=[s.field?`${s.field.kind} Domain · ${s.field.turns} turns`:null,s.trickRoom>0?`Time Cage · ${s.trickRoom} turns`:null,s.tailwind>0?`Your Sky Current · ${s.tailwind} turns`:null,s.foeTailwind>0?`Their Sky Current · ${s.foeTailwind} turns`:null].filter(Boolean);

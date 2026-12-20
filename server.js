@@ -45,7 +45,7 @@ function timeout(b){
     if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)},true);
     else choose(s.ws,{kind:'move',i:Math.max(0,a.pp.findIndex(n=>n>0))},true);});
 }
-const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim});
+const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,sub:f.sub});
 function state(b,logs,result,skip){
   clearTimeout(b.timer);b.deadline=result?0:Date.now()+TURN_MS;if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
   b.p.forEach((s,i)=>{

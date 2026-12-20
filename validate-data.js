@@ -5,9 +5,10 @@ const FX=[
   /^$/,/^pr-?\d$/,/^\+(atk|def|spa|spd|spe)\d$/,/^hit[1-9]-[1-9]$/,/^fix\d+$/,
   /^(atk|def|spa|spd|spe|accu)-\d$/,/^(atk|def|spa|spd|spe)-\d:\d+$/,
   /^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d+)?$/,
-  /^(heal|drain|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1)$/
+  /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|monster)$/,
+  /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/
 ];
-function checkData({chars,moves,CHART,INFO,ISSUES=[]}){
+function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[]}){
   const errors=[...ISSUES],warnings=[];
   const types=Object.keys(CHART),isType=t=>types.includes(t);
 
@@ -57,7 +58,7 @@ function checkData({chars,moves,CHART,INFO,ISSUES=[]}){
     for(const a of c.abilities)if(!a||!INFO[a])errors.push(`${w}: ability "${a}" has no description in INFO.`);
   }
   for(const n of Object.keys(moves))if(!used.has(n))warnings.push(`Move "${n}" is not used by any character.`);
-  const allAb=new Set(Object.values(chars).flatMap(c=>c.abilities));
+  const allAb=new Set([...Object.values(chars).flatMap(c=>c.abilities),...INSTINCTS]);
   for(const a of Object.keys(INFO))if(!allAb.has(a))warnings.push(`Ability "${a}" has a description but no character uses it.`);
   return {errors,warnings};
 }

@@ -127,3 +127,22 @@ Each side has a backdrop behind its fighter and team card, with a tab showing th
 
 ## Precise Form
 Every character with Precise Form has at least one attack with power 60 or less (Shinobu, Temari, Asuna, Spike have two).
+
+## Characters added: King, Buggy, Tony Tony Chopper, Jinbe
+
+| Character | Types | Abilities (first = default) | Moves |
+|---|---|---|---|
+| King | Martial / Psychic | **King Engine**, Mistaken Legend, Gamer Reflex | Hidden Fist of the Strongest (125 power, 65 acc), Gamer's Dash (priority +1), Button Mash Combo (2-5 hits), Terrifying Presence (Fear) |
+| Buggy | Weapon / Fire | **Chop-Chop Immunity**, Clown's Fortune, Flashy Showman | Buggy Ball Cannon, Bara Bara Slash, Reckless Circus Charge (25% recoil), Flashy Smokescreen (-1 accuracy) |
+| Tony Tony Chopper | Beast / Nature | **Monster Point**, Doctor's Orders, Snow Reindeer | Emergency Medicine (heal 50%), Guard Point (70 power, heals 25% of damage dealt), Heavy Gong (100), Monster Point Crush (80, or 120 in Monster form) |
+| Jinbe | Water / Martial | **Fish-Man Instinct**, Sea Karate Mastery, Loyal Heart | Fish-Man Karate (85), Vagabond Drill and Ocean Current Throw (power from the foe's base HP), Water Shot (90 special) |
+
+New rules in `engine.js`:
+- **King Engine:** before every move of the foe, 20% that it is frightened and loses the move (no PP spent). Unbroken Soul is immune.
+- **Chop-Chop Immunity:** attacks with an effective power of 100 or more deal 50% less. **Clown's Fortune:** when a damaging foe attack misses Buggy, his SPE goes to +3. Like every stat change it replaces another stat change he has.
+- **Recoil (`recoilN`):** the user loses N% of the damage it actually dealt. It is indirect damage, so Spirit Ward blocks it, and it can faint the user.
+- **Monster Point:** the first time Chopper's HP drops below 50%, `form='monster'` for the rest of the battle (ATK x2.5, the same as +3 stages). Unlike a stage it survives switching and stat replacement. It happens once, healing above 50% does not end it, and a new battle starts without it. The server sends `form`, the client swaps the portrait to `images.json` key `chopper_monster` (put the Monster Chopper URL there; without it the normal picture is used and the card still glows with a Monster chip).
+- **Fish-Man Instinct:** when the battle is created, Jinbe gets one random trait (Ocean's Protection: -20% damage taken; Fish-Man Strength: physical attacks +25%; Master of the Sea: DEF +1 stage the first time HP drops below 50%). It never changes during the battle and is shown on his card and in the log.
+- **`byhpN` moves:** power = N% of the target's **base HP stat** from `data.js` (min 40, max 125); current HP is ignored. The move button shows the real power against the current opponent.
+- **`drain25`:** heals 25% of the damage dealt. **`monster`:** power 80, or 120 in Monster form.
+

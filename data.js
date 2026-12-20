@@ -548,6 +548,22 @@ Hellblade Slash|Weapon|P|85|100|15|bld30
 Prosthetic Arm Cannon|Weapon|P|110|85|8|
 Soul Sight|Spirit|X|0|0|8|eva+1
 Reclaim Strike|Demon|P|90|95|10|drain
+Hidden Fist of the Strongest|Martial|P|125|65|5|
+Gamer's Dash|Neutral|P|40|100|20|pr1
+Button Mash Combo|Neutral|P|22|90|10|hit2-5
+Terrifying Presence|Psychic|X|0|90|10|fear
+Buggy Ball Cannon|Fire|S|110|85|8|
+Bara Bara Slash|Weapon|P|85|100|15|
+Reckless Circus Charge|Weapon|P|120|90|8|recoil25
+Flashy Smokescreen|Fire|X|0|100|10|accu-1
+Emergency Medicine|Nature|X|0|0|8|heal
+Guard Point|Beast|P|70|100|15|drain25
+Heavy Gong|Martial|P|100|90|8|
+Monster Point Crush|Beast|P|80|95|10|monster
+Fish-Man Karate|Water|P|85|100|15|
+Vagabond Drill|Martial|P|70|90|10|byhp100
+Ocean Current Throw|Water|P|60|100|15|byhp80
+Water Shot|Water|S|90|100|15|
 `;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
@@ -685,7 +701,12 @@ david|David Martinez|Tech/Time|82,116,76,60,68,130|Rising Spirit,Oni Blood,Adren
 okarun|Okarun|Spirit/Beast|90,115,75,65,75,115|Flash Motion,Rage Awakening,Rising Spirit|Turbo Granny Kick;Turbo Dash;Curse Wail;Turbo Granny Full Form
 allen|Allen Walker|Light/Spirit|95,100,90,100,85,90|Exorcist Eye,Nakama Bond,Holy Vessel|Crown Clown Slash;Cross Grave;Clown Belt;Noah's Memory
 revy|Revy (Two Hands)|Weapon/Fire|80,115,70,65,70,110|Deadeye,Hawk Vision,Bloodlust|Dual Beretta Barrage;Cutlass Execution;Dead Eye Headshot;Molotov Cocktail
-hyakkimaru|Hyakkimaru|Weapon/Demon|90,120,80,50,90,100|Reclaimed Body,Guts,Spirit Ward|Hellblade Slash;Prosthetic Arm Cannon;Soul Sight;Reclaim Strike`;
+hyakkimaru|Hyakkimaru|Weapon/Demon|90,120,80,50,90,100|Reclaimed Body,Guts,Spirit Ward|Hellblade Slash;Prosthetic Arm Cannon;Soul Sight;Reclaim Strike
+king|King|Martial/Psychic|90,100,75,65,75,100|King Engine,Mistaken Legend,Gamer Reflex|Hidden Fist of the Strongest;Gamer's Dash;Button Mash Combo;Terrifying Presence
+buggy|Buggy|Weapon/Fire|90,85,75,95,75,85|Chop-Chop Immunity,Clown's Fortune,Flashy Showman|Buggy Ball Cannon;Bara Bara Slash;Reckless Circus Charge;Flashy Smokescreen
+chopper|Tony Tony Chopper|Beast/Nature|90,90,75,65,85,90|Monster Point,Doctor's Orders,Snow Reindeer|Emergency Medicine;Guard Point;Heavy Gong;Monster Point Crush
+jinbe|Jinbe|Water/Martial|120,105,105,70,95,60|Fish-Man Instinct,Sea Karate Mastery,Loyal Heart|Fish-Man Karate;Vagabond Drill;Ocean Current Throw;Water Shot
+`;
 
 // Raw-text parsing. Anything odd (wrong field count, duplicate names) is collected in ISSUES and
 // reported by validate-data.js when the server starts, instead of silently overwriting an entry.
@@ -711,4 +732,23 @@ for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c
 const CRIT={levi:[14,1.6],zoro:[10,1.6],sasuke:[10,1.5],genos:[8,1.5],saitama:[4,2],jinwoo:[10,1.7],goku:[6,1.6],vegeta:[6,1.6],killua:[9,1.5],kirito:[10,1.6],hiei:[9,1.6],gon:[7,1.6],revy:[12,1.6],baki:[6,1.6],okarun:[7,1.6]};
 for(const c of Object.values(chars))[c.crit,c.critx]=CRIT[c.id]||[4,1.5];
 const INFO={'Oni Blood':'+50% ATK below half HP','Last Resolve':'+30% damage below 25% HP','Hollow Rebirth':'Restores 1/16 max HP every turn','Hawk Vision':'+20% crit chance','Iron Body':'Takes 20% less damage',Bloodlust:'On KO: ATK +1 stage','Rising Spirit':'On KO: +1 SPE stage','Style Mastery':'STAB moves hit even harder (x1.5 becomes x1.875)','Hero Hide':'Immune to critical hits','Holy Vessel':'Immune to Burn, Poison, Bleed and Seal','Crimson Feast':'Heals 25% of damage dealt','Limitless Veil':'Half damage while above 75% HP','Conqueror Aura':'On entry: foe ATK -25% for 2 turns',Guts:'At full HP, survives a lethal hit with 1 HP','Unbroken Soul':'Immune to Fear and Confusion','Weak Point':'Ignores 25% of the target\'s defense','Precise Form':'Moves with power 60 or less deal x1.5','Fresh Start':'Switching out cures status','Plot Armor':'+20% damage','Spirit Ward':'Immune to indirect damage','Twisted Fate':'Stat changes are reversed','Calm Flow':'SPA and SPD cannot be lowered by foes','Nakama Bond':'25% of healing is shared with the most hurt ally','Rage Awakening':'After taking a crit: ATK +1 stage','Tactical Retreat':'Below 25% HP, switches out automatically (once)','Poker Face':'Ignores the foe\'s stat boosts','Adrenaline Rush':'+30% SPE while statused','Endless Combo':'Multi-hit moves always hit the maximum times','Final Curse':'When KO\'d, the attacker loses 25% max HP','Brute Impact':'+30% damage, but moves lose secondary effects','Chaos Heart':'End of turn, with no stat change active: a random stat +1 stage','Mimic Essence':'Becomes the type of the move that hit it','Guardian Oath':'The first hit taken is halved',Mastermind:'+30% damage when moving after the foe','Rival Fire':'When foe lowers a stat: ATK +1 stage','Pride Surge':'When foe lowers a stat: SPA +1 stage','Mirror Counter':'Reflects status moves back',Deadeye:'Moves are more accurate (+10)','Flash Motion':'+25% SPE','Fatal Edge':'Stronger critical hits','Mirror Trap':'First damaging hit taken after switching in: the attacker loses 1/6 of its max HP','Ruthless Pride':'Moves with power 100 or more deal x1.25','Exorcist Eye':'Resisted attacks deal neutral damage instead','Reclaimed Body':'On KO: restores 25% of max HP'};
-module.exports={INFO,CHART,moves,chars,ISSUES};
+Object.assign(INFO,{
+ 'King Engine':'Before each foe move: 20% chance the foe is frightened and loses it',
+ 'Mistaken Legend':'Foes have -10 accuracy against this character',
+ 'Gamer Reflex':'Priority moves deal x1.5 damage',
+ 'Chop-Chop Immunity':'Attacks with 100+ power deal 50% less damage',
+ "Clown's Fortune":'When a foe attack misses: SPE +3 stages (replaces any other stat change)',
+ 'Flashy Showman':'The first move after entering deals +30% damage',
+ 'Monster Point':'First time HP drops below 50%: becomes Monster Chopper until the battle ends (ATK x2.5, same as +3 stages)',
+ "Doctor's Orders":'Healing moves restore 75% of max HP instead of 50%',
+ 'Snow Reindeer':'Immune to Freeze and Frostbite',
+ 'Fish-Man Instinct':'At the start of the battle gets one random trait: Ocean\'s Protection, Fish-Man Strength or Master of the Sea (kept all battle)',
+ 'Sea Karate Mastery':'Water moves deal +20% damage',
+ 'Loyal Heart':'+25% damage while a teammate has fainted',
+ "Ocean's Protection":'Takes 20% less damage',
+ 'Fish-Man Strength':'Physical attacks deal 25% more damage',
+ 'Master of the Sea':'First time HP drops below 50%: DEF +1 stage'
+});
+// Random traits for Fish-Man Instinct (one per battle). They are not selectable abilities.
+const INSTINCTS=["Ocean's Protection",'Fish-Man Strength','Master of the Sea'];
+module.exports={INFO,CHART,moves,chars,ISSUES,INSTINCTS};

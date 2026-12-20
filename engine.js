@@ -1,4 +1,4 @@
-const {CHART,moves,chars}=require('./data');
+const {CHART,moves,chars,INSTINCTS}=require('./data');
 const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
@@ -6,7 +6,7 @@ const has=(c,a)=>c.ability===a;
 
 function make(entry){
   const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
-  return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0};
+  return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0,form:null,opening:false,sub:(ab||c.ability)==='Fish-Man Instinct'?INSTINCTS[Math.floor(rnd(INSTINCTS.length))]:null,mastered:false};
 }
 function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
@@ -17,6 +17,7 @@ function stat(c,k,skip){
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
   if(k==='spe'){if(c.status==='par'&&!has(c,'Adrenaline Rush'))v*=0.5;if(has(c,'Flash Motion'))v*=1.25;if(c.tailwind>0)v*=2;}
   if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
+  if(k==='atk'&&c.form==='monster')v*=2.5;   // Monster Point: same as +3 stages, but a form: it survives switching and other stat changes
   return v;
 }
 const eff=(type,def)=>def.types.reduce((m,d)=>{const[s,w]=CHART[type];return m*(s.split(' ').includes(d)?2:w.split(' ').includes(d)?0.5:1)},1);
@@ -44,10 +45,17 @@ function inflict(c,st,log){
   if(c.status||c.hp<=0)return false;
   if(has(c,'Unbroken Soul')&&(st==='fear'||st==='cnf'))return false;
   if(has(c,'Holy Vessel')&&['brn','psn','bld','seal'].includes(st))return false;
+  if(has(c,'Snow Reindeer')&&(st==='frz'||st==='chl'))return false;
   c.status=st;c.tox=0;c.frozen=0;if(st==='chl')c.chill=2;if(st==='slp')c.sleep=1+Math.floor(rnd(3));
   log(`${c.name} is afflicted with ${NAMES[st]}!`);return true;
 }
-function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;}}
+function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));
+  if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;return;}
+  if(c.hp<c.max/2){   // one-time triggers, checked after every loss of HP
+    if(has(c,'Monster Point')&&!c.form){c.form='monster';log(`${c.name} activates Monster Point and becomes Monster Chopper! ATK x2.5 until the battle ends.`);}
+    if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}
+  }
+}
 function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
   if(has(c,'Nakama Bond')){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
 const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
@@ -55,7 +63,8 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 function enter(side,i,foe,log){
   const old=side.team[side.active];
   if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
-  side.active=i;const c=side.team[i];c.guard=true;log(`${side.name} sends out ${c.name}.`);
+  side.active=i;const c=side.team[i];c.guard=true;c.opening=true;log(`${side.name} sends out ${c.name}.`);
+  if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   const o=foe&&foe.team[foe.active];
   if(o&&o.hp>0&&has(c,'Conqueror Aura')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)setStage(o,'atk',1,log);}
 }
@@ -65,6 +74,11 @@ function attack(a,d,i,log,b,side){
   if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='seal'&&m.cat!=='P')))indirect(a,a.max/16,log);
 }
 function use(a,d,i,log,b,side){
+  // King Engine: before every move of the foe there is a 20% chance that it is frightened and loses the move (no PP spent)
+  if(d&&d!==a&&d.hp>0&&has(d,'King Engine')&&chance(20)){
+    if(has(a,'Unbroken Soul'))log(`${a.name} is unfazed by ${d.name}'s King Engine.`);
+    else return log(`${a.name} is frightened by ${d.name}'s King Engine and loses its move!`);
+  }
   if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} wakes up.`);}else if(!(i>=0&&['talk','snore'].includes(moves[a.moves[i]].fx)))return log(`${a.name} is fast asleep.`);}
   if(a.status==='frz'){if(a.frozen>=FRZ_MAX||chance(THAW)){a.status=null;log(`${a.name} thawed out.`);}else{a.frozen++;return log(`${a.name} is frozen solid.`);}}
   if(a.status==='par'&&chance(25))return log(`${a.name} is paralyzed and can't move.`);
@@ -72,6 +86,7 @@ function use(a,d,i,log,b,side){
   if(a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='P')return log(`${a.name} is frostbitten and can't attack physically.`);
   let m=i<0?{name:'Last Stand',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
   if(i>=0)a.pp[i]--;
+  const opening=a.opening;a.opening=false;   // Flashy Showman: only the first move after entering
   log(`${a.name} uses ${m.name}.`);
   let fx=m.fx.split(' ')[0];
   if(fx==='talk'||fx==='snore'){
@@ -80,8 +95,12 @@ function use(a,d,i,log,b,side){
   }
   const was=a.prot;a.prot=false;
   if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
-  if(m.acc){const acc=(m.acc+(has(a,'Deadeye')?10:0)-(a.status==='bln'?25:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Poker Face')?0:d.ev))));if(!chance(acc))return log('Missed!'),m;}
-  if(fx==='heal')return heal(a,a.max/2,log),m;
+  if(m.acc){const acc=(m.acc+(has(a,'Deadeye')?10:0)-(a.status==='bln'?25:0)-(d!==a&&has(d,'Mistaken Legend')?10:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Poker Face')?0:d.ev))));
+    if(!chance(acc)){log('Missed!');
+      // Clown's Fortune: a missed attack on Buggy gives him maximum Speed (+3 stages; like every stage change it replaces another stat change)
+      if(m.cat!=='X'&&d!==a&&d.hp>0&&has(d,"Clown's Fortune")&&!(d.mod&&d.mod.stat==='spe'&&d.mod.stage>=3))setStage(d,'spe',3,log);
+      return m;}}
+  if(fx==='heal')return heal(a,a.max*(has(a,"Doctor's Orders")?0.75:0.5),log),m;
   if(fx==='lightfield'||fx==='darkfield'){
     b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:5};
     log(`${b.arena.kind} Domain surrounds the battlefield for 5 turns!`);return m;
@@ -106,6 +125,10 @@ function use(a,d,i,log,b,side){
     else if(!inflict(d,fx,log))log('No effect.');return m;}
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
+  // effective power: some moves depend on the target's BASE HP stat (never on its current HP) or on the user's form
+  let pw=m.power;const bh=fx.match(/^byhp(\d+)$/);
+  if(bh)pw=Math.max(40,Math.min(125,Math.round(d.stats[0]*bh[1]/100)));
+  else if(fx==='monster')pw=a.form==='monster'?120:80;
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
   let e=eff(m.type,d);if(has(a,'Exorcist Eye')&&e<1)e=1;const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
@@ -117,15 +140,22 @@ function use(a,d,i,log,b,side){
       if(has(a,'Brute Impact'))D/=1.3;
       if(has(a,'Mastermind')&&d.acted)D/=1.3;
       if(has(a,'Weak Point'))D*=0.75;
-      dmg=((DMGK*m.power*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
+      dmg=((DMGK*pw*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
       if(a.types.includes(m.type))dmg*=STAB*(has(a,'Style Mastery')?1.25:1);
       if(has(a,'Plot Armor'))dmg*=1.2;
-      if(has(a,'Ruthless Pride')&&m.power>=100)dmg*=1.25;
-      if(has(a,'Precise Form')&&m.power<=60)dmg*=1.5;
+      if(has(a,'Sea Karate Mastery')&&m.type==='Water')dmg*=1.2;
+      if(has(a,'Loyal Heart')&&a.team.some(x=>x.hp<=0))dmg*=1.25;
+      if(has(a,'Gamer Reflex')&&/^pr[1-9]/.test(fx))dmg*=1.5;
+      if(opening&&has(a,'Flashy Showman'))dmg*=1.3;
+      if(has(a,'Ruthless Pride')&&pw>=100)dmg*=1.25;
+      if(has(a,'Precise Form')&&pw<=60)dmg*=1.5;
       if(has(a,'Last Resolve')&&a.hp<a.max/4)dmg*=1.3;
       if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))boost(d,'atk',1,log);}
     }
+    if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.25;
     if(guard&&n===0)dmg*=0.5;
+    if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
+    if(d.sub==="Ocean's Protection")dmg*=0.8;
     if(has(d,'Iron Body'))dmg*=0.8;
     if(has(d,'Limitless Veil')&&d.hp>d.max*0.75)dmg*=0.5;
     if(has(d,'Guts')&&d.hp===d.max&&dmg>=d.hp)dmg=d.hp-1;
@@ -140,12 +170,15 @@ function use(a,d,i,log,b,side){
   if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
   log(`Damage: ${total}.`);
   if(fx==='drain')heal(a,total/2,log);
+  else if(fx==='drain25')heal(a,total/4,log);
   if(has(a,'Crimson Feast'))heal(a,total/4,log);
   const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
   if(s&&!has(a,'Brute Impact')&&chance(+s[2]))inflict(d,s[1],log);
   const db=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)/);
   if(db&&d.hp>0&&!has(a,'Brute Impact')&&chance(+db[3]))boost(d,db[1],-db[2],log,true);
   if(!d.hp){if(has(a,'Bloodlust'))boost(a,'atk',1,log);if(has(a,'Reclaimed Body'))heal(a,a.max/4,log);if(has(a,'Rising Spirit'))boost(a,'spe',1,log);if(has(d,'Final Curse'))indirect(a,a.max/4,log);}
+  const rc=fx.match(/^recoil(\d+)$/);   // recoil: a share of the damage actually dealt comes back (indirect damage, so Spirit Ward blocks it)
+  if(rc&&total>0&&a.hp>0){log(`${a.name} is hurt by recoil!`);indirect(a,total*rc[1]/100,log);}
   return m;
 }
 
