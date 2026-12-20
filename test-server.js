@@ -57,6 +57,22 @@ const nextMsg=(w,pred,ms=2000)=>new Promise((res,rej)=>{const to=setTimeout(()=>
     const pre=JSON.parse(sw.match(/PRECACHE=(\[.*?\]),CACHE/)[1]);
     t.ok(pre.includes('/offline.html')&&pre.some(u=>u.startsWith('/app.js?v='))&&pre.some(u=>u.startsWith('/style.css?v=')),'sw.js keeps the offline page and the versioned app files');
     for(const u of pre){const f=await fetch(s.base+u);t.eq(f.status,200,`precached file exists: ${u}`);}   // cache.addAll fails (and the worker does not install) if one is missing
+    // ================= picture icons (/icons/...) =================
+    const appUrl=refs.find(x=>x[1].startsWith('/app.js'))[1],appSrc=await (await fetch(s.base+appUrl)).text();
+    const iconMap=JSON.parse(appSrc.match(/const ICONV=(\{.*?\});/)[1]);
+    t.ok(Object.keys(iconMap).length>=76,`app.js carries the hash of every icon (${Object.keys(iconMap).length})`);
+    for(const key of ['status/burn','status/burn-s','log/damage','log/damage-s','log/recoil','field/arena-s']){
+      const url='/icons/'+key+'.png',v=iconMap[key];
+      const ok=await fetch(s.base+url+'?v='+v);t.ok(ok.status===200&&/image\/png/.test(ok.headers.get('content-type')),`${url} is served as PNG`);
+      t.ok(/immutable/.test(ok.headers.get('cache-control')||''),`${url}?v=hash is cached for a year`);
+      const un=await fetch(s.base+url);t.ok(/no-cache/.test(un.headers.get('cache-control')||''),`${url} without version is always re-checked`);
+      const bad=await fetch(s.base+url+'?v=0000');t.ok(/no-cache/.test(bad.headers.get('cache-control')||''),`${url} with a wrong version is not cached long`);
+    }
+    t.eq((await fetch(s.base+'/icons/status/does-not-exist.png')).status,404,'a missing icon is 404');
+    t.eq((await fetch(s.base+'/icons/status/')).status,404,'the icons folder itself is 404');
+    t.eq((await fetch(s.base+'/icons/../server.js')).status,404,'no path tricks out of /icons');
+    t.ok(pre.includes('/icons/status/burn.png?v='+iconMap['status/burn'])&&pre.includes('/icons/log/damage-s.png?v='+iconMap['log/damage-s']),'sw.js precaches the icons under their versioned URLs');
+    t.ok(!pre.includes('/icons/log/damage.png?v='+iconMap['log/damage']),'large log icons are not precached (the small ones are enough there)');
     r=await fetch(s.base+'/offline.html');const off=await r.text();t.ok(r.status===200&&/offline/i.test(off)&&/Try again/.test(off),'offline screen is served and has a retry button');
     t.ok(!/https?:\/\/(?!127)/.test(off.replace(/http:\/\/www\.w3\.org[^"']*/g,'')),'offline screen needs nothing from other sites');
   }finally{await stop(s);}

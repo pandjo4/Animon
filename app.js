@@ -160,7 +160,7 @@ function openDet(id,keep){
 /* ---------- statuses and battle effects sheet ---------- */
 function openStatus(){
   det=null;logOpen=false;modal('stsheet');
-  const card=x=>`<div class="stc" style="--t:${x.c};--ink2:${ink(x.c)}"><div class="sth"><span class="sti">${x.i}</span><span class="stn">${x.n}</span></div><p>${x.d}</p><div class="stt">${x.t.map(t=>`<span>${t}</span>`).join('')}</div>${x.im?`<small>Immune: ${x.im}</small>`:''}</div>`;
+  const card=x=>`<div class="stc" style="--t:${x.c};--ink2:${ink(x.c)}"><div class="sth"><span class="sti">${icon(x.i,36,'',true)}</span><span class="stn">${x.n}</span></div><p>${x.d}</p><div class="stt">${x.t.map(t=>`<span>${t}</span>`).join('')}</div>${x.im?`<small>Immune: ${x.im}</small>`:''}</div>`;
   $('sheet').innerHTML=`<button class="x">✕</button><h2>Statuses</h2><p class="sub">A character can hold only one status at a time. A status stays when the character switches out, unless its ability is Fresh Start.</p>
   <h4>Status conditions</h4><div class="stg">${STATUS_CARDS.map(card).join('')}</div>
   <h4>Battle effects</h4><div class="stg">${EFFECT_CARDS.map(card).join('')}</div>`;
@@ -184,8 +184,20 @@ $('recent').onclick=()=>{recentOpen=!recentOpen;renderRecent();};
 $('noticeX').onclick=()=>{$('notice').hidden=true;};
 /* ---------- battle ---------- */
 const hpColor=p=>p>50?'#4ade80':p>20?'#ffcf3f':'#fb5b78';
-const SI={brn:'🔥',psn:'☠️',frz:'🧊',par:'⚡',slp:'💤',bld:'🩸',seal:'🔒',cnf:'💫',chl:'🥶',bln:'🙈',fear:'😱'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- icons: /icons/<folder>/<name>.png (128 px) and <name>-s.png (48 px) ----------
+   ICONV is filled in by server.js with the content hash of every icon file, so a new picture gets a new URL (?v=...). */
+const ICONV=/*ICONVER*/{};
+// icon('status/burn',36) -> <img>. Up to 24 px the small 48 px file is used (log, chips), above that the 128 px one.
+// A key without a picture (an emoji such as '▲') is shown as text, so a missing icon never breaks the page.
+function icon(key,px,cls,lazy){
+  const small=px<=24,f=small?key+'-s':key,v=ICONV[f];
+  if(!v)return `<span class="ic-fb">${esc(key)}</span>`;
+  return `<img class="ic${cls?' '+cls:''}" src="/icons/${f}.png?v=${v}" alt="${esc(key.split('/')[1].replace(/-/g,' '))}" width="${px}" height="${px}"${lazy?' loading="lazy"':''} decoding="async" draggable="false">`;
+}
+const ic=(name,px=16,cls)=>icon('status/'+name,px,cls),icLog=(name,px=20,cls)=>icon('log/'+name,px,cls),icField=(name,px=24,cls)=>icon('field/'+name,px,cls);
+const SI={brn:'burn',psn:'poison',frz:'freeze',par:'paralysis',slp:'sleep',bld:'bleed',seal:'seal',cnf:'confusion',chl:'frostbite',bln:'blind',fear:'fear'};
+const siIcon=(s,px=16)=>SI[s]?ic(SI[s],px):'●';
 // same maths as eff() in engine.js: x2 per super-effective type, x0.5 per resisted type
 const effMult=(type,defTypes)=>defTypes.reduce((m,d)=>{const r=D.chart[type];return r?m*(r[0].split(' ').includes(d)?2:r[1].split(' ').includes(d)?.5:1):m;},1);
 const EFL={4:'×4',2:'×2',.5:'×½',.25:'×¼'};
@@ -196,12 +208,12 @@ const efBadge=(m,foe,atk)=>{
   return `<span class="ef ${e>=4?'x4':e>1?'x2':e<=.25?'q':'h'}" title="${e>1?'Super effective':'Not very effective'} against ${esc(foe.name)}">${EFL[e]}</span>`;
 };
 const chipsHtml=c=>
-  (c.form==='monster'?'<span class="chip bad">👹 Monster Point · ATK ×2.5</span>':'')+
+  (c.form==='monster'?`<span class="chip bad">${icLog('monster-point',16)} Monster Point · ATK ×2.5</span>`:'')+
   (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">💥 ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
-  (c.status?`<span class="chip bad">${SI[c.status]||'●'} ${STN[c.status]}</span>`:'')+
+  (c.status?`<span class="chip bad">${siIcon(c.status)} ${STN[c.status]}</span>`:'')+
   (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?'▲':'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
-  (c.intim>0?`<span class="chip bad">🔻 ATK -25% (${c.intim})</span>`:'')+
-  (c.perish>0?`<span class="chip bad">💀 Death Mark ${c.perish}</span>`:'');
+  (c.intim>0?`<span class="chip bad">${ic('intimidated')} ATK -25% (${c.intim})</span>`:'')+
+  (c.perish>0?`<span class="chip bad">${ic('death-mark')} Death Mark ${c.perish}</span>`:'');
 let fnI=0;const FN_X=[0,-30,26,-14,32,-26];
 function floatNum(host,n){const e=E('div','dmg'+(n>0?' heal':''),(n>0?'+':'-')+Math.abs(n));e.style.marginLeft=FN_X[fnI++%FN_X.length]+'px';host.append(e);setTimeout(()=>e.remove(),1200);}
 const pipsMine=(team,active)=>team.map((c,i)=>`<i class="pip${c.hp>0?'':' out'}${i===active?' cur':''}" title="${esc(c.name)}"></i>`).join('');
@@ -242,8 +254,8 @@ function showFighters(m,s){
 }
 
 /* ---- battle zones: Sky Current wind, Light / Dark domains; both sides see both players' effects ---- */
-const ZK={Light:{c:'light',i:'☀️',n:'Light Domain',h:'<i class="l-rays"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i>'},
-  Dark:{c:'dark',i:'🌙',n:'Dark Domain',h:'<i class="d-stars"></i><i class="d-stars b"></i><i class="d-cloud"></i><i class="d-cloud b"></i><i class="d-moon"></i><i class="d-shoot"></i>'}};
+const ZK={Light:{c:'light',i:'light-domain',n:'Light Domain',h:'<i class="l-rays"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i><i class="l-spark"></i>'},
+  Dark:{c:'dark',i:'dark-domain',n:'Dark Domain',h:'<i class="d-stars"></i><i class="d-stars b"></i><i class="d-cloud"></i><i class="d-cloud b"></i><i class="d-moon"></i><i class="d-shoot"></i>'}};
 /* Time Cage (Hit, Shikamaru): reverse Speed order. Unlike Light/Dark it can run together with a domain and with Sky Current, so it is its own layer drawn on top: counter-clockwise clock, rewind arrows */
 const TIME='<i class="tm"><i class="t-flash"></i><i class="t-face"></i><i class="t-face b"></i><i class="t-hand"></i><i class="t-hand h"></i><i class="t-rew" style="--y:14%">«««</i><i class="t-rew" style="--y:46%;animation-delay:-2.1s">«««</i><i class="t-rew" style="--y:78%;animation-delay:-4.2s">«««</i></i>';
 const WIND='<svg class="wind-svg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
@@ -261,7 +273,7 @@ function fxLayers(s){
     }
     const tabSig=sig+'|'+(f?f.turns:'')+'|'+(wind?tw:'')+'|'+(tr||'');
     if(tab.dataset.sig!==tabSig){tab.dataset.sig=tabSig;
-      tab.innerHTML=(wind?`<b class="wind">🌬️ Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${ZK[f.kind].i} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'')+(tr?`<b class="time">⏳ Time Cage · <em>${tr}</em></b>`:'');}
+      tab.innerHTML=(wind?`<b class="wind">${icField('sky-current')} Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${icField(ZK[f.kind].i)} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'')+(tr?`<b class="time">${icField('time-cage')} Time Cage · <em>${tr}</em></b>`:'');}
     any=any||!!sig;
   }
   $('arena').classList.toggle('fxon',any);$('arena').classList.toggle('dk',!!f&&f.kind==='Dark');
@@ -274,7 +286,7 @@ function teams(s){
     const m=E('div','mate'+(i===s.you.active?' cur':'')+(c.hp>0?'':' out'),`<span></span><div class="mini-hp"><i></i></div><small></small>`);
     m.prepend(face(c.id,c.form));m.querySelector('span').textContent=c.name.split(' ')[0];
     const pct=Math.max(0,c.hp/c.max*100),f=m.querySelector('i');f.style.width=pct+'%';f.style.background=hpColor(pct);
-    m.querySelector('small').textContent=c.status?SI[c.status]||'':'';m.title=`${c.name}: ${c.hp}/${c.max} HP`;
+    m.querySelector('small').innerHTML=c.status?siIcon(c.status,14):'';m.title=`${c.name}: ${c.hp}/${c.max} HP`;
     box.append(m);
   });
   $('meTeam').replaceChildren(E('h4','','Your team'),box);
@@ -294,24 +306,24 @@ function startTimer(ms,tot){
 }
 /* ---- battle log: kept per turn, rendered with icons; last 3 lines under the fighters ---- */
 let logGroups=[],lastSig='',logOpen=false;
-const RULES=[
-  [/Monster Point/,'crit','👹'],[/Fish-Man Instinct|Master of the Sea/,'field','🌊'],[/King Engine|frightened/,'stat','👑'],[/hurt by recoil/,'dmgn','↩'],
-  [/^Super effective!/,'sup','⬆'],[/^Not very effective/,'res','⬇'],[/^Critical hit/,'crit','✦'],
-  [/fainted!$|claimed by the Death Mark/,'ko','💀'],
-  [/^Missed!|^No effect|^No target|failed/,'miss','💨'],
-  [/^Damage: \d+/,'dmgn','💥'],[/^Hits: \d+/,'dmgn','🔁'],
-  [/restores \d+ HP|thawed out|wakes up/,'heal','💚'],
-  [/afflicted with|is frozen|is paralyzed|fast asleep|frostbitten|hurt itself|Mirror Trap|Death Mark|is trapped|Fear|ATK -25%/,'stat','⚠'],
-  [/: (ATK|DEF|SPA|SPD|SPE|Evasion|Accuracy) [+-]?\d|replaced|Calm Flow/,'stat','📊'],
-  [/Domain|Arena|Sky Current|Time Cage|empowered/,'field','🌐'],
-  [/sends out|Tactical Retreat/,'sys','🔄'],
-  [/Turn limit|Remaining team HP|forfeit|left the match|inactive/,'end','⏱'],
+const RULES=[   // [pattern, CSS class, icon in /icons/log/]
+  [/Monster Point/,'crit','monster-point'],[/Fish-Man Instinct|Master of the Sea/,'field','sea-instinct'],[/King Engine|frightened/,'stat','king-engine'],[/hurt by recoil/,'dmgn','recoil'],
+  [/^Super effective!/,'sup','super-effective'],[/^Not very effective/,'res','not-very-effective'],[/^Critical hit/,'crit','critical'],
+  [/fainted!$|claimed by the Death Mark/,'ko','faint'],
+  [/^Missed!|^No effect|^No target|failed/,'miss','miss'],
+  [/^Damage: \d+/,'dmgn','damage'],[/^Hits: \d+/,'dmgn','multi-hit'],
+  [/restores \d+ HP|thawed out|wakes up/,'heal','heal'],
+  [/afflicted with|is frozen|is paralyzed|fast asleep|frostbitten|hurt itself|Mirror Trap|Death Mark|is trapped|Fear|ATK -25%/,'stat','status-afflicted'],
+  [/: (ATK|DEF|SPA|SPD|SPE|Evasion|Accuracy) [+-]?\d|replaced|Calm Flow/,'stat','stat-change'],
+  [/Domain|Arena|Sky Current|Time Cage|empowered/,'field','field'],
+  [/sends out|Tactical Retreat/,'sys','switch'],
+  [/Turn limit|Remaining team HP|forfeit|left the match|inactive/,'end','match-end'],
 ];
 function lineRow(l){
   let m=/^(.+) uses (.+)\.$/.exec(l);
-  if(m){const mv=D.moves[m[2]];return `<div class="lr move" style="--t:${mv?TC[mv.type]:'#8b8bd8'}"><i>⚔</i><span><em>${esc(m[1])}</em> uses <em>${esc(m[2])}</em></span></div>`;}
+  if(m){const mv=D.moves[m[2]];return `<div class="lr move" style="--t:${mv?TC[mv.type]:'#8b8bd8'}"><i>${icLog('move')}</i><span><em>${esc(m[1])}</em> uses <em>${esc(m[2])}</em></span></div>`;}
   const r=RULES.find(x=>x[0].test(l));
-  return `<div class="lr ${r?r[1]:'sys'}"><i>${r?r[2]:'•'}</i><span>${esc(l)}</span></div>`;
+  return `<div class="lr ${r?r[1]:'sys'}"><i>${r?icLog(r[2]):'•'}</i><span>${esc(l)}</span></div>`;
 }
 function addLog(lines){
   const sig=JSON.stringify(lines);if(sig===lastSig)return;lastSig=sig;   // a resumed connection replays the last state
@@ -355,7 +367,7 @@ function render(s){
   const isBlk=n=>frost&&D.moves[n]&&D.moves[n].cat==='X';
   const none=a.moves.every((n,i)=>a.pp[i]<=0||isBlk(n)),noPP=a.pp.every(n=>n<=0);
   $('moves').replaceChildren(...(none?['Last Stand']:a.moves).map((n,i)=>{
-    const m=D.moves[n],blk=!none&&isBlk(n),b=E('button','mv2'+(blk?' blk':''),m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'-'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${blk?'🥶 Blocked by Frostbite (status moves cannot be used)':fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">${noPP?'No PP left':'No usable moves (Frostbite)'}</div>`);
+    const m=D.moves[n],blk=!none&&isBlk(n),b=E('button','mv2'+(blk?' blk':''),m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'-'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${blk?ic('frostbite',16)+' Blocked by Frostbite (status moves cannot be used)':fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">${noPP?'No PP left':'No usable moves (Frostbite)'}</div>`);
     if(m)b.style.setProperty('--t',TC[m.type]);
     b.disabled=!can||forced||(!none&&(a.pp[i]<=0||blk));b.onclick=()=>act('move',none?-1:i);return b;
   }));

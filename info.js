@@ -26,32 +26,33 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
+// i: icon key ("<folder>/<name>" under /icons/) or, where there is no icon yet, a plain emoji (▲ 🎯 💢 💥) that the page shows as it is
 const STATUS_CARDS=[
- {c:'#ef4444',i:'🔥',n:'Burn',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical (ATK) move. ATK is reduced by 25%.',t:['1/16 per turn','1/16 per physical move','ATK x0.75'],im:'Holy Vessel'},
- {c:'#a855f7',i:'☠️',n:'Poison',d:'Loses 1/16 of max HP at the end of the first turn, then 2/16, then 3/16 every turn after that. The count starts over when the character switches out.',t:['1/16, 2/16, 3/16 per turn'],im:'Holy Vessel'},
- {c:'#bfdbfe',i:'🧊',n:'Freeze',d:'The character cannot act. Each turn it has a 30% chance to thaw, and it always thaws after 2 lost turns.',t:['30% thaw per turn','Max 2 turns'],im:'Snow Reindeer'},
- {c:'#facc15',i:'⚡',n:'Paralysis',d:'SPE is halved and the character has a 25% chance to lose its turn.',t:['SPE x0.5','25% no move'],im:''},
- {c:'#818cf8',i:'💤',n:'Sleep',d:'The character cannot act for 1 to 3 turns. Moves that work only while asleep (Sleeping Swordplay, Nose-Picking Snore Bomb) still go off.',t:['1 to 3 turns'],im:''},
- {c:'#9f1239',i:'🩸',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical or special attack move.',t:['1/16 per turn','1/16 per physical or special attack move'],im:'Holy Vessel'},
- {c:'#64748b',i:'🔒',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special attack move. SPA is reduced by 25%.',t:['1/16 per turn','1/16 per special attack move','SPA x0.75'],im:'Holy Vessel'},
- {c:'#ec4899',i:'💫',n:'Confusion',d:'Each turn there is a 20% chance that the character hurts itself for 1/10 of its max HP instead of moving.',t:['20% self hit','1/10 HP'],im:'Unbroken Soul'},
- {c:'#38bdf8',i:'🥶',n:'Frostbite',d:'Status (non-damaging) moves cannot be used. Physical and special attacks still work. It wears off after 2 turns.',t:['No status moves','2 turns'],im:'Snow Reindeer'},
- {c:'#94a3b8',i:'🙈',n:'Blind',d:'The accuracy of every move is lowered by 25 points.',t:['Accuracy -25'],im:''},
- {c:'#7c3aed',i:'😱',n:'Fear',d:'ATK and SPA are reduced by 20%.',t:['ATK x0.8','SPA x0.8'],im:'Unbroken Soul'}
+ {c:'#ef4444',i:'status/burn',n:'Burn',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical (ATK) move. ATK is reduced by 25%.',t:['1/16 per turn','1/16 per physical move','ATK x0.75'],im:'Holy Vessel'},
+ {c:'#a855f7',i:'status/poison',n:'Poison',d:'Loses 1/16 of max HP at the end of the first turn, then 2/16, then 3/16 every turn after that. The count starts over when the character switches out.',t:['1/16, 2/16, 3/16 per turn'],im:'Holy Vessel'},
+ {c:'#bfdbfe',i:'status/freeze',n:'Freeze',d:'The character cannot act. Each turn it has a 30% chance to thaw, and it always thaws after 2 lost turns.',t:['30% thaw per turn','Max 2 turns'],im:'Snow Reindeer'},
+ {c:'#facc15',i:'status/paralysis',n:'Paralysis',d:'SPE is halved and the character has a 25% chance to lose its turn.',t:['SPE x0.5','25% no move'],im:''},
+ {c:'#818cf8',i:'status/sleep',n:'Sleep',d:'The character cannot act for 1 to 3 turns. Moves that work only while asleep (Sleeping Swordplay, Nose-Picking Snore Bomb) still go off.',t:['1 to 3 turns'],im:''},
+ {c:'#9f1239',i:'status/bleed',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical or special attack move.',t:['1/16 per turn','1/16 per physical or special attack move'],im:'Holy Vessel'},
+ {c:'#64748b',i:'status/seal',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special attack move. SPA is reduced by 25%.',t:['1/16 per turn','1/16 per special attack move','SPA x0.75'],im:'Holy Vessel'},
+ {c:'#ec4899',i:'status/confusion',n:'Confusion',d:'Each turn there is a 20% chance that the character hurts itself for 1/10 of its max HP instead of moving.',t:['20% self hit','1/10 HP'],im:'Unbroken Soul'},
+ {c:'#38bdf8',i:'status/frostbite',n:'Frostbite',d:'Status (non-damaging) moves cannot be used. Physical and special attacks still work. It wears off after 2 turns.',t:['No status moves','2 turns'],im:'Snow Reindeer'},
+ {c:'#94a3b8',i:'status/blind',n:'Blind',d:'The accuracy of every move is lowered by 25 points.',t:['Accuracy -25'],im:''},
+ {c:'#7c3aed',i:'status/fear',n:'Fear',d:'ATK and SPA are reduced by 20%.',t:['ATK x0.8','SPA x0.8'],im:'Unbroken Soul'}
 ];
 const EFFECT_CARDS=[
  {c:'#4ade80',i:'▲',n:'Stat stages',d:'ATK, DEF, SPA, SPD or SPE can go from -3 to +3. A character holds only one stat change at a time, so changing another stat replaces the old one. Switching out resets it.',t:['+1 x1.5','+2 x2','+3 x2.5','-1 x0.67','-2 x0.5','-3 x0.4']},
  {c:'#fbbf24',i:'🎯',n:'Accuracy and Evasion',d:'Each stage moves the hit chance by 15%, from -3 to +3. The attacker\'s accuracy stage and the target\'s evasion stage cancel each other out.',t:['15% per stage']},
- {c:'#9f1239',i:'🔻',n:'Intimidated',d:'ATK is reduced by 25% for 2 turns. Conqueror Aura applies it when its owner enters the battle.',t:['ATK x0.75','2 turns']},
- {c:'#d97706',i:'🪤',n:'Trapped',d:'The character cannot switch out for 4 turns and loses 1/16 of its max HP at the end of each of them.',t:['4 turns','1/16 HP per turn']},
- {c:'#475569',i:'💀',n:'Death Mark',d:'A countdown of 3 begins. It drops by 1 at the end of every turn and the character faints at 0. Switching out removes the mark.',t:['3 turns']},
- {c:'#22d3ee',i:'🛡️',n:'Shield',d:'Blocks the opponent\'s move for this turn. Using it again right after has a 67% chance to fail.',t:['1 turn','67% fail if repeated']},
- {c:'#fef08a',i:'☀️',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['5 turns','Both sides']},
- {c:'#6d28d9',i:'🌙',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
- {c:'#0d9488',i:'⏳',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['5 turns','Both sides']},
- {c:'#86efac',i:'🌪️',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
+ {c:'#9f1239',i:'status/intimidated',n:'Intimidated',d:'ATK is reduced by 25% for 2 turns. Conqueror Aura applies it when its owner enters the battle.',t:['ATK x0.75','2 turns']},
+ {c:'#d97706',i:'status/trapped',n:'Trapped',d:'The character cannot switch out for 4 turns and loses 1/16 of its max HP at the end of each of them.',t:['4 turns','1/16 HP per turn']},
+ {c:'#475569',i:'status/death-mark',n:'Death Mark',d:'A countdown of 3 begins. It drops by 1 at the end of every turn and the character faints at 0. Switching out removes the mark.',t:['3 turns']},
+ {c:'#22d3ee',i:'status/shield',n:'Shield',d:'Blocks the opponent\'s move for this turn. Using it again right after has a 67% chance to fail.',t:['1 turn','67% fail if repeated']},
+ {c:'#fef08a',i:'field/light-domain',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['5 turns','Both sides']},
+ {c:'#6d28d9',i:'field/dark-domain',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
+ {c:'#0d9488',i:'field/time-cage',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['5 turns','Both sides']},
+ {c:'#86efac',i:'field/sky-current',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
  {c:'#f97316',i:'💢',n:'Flinch',d:'A flinched character loses its move for the turn (no PP is spent). Utsusemi and Vanishing Drive have priority +1 and make a foe that has not moved yet flinch. It lasts only for that turn, and Unbroken Soul is immune.',t:['1 turn','Priority +1 moves','Unbroken Soul is immune']},
- {c:'#d97706',i:'👹',n:'Monster Point',d:'The first time Chopper\'s HP drops below 50% he becomes Monster Chopper: ATK x2.5 until the battle ends, even after switching.',t:['Below 50% HP','ATK x2.5']},
+ {c:'#d97706',i:'log/monster-point',n:'Monster Point',d:'The first time Chopper\'s HP drops below 50% he becomes Monster Chopper: ATK x2.5 until the battle ends, even after switching.',t:['Below 50% HP','ATK x2.5']},
  {c:'#b4403a',i:'💥',n:'Titan Form',d:'The first time a Titan character drops below 75% HP it transforms and its stat goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on that stat no longer counts.',t:['Below 75% HP','Attack Titan: ATK','Armored Titan: DEF','Female Titan: SPA','Jaw Titan: SPE','Colossal Titan: SPD']}
 ];
 const api={SN,STN,fxText,STATUS_CARDS,EFFECT_CARDS};

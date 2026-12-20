@@ -162,17 +162,24 @@ const SCRIPTS=['info.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css
 const mem=new Map();   // url -> {body,gz,etag,type,ver}
 function addMem(url,body,type,ver){body=Buffer.from(body);mem.set(url,{body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"',type,ver});}
 const read=f=>fs.readFileSync(path.join(ROOT,f));
-const VER={};for(const f of VERSIONED){const b=read(f);VER[f]=sha(b).slice(0,10);addMem('/'+f,b,TYPE[path.extname(f)],VER[f]);}
 const ICONS={'/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/apple-touch-icon.png':'apple-touch-icon.png','/favicon.png':'favicon.png'};
+// the picture icons of the game: /icons/<folder>/<name>.png (128 px) and <name>-s.png (48 px); found by scanning the folder
+const GAMEICONS={};   // 'status/burn' or 'status/burn-s' -> content hash; app.js gets this map (see below)
+for(const g of fs.readdirSync(path.join(ROOT,'icons')).sort())for(const f of fs.readdirSync(path.join(ROOT,'icons',g)).sort())if(/^[a-z0-9-]+\.png$/.test(f))ICONS['/icons/'+g+'/'+f]='icons/'+g+'/'+f;
 const ICONVER={};for(const u in ICONS)ICONVER[u]=sha(read(ICONS[u])).slice(0,10);   // icon content hash: a new picture gets a new URL and a new service-worker build
-const BUILD=sha(Buffer.from(Object.values(VER).join()+Object.values(ICONVER).join())).slice(0,10);
+for(const u in ICONS)if(u.startsWith('/icons/'))GAMEICONS[u.slice(7,-4)]=ICONVER[u];
+const VER={};for(const f of VERSIONED){let b=read(f);if(f==='app.js')b=Buffer.from(b.toString().replace('/*ICONVER*/{}',JSON.stringify(GAMEICONS)));   // the icon hashes are part of app.js, so it gets a new ?v= whenever an icon changes
+  VER[f]=sha(b).slice(0,10);addMem('/'+f,b,TYPE[path.extname(f)],VER[f]);}
+const BUILD=sha(Buffer.from(Object.values(VER).join()+Object.values(ICONVER).join())).slice(0,10);   // every icon hash is part of the service-worker build
+// kept by the service worker: the app icons, every small (48 px) game icon and the large (128 px) ones the Statuses sheet shows. Other large files stay with the browser cache.
+const PRECACHE_ICONS=Object.keys(ICONS).filter(u=>!u.startsWith('/icons/')||u.endsWith('-s.png')||/^\/icons\/(status|field)\//.test(u)||u==='/icons/log/monster-point.png');
 // the files that make the app start, also kept by the service worker (see sw.js)
 const FONTS=['bangers-400','nunito-400','nunito-700','nunito-800'].map(n=>'/fonts/'+n+'.woff2');
 const vurl=f=>'/'+f+'?v='+VER[f];
 addMem('/',read('index.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>VER[f]||ICONVER['/'+f]||m),TYPE['.html']);
 addMem('/offline.html',read('offline.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.html']);
 addMem('/manifest.webmanifest',read('manifest.webmanifest').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.webmanifest']);
-addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...Object.keys(ICONS).map(u=>u+'?v='+ICONVER[u]),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
+addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...PRECACHE_ICONS.map(u=>u+'?v='+ICONVER[u]),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
 const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),...Object.fromEntries(Object.entries(ICONS).map(([u,f])=>[u,[f,'image/png']]))};   // streamed from disk
 // ---- cacheable JSON for the client: characters/moves/chart never change while the server runs, images do ----
 const apiCache={};
@@ -216,7 +223,7 @@ const server=http.createServer((req,res)=>{
   const f=FILES[url];
   if(f){const fresh=url.startsWith('/fonts/')||(ICONVER[url]&&query==='v='+ICONVER[url]);   // fonts and correctly versioned icons never change under that URL; an unversioned icon is always re-checked
     res.writeHead(200,{'Content-Type':f[1],'Cache-Control':fresh?'public, max-age=31536000, immutable':'no-cache'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(ROOT,f[0])).on('error',()=>res.end()).pipe(res);}
-  if(/\.[a-z0-9]{2,5}$/i.test(url)){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
+  if(/\.[a-z0-9]{2,5}$/i.test(url)||url.startsWith('/icons/')){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
   return serveEntry(req,res,mem.get('/'),TYPE['.html'],'no-cache');   // the game page (also for /?room=CODE)
 });
 const wss=new WebSocketServer({server,maxPayload:4096,verifyClient:(info,cb)=>{

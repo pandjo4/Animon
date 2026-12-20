@@ -7,13 +7,14 @@
     "check": "node validate-data.js",
     "images": "node images.js",
     "sim": "node sim.js",
-    "test": "node test.js && node test-status.js && node test-moves.js && node test-flinch.js && node test-ratelimit.js && node test-server.js",
+    "test": "node test.js && node test-status.js && node test-moves.js && node test-flinch.js && node test-icons.js && node test-ratelimit.js && node test-server.js",
     "test:engine": "node test.js",
     "test:status": "node test-status.js",
     "test:moves": "node test-moves.js",
     "test:ratelimit": "node test-ratelimit.js",
     "test:server": "node test-server.js",
-    "test:flinch": "node test-flinch.js"
+    "test:flinch": "node test-flinch.js",
+    "test:icons": "node test-icons.js"
   },
   "dependencies": {
     "ws": "^8.18.0"

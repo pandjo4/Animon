@@ -1,6 +1,14 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## What is new in v19 (picture icons instead of emoji)
+- **38 picture icons** replace the emoji for statuses, the battle log, the special effects and the fields. They live in `icons/status/` (15), `icons/log/` (14 log icons + 4 specials: Monster Point, Sea Instinct, King Engine, Recoil) and `icons/field/` (5). Every icon exists twice: `<name>.png` (128 x 128, used from 25 px up, e.g. the Statuses sheet) and `<name>-s.png` (48 x 48, used for the battle log, chips and zone tabs). Both are transparent and centred on a square canvas.
+- **In the code.** `app.js` has `icon(key,px)` and the short forms `ic('burn')`, `icLog('damage')`, `icField('light-domain')`; they return an `<img>` with alt text, width/height and (in the Statuses sheet) `loading="lazy"`. `info.js` cards use keys such as `status/burn` in their `i:` field. A key that is not an icon (an emoji) is shown as text, so nothing breaks when an icon is missing.
+- **Still emoji** (no icon yet): Flinch 💢, Stat stages ▲/▼, Accuracy and Evasion 🎯, Titan Form 💥, plus 📜 (Last events), ⚔ (Battle button), ⬇ (Install app) and ✕ ✔ ✖ ● (interface symbols).
+- **Cache.** `server.js` scans `icons/` at start and gives every file a content hash. The URL `/icons/<folder>/<name>.png?v=<hash>` is cached for a year (`immutable`); without `?v=` it is `no-cache`. The hashes are written into `app.js` (so it gets a new `?v=` too) and into the service-worker build id; `sw.js` precaches all 48 px icons and the 128 px icons of the Statuses sheet. A missing icon file is a 404.
+- **Tests.** `npm run test:icons` (files, sizes, every icon key used in the code exists) and new checks in `test-server.js` (icons served, versioned URLs, 404, precache).
+- The four sheets the icons were cut from (`images/`) were deleted; the icons are the only copy now.
+
 ## What is new in v17 (red/blue look, new icon, Bleed, Time Cage field)
 
 - **New icon.** The old icons (including `favicon.png`, `apple-touch-icon.png` and `icon-maskable-512.png`) are gone. Three files remain: `icon.png`, `icon-512.png`, `icon-192.png`; the manifest, `index.html`, `server.js` and the tests were updated to match.

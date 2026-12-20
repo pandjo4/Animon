@@ -1,4 +1,4 @@
-// Service worker. server.js fills in __BUILD__ (changes when any client file changes) and __PRECACHE__ (list of URLs).
+// Service worker. server.js fills in the build id (changes when any client file or icon changes) and the precache list (URLs with ?v=hash).
 // What it does: keeps the files the app starts from, so installed copies open fast, and shows /offline.html when the
 // page cannot be loaded. Gameplay itself needs the server (opponents, bot, battles), so it is not cached:
 // the API and the WebSocket never pass through here.
