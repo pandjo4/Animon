@@ -1,6 +1,46 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## What is new in v14 (status rework, tidier code, rate limits, installable app)
+
+**Status rules.**
+
+| Status | End of every turn | Extra cost | Other effect |
+|---|---|---|---|
+| Burn | 1/16 max HP (was 1/8) | 1/16 max HP each time it uses a **physical** move | ATK x0.75 (was x0.6) |
+| Seal | 1/16 max HP | 1/16 max HP each time it uses a **special attack** move (status moves are free now) | SPA x0.75 |
+| Bleed | 1/16 max HP | 1/16 max HP each time it uses a physical move | none (unchanged) |
+| Frostbite | none | none | **Status (non-damaging) moves cannot be used**; physical and special attacks still work. Wears off after 2 turns (was: physical moves blocked) |
+
+While frostbitten the status moves are greyed out on the move buttons ("Blocked by Frostbite"). If nothing is left to use (only status moves, or no PP), **Last Stand** takes over, the same way it already did at 0 PP. The server refuses a blocked move, and the bot and the inactivity auto-pick never choose one. The numbers live in `BURN_ATK`, `SEAL_SPA`, `DOT` and `blocked()` in `engine.js`; the Statuses sheet (`info.js`) was updated and a test checks that it matches the engine.
+
+**Bug found by the new move test and fixed.** *Grasp Heart* (`seal50`) used to give the target a nameless status called "seal50". It now has a 50% chance to inflict Seal, as its description says.
+
+**Technical hygiene.**
+
+1. **`index.html` was split** (97 KB -> 6 KB): `style.css`, `app.js` (the game client), `titan-art.js` (Titan portraits), `info.js` (move and status texts, also used by the tests) and `pwa.js` (service worker + install button). The server reads them once at start and puts a content hash in the links (`/app.js?v=3fa9c1...`): the browser keeps a file for a year and still loads the new one after every deploy. All text files are gzipped and answer `304` to `If-None-Match`. After editing a client file, restart the server (the files are read at start).
+2. **Rate limit per IP** (`ratelimit.js`). Defaults (change them with environment variables on Render):
+
+   | Variable | Default | Limits |
+   |---|---|---|
+   | `RATE_HTTP` | 300 | HTTP requests per IP per minute (a page load is about 15). Answer: `429` + `Retry-After`. `/health` is never limited |
+   | `RATE_WS_CONNECT` | 30 | new WebSocket connections per IP per minute |
+   | `RATE_WS_OPEN` | 10 | WebSocket connections open at the same time per IP |
+   | `RATE_WS_MSG` | 300 | WebSocket messages per IP per 10 s (the per-connection limit of 80 stays) |
+   | `RATE_START` | 30 | search / create / join / bot actions per IP per minute |
+   | `TRUST_PROXY_HOPS` | 0 | 0 = the IP is the first address in `X-Forwarded-For`. Set it to the number of proxies in front of the server (Render: try 1) to use the address the proxy added, which a player cannot forge |
+   | `RATE_LIMIT` | on | `off` switches all of it off |
+
+   Many players behind one router (school, event) share one IP, so the limits are generous. Counters are in memory and cleaned every minute.
+3. **More tests** (`npm test` runs all of them):
+   - `test-moves.js`: **every one of the 590 moves** is used in the real engine and compared with the game's own description (`fxText`): accuracy, PP, the stat pair (ATK/DEF or SPA/SPD), STAB x1.5, super effective x2, multi-hit counts, chances of statuses and stat drops, drain, recoil, fixed damage, `byhp`, Monster form, priority and move order, Light/Dark Domain types, Time Cage, Sky Current, Death Mark, Trap, Shield, Evasion, sleep-only moves. An effect code without a check fails the test, so a new kind of move cannot be added untested.
+   - `test-status.js`: Burn, Seal, Bleed and Frostbite rules and the Statuses sheet.
+   - `test-ratelimit.js`: the limiter, the open-connection counter, IP detection.
+   - `test-server.js`: starts the real server and checks the split files, caching headers, ETag/304, manifest, icons, service worker, offline screen and the rate limits over HTTP and WebSocket.
+   - `test.js` (the stress test) now also uses `usable()`, like the server.
+4. **PWA.** `manifest.webmanifest` (id, scope, 192/512 icons and a **maskable** icon), `apple-touch-icon.png`, `sw.js` (service worker) and `offline.html`. If the page cannot be loaded the player sees the **offline screen** (retries by itself when the connection returns). The app files and fonts are kept by the worker so an installed copy starts fast; battles still need the server, so the API and the WebSocket are never cached. **Install:** Chrome/Edge/Android show an **Install app** button next to the logo; on iPhone/iPad (Safari) the same button shows the Add to Home Screen steps. A service worker needs HTTPS (Render has it) or `localhost`.
+
+---
 ## What is new in v13 (stability, search tags, rebalance)
 
 **Hidden anime tags.** Every character carries invisible tags (its anime plus common abbreviations). Nothing in the UI shows them, but the lobby search finds them: type `one piece`, `jjk`, `aot`, `hxh`, `my hero academia`, `steins gate`... and every character of that anime appears. All words must match (`one piece` does not return One Punch Man), 1-2 letter words must be a whole word (`op` is One Piece), punctuation and accents are ignored (`one-piece`, `Steins;Gate`). The tags live in `ANIME_RAW` in `data.js` (one line per anime: `Title|alias;alias:id id id`). `npm run check` fails if a character has no tag.
@@ -17,7 +57,7 @@ Anime-inspired turn-based battle game.
 **Responsive.** Safe areas (notches, home bar) on all sides, `100dvh` instead of `100vh` so browser toolbars on phones do not cut off sheets, no accidental horizontal scroll, no double-tap zoom delay on buttons, a compact layout for phones in landscape and for screens narrower than 360 px.
 
 **Rebalance.** The suspicion was right: stat-lowering and status effects hit physical characters harder than special ones.
-- Burn halved ATK and 24 of the 30 burn moves are special moves; Seal had no stat penalty at all. **Burn now makes ATK x0.6 (was x0.5)** and **Seal makes SPA x0.75**.
+- Burn halved ATK and 24 of the 30 burn moves are special moves; Seal had no stat penalty at all. v13 made Burn ATK x0.6 and Seal SPA x0.75; v14 changed the status rules again (see the top).
 - Of the six moves that lower a foe's offense, five lowered ATK and none lowered SPA. **Imperial Glare (Frieza) and Gaze of Obedience (Makima) now lower SPA by 2** instead of ATK.
 - Stats were tuned with `npm run sim` (200 000 random 5v5 matches, four rounds; only characters more than 4.5 points away from the average were touched, by at most 9 points per round). Win rates before: 33 to 65 percent, standard deviation 6.9. After: about 41 to 58 percent, standard deviation 4.2. 94 characters changed (46 buffed, 48 nerfed). Largest buffs: Subaru Natsuki (HP+15 SPA+11 SPD+9), Thorfinn (HP+15 ATK+11 DEF+8), Inuyasha (HP+14 ATK+10 DEF+9), Spike Spiegel (HP+13 ATK+10 DEF+9), Hisoka Morow (HP+13 ATK+10 DEF+8), Emilia (HP+11 SPA+9 SPD+9). Largest nerfs: Sasuke (HP-16 SPA-19), Frieza (HP-15 SPA-18), Sukuna (HP-15 ATK-17), Katsuki Bakugo (HP-15 SPA-17), Itachi (HP-14 SPA-17), Frieren (HP-14 SPA-17).
 - Physical vs special: 65 characters have more ATK than SPA, 57 the opposite, 24 are even; 78 lean on physical moves and 56 on special ones. That gap is mild, so no character was converted; the fixes above target the real cause (burn and ATK drops).
@@ -40,7 +80,8 @@ Deploy the repository to Render as a Node web service. Build command: `npm insta
 | `npm run check` | Only the data check (also good for a pre-commit hook or CI). |
 | `npm run images` | Fills empty entries in `images.json` (run locally, then commit the file). |
 | `npm run sim` | Balance simulator (see below). |
-| `npm test` | Data check + engine stress test (invariants over thousands of random battles). |
+| `npm test` | Everything: data check, engine stress test, status rules, all moves vs. their descriptions, rate limiter, real-server test. |
+| `npm run test:engine` / `test:status` / `test:moves` / `test:ratelimit` / `test:server` | One part of the test suite. |
 
 ## Data check
 `validate-data.js` runs at every start. It stops the server (so a Render deploy fails instead of breaking a match later) when: a move name used by a character does not exist; a character has other than 4 moves or 3 different abilities; a move or character name appears twice; an ability has no description in `INFO`; a move effect is not one the engine understands; types, stats, accuracy or PP are invalid; or a line in the `|` lists has the wrong number of fields. Blank lines in the lists are skipped. Warnings (a move shared by two characters, an unused move) are only printed.
@@ -148,7 +189,7 @@ Battle animations update each active HP bar after the faster action resolves, be
 ## Layout & icon
 
 - The logo in the top-left is `icon.png` (1024 px, about 0.7 MB), served in small sizes as `icon-192.png`, `icon-512.png`, `favicon.png` (also used as the home-screen icon through `manifest.webmanifest`). Keep `icon.png` as the source and re-export those sizes if you change it; do not commit the full-size original.
-- `index.html` has a single stylesheet (tokens, base, lobby, modals, battle, responsive) with no overriding layers. Put new rules in the right section instead of at the end.
+- `style.css` is a single stylesheet (tokens, base, lobby, modals, battle, responsive) with no overriding layers. Put new rules in the right section instead of at the end. `index.html` only holds the markup.
 - The team sits in a full-width dock above the character list. On phones a bottom bar offers the next step: Add, Save team, Battle or Cancel.
 
 ## Battle screen
@@ -161,7 +202,7 @@ Battle animations update each active HP bar after the faster action resolves, be
 ## Battle rules (v6)
 
 - **One stat change at a time.** A fighter can hold a single stat stage (e.g. ATK +2). A change on another stat replaces it, and the battle log says so. Every ability that changes stats works in stages (Bloodlust, Rage Awakening, Rival Fire, Pride Surge: +1 stage; Chaos Heart: a random stat +1 when nothing is active), so effects can no longer stack on top of a setup move. Switching out resets it.
-- **Burn** deals 1/8 max HP per turn and makes ATK x0.6 (v13; was x0.5). **Seal** also makes SPA x0.75 (v13).
+- **Burn**, **Seal**, **Bleed** and **Frostbite**: see the table at the top (v14).
 - **Poison** deals 1/16, 2/16, then 3/16 of max HP per turn (capped) and the counter resets when the character switches out.
 - **Freeze** thaws with 30% per turn and always after 2 lost turns. **Sleep** lasts 1-3 turns.
 - **Fixed-damage moves** (Serious Series Punch, Name Written, Soul Crush-type, Execution-type) were toned down and scale slightly (x0.8 to x1.15) with the user's ATK/SPA.

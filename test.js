@@ -12,7 +12,7 @@ function choose(s,forced){
   const a=s.team[s.active],alive=s.team.map((c,i)=>i).filter(i=>i!==s.active&&s.team[i].hp>0);
   if(a.hp<=0)return{kind:'switch',i:alive[0]};
   if(!forced&&alive.length&&!(a.trap>0)&&Math.random()<0.15)return{kind:'switch',i:alive[Math.floor(Math.random()*alive.length)]};
-  const ok=a.pp.map((n,i)=>n>0?i:-1).filter(i=>i>=0);
+  const ok=E.usable(a);   // like the server: no PP and Frostbite-blocked status moves are not offered
   return{kind:'move',i:ok.length?ok[Math.floor(Math.random()*ok.length)]:-1};
 }
 (async()=>{

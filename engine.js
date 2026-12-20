@@ -1,5 +1,5 @@
 const {CHART,moves,chars,INSTINCTS,TITANS}=require('./data');
-const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,BURN_ATK=0.6,SEAL_SPA=0.75,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
+const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,BURN_ATK=0.75,SEAL_SPA=0.75,DOT=16,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
 const has=(c,a)=>c.ability===a;
@@ -84,9 +84,17 @@ function entry(side,foe,log){
 // Battle start: both leads enter, then both entry abilities fire.
 function begin(b,log){const[x,y]=b.p;enter(x,0,null,log,true);enter(y,0,null,log,true);entry(x,y,log);entry(y,x,log);}
 
+// Frostbite: non-damaging (status) moves cannot be used. i = move index (-1 = Last Stand, never blocked).
+const blocked=(a,i)=>a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='X';
+// Moves a character may pick right now: has PP and is not blocked by Frostbite.
+const usable=a=>a.pp.map((n,i)=>n>0&&!blocked(a,i)?i:-1).filter(i=>i>=0);
+// Default pick when nobody chose (timeout, bot): first usable move, or Last Stand (-1) when nothing is usable.
+const fallback=a=>{const u=usable(a);return u.length?u[0]:-1;};
+
 function attack(a,d,i,log,b,side){
   const m=use(a,d,i,log,b,side);
-  if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='seal'&&m.cat!=='P')))indirect(a,a.max/16,log);
+  // Burn and Bleed: 1/16 max HP every time the user performs a PHYSICAL move. Seal: 1/16 every time it performs a SPECIAL attack (status moves cost nothing).
+  if(m&&a.hp>0&&((a.status==='bld'&&m.cat==='P')||(a.status==='brn'&&m.cat==='P')||(a.status==='seal'&&m.cat==='S')))indirect(a,a.max/DOT,log);
 }
 function use(a,d,i,log,b,side){
   // King Engine: before every move of the foe there is a 20% chance that it is frightened and loses the move (no PP spent)
@@ -98,7 +106,7 @@ function use(a,d,i,log,b,side){
   if(a.status==='frz'){if(a.frozen>=FRZ_MAX||chance(THAW)){a.status=null;log(`${a.name} thawed out.`);}else{a.frozen++;return log(`${a.name} is frozen solid.`);}}
   if(a.status==='par'&&chance(25))return log(`${a.name} is paralyzed and can't move.`);
   if(a.status==='cnf'&&chance(20)){log(`${a.name} hurt itself in confusion!`);return hurt(a,a.max/10,log);}
-  if(a.status==='chl'&&i>=0&&moves[a.moves[i]].cat==='P')return log(`${a.name} is frostbitten and can't attack physically.`);
+  if(blocked(a,i))return log(`${a.name} is frostbitten and can't use ${moves[a.moves[i]].name}: status moves are blocked.`);
   let m=i<0?{name:'Last Stand',type:'Neutral',cat:'P',power:40,acc:100,fx:''}:moves[a.moves[i]];
   if(i>=0)a.pp[i]--;
   const opening=a.opening;a.opening=false;   // Flashy Showman: only the first move after entering
@@ -137,7 +145,11 @@ function use(a,d,i,log,b,side){
     if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
     else if(fx==='trap'){d.trap=4;log(`${d.name} is trapped.`);}
     else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Death Mark! Switch out before the third end-of-turn countdown.`);}
-    else if(!inflict(d,fx,log))log('No effect.');return m;}
+    else{   // a status: "psn" always, "seal50" with a 50% chance (Grasp Heart used to set the nameless status "seal50" here)
+      const st=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d*)$/);
+      if(!st||(st[2]!==''&&!chance(+st[2]))||!inflict(d,st[1],log))log('No effect.');
+    }
+    return m;}
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
   // effective power: some moves depend on the target's BASE HP stat (never on its current HP) or on the user's form
@@ -201,9 +213,8 @@ function use(a,d,i,log,b,side){
 
 function endTurn(c,log){
   if(c.hp<=0)return;
-  if(c.status==='brn')indirect(c,c.max/8,log);
   if(c.status==='psn'){c.tox=Math.min(TOX_CAP,c.tox+1);indirect(c,c.max*c.tox/16,log);}
-  if(c.status==='bld'||c.status==='seal')indirect(c,c.max/16,log);
+  if(c.status==='bld'||c.status==='seal'||c.status==='brn')indirect(c,c.max/DOT,log);   // Burn, Bleed, Seal: 1/16 max HP at the end of every turn
   if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/16,log);
   if(c.intim>0)c.intim--;
   if(c.trap>0){c.trap--;indirect(c,c.max/16,log);}
@@ -236,7 +247,7 @@ async function step(b,onAction){
   if(b.forced){const ent=[];b.p.forEach((s,i)=>{const c=b.choice[i];if(c&&s.team[c.i]&&s.team[c.i].hp>0){enter(s,c.i,b.p[1-i],log,true);ent.push(i);}});ent.forEach(i=>entry(b.p[i],b.p[1-i],log));}
   else{
     log(`Turn ${b.turn}`);
-    const acts=b.p.map((s,i)=>{const a=s.team[s.active],c=b.choice[i]||{kind:'move',i:a.pp.some(n=>n>0)?a.pp.findIndex(n=>n>0):-1};
+    const acts=b.p.map((s,i)=>{const a=s.team[s.active],c=b.choice[i]||{kind:'move',i:fallback(a)};
       return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
     b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
     acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
@@ -269,4 +280,4 @@ async function step(b,onAction){
   return {logs};
 }
 
-module.exports={begin,entry,BURN_ATK,SEAL_SPA,step,left,prio,MAXT,IDX,setStage,NAMES,rnd,chance,has,make,stat,eff,change,boost,inflict,hurt,heal,enter,attack,use,endTurn,exits};
+module.exports={begin,entry,BURN_ATK,SEAL_SPA,DOT,blocked,usable,fallback,step,left,prio,MAXT,IDX,setStage,NAMES,rnd,chance,has,make,stat,eff,change,boost,inflict,hurt,heal,enter,attack,use,endTurn,exits};

@@ -3,6 +3,7 @@ const {CHART,moves,chars,INFO,TITANS}=require('./data');
 const images=require('./images');
 const E=require('./engine');
 const crypto=require('crypto'),zlib=require('zlib');
+const RL=require('./ratelimit');
 // Fail fast: a typo in data.js stops the server (and the Render deploy) here, not in the middle of a match.
 if(!require('./validate-data').assertData(require('./data')))process.exit(1);
 const BOOT=crypto.randomUUID().slice(0,8); // changes on every start; clients use it to notice a restart
@@ -23,8 +24,9 @@ function bot(){
     setTimeout(()=>{const b=ws.b;if(!b||b.over)return;const s=b.p[ws.i],a=s.team[s.active],f=b.p[1-ws.i],d=f.team[f.active];
       if(a.hp<=0)return choose(ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
       const score=n=>{const v=moves[n];return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
-      const best=a.moves.map((n,i)=>({i,v:a.pp[i]>0?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
-      choose(ws,{kind:'move',i:best.i});},400);}};
+      const ok=new Set(E.usable(a));   // Frostbite blocks status moves
+      const best=a.moves.map((n,i)=>({i,v:ok.has(i)?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
+      choose(ws,{kind:'move',i:best.v<0?-1:best.i});},400);}};
   return ws;
 }
 const rooms=new Map();let waiting=null;
@@ -43,7 +45,7 @@ function timeout(b){
   }
   miss.forEach(i=>{if(b.over||!b.need[i])return;const s=b.p[i],a=s.team[s.active];
     if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)},true);
-    else choose(s.ws,{kind:'move',i:Math.max(0,a.pp.findIndex(n=>n>0))},true);});
+    else choose(s.ws,{kind:'move',i:E.fallback(a)},true);});
 }
 const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,sub:f.sub});
 function state(b,logs,result,skip){
@@ -75,7 +77,9 @@ function choose(ws,c,auto){
   if(c.kind==='switch'){if(a.hp>0&&a.trap>0)return;if(!s.team[c.i]||c.i===s.active||s.team[c.i].hp<=0)return;}
   else{
     if(b.forced||c.kind!=='move')return;
-    if(a.pp.every(n=>n<=0))c.i=-1;else if(!(a.pp[c.i]>0))return;
+    // Last Stand (-1) is the only legal move when nothing is usable: no PP left, or only status moves while frostbitten
+    const ok=E.usable(a);
+    if(!ok.length)c.i=-1;else if(!ok.includes(c.i))return;
   }
   if(!auto)b.afk[i]=0;
   b.choice[i]={kind:c.kind,i:c.i};b.need[i]=false;
@@ -149,47 +153,89 @@ function leave(ws){
   pushLobby();
 }
 
-const FONT=n=>['fonts/'+n,'font/woff2'];
-const ASSETS={'/fonts/bangers-400.woff2':FONT('bangers-400.woff2'),'/fonts/nunito-400.woff2':FONT('nunito-400.woff2'),'/fonts/nunito-700.woff2':FONT('nunito-700.woff2'),'/fonts/nunito-800.woff2':FONT('nunito-800.woff2'),'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png'],'/favicon.png':['favicon.png','image/png'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json']};
+// ---- static files ----
+// Text files of the client (style.css, app.js, ...) are read once at start. index.html carries their content hash in the
+// URL (/app.js?v=3fa9c1...), so the browser may keep them for a year and still gets the new version after every deploy.
+const ROOT=__dirname,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
+const TYPE={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+const SCRIPTS=['info.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css',...SCRIPTS];
+const mem=new Map();   // url -> {body,gz,etag,type,ver}
+function addMem(url,body,type,ver){body=Buffer.from(body);mem.set(url,{body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"',type,ver});}
+const read=f=>fs.readFileSync(path.join(ROOT,f));
+const VER={};for(const f of VERSIONED){const b=read(f);VER[f]=sha(b).slice(0,10);addMem('/'+f,b,TYPE[path.extname(f)],VER[f]);}
+const BUILD=sha(Buffer.from(Object.values(VER).join())).slice(0,10);
+// the files that make the app start, also kept by the service worker (see sw.js)
+const FONTS=['bangers-400','nunito-400','nunito-700','nunito-800'].map(n=>'/fonts/'+n+'.woff2');
+const ICONS={'/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/icon-maskable-512.png':'icon-maskable-512.png','/apple-touch-icon.png':'apple-touch-icon.png','/favicon.png':'favicon.png'};
+const vurl=f=>'/'+f+'?v='+VER[f];
+addMem('/',read('index.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>VER[f]||m),TYPE['.html']);
+addMem('/offline.html',read('offline.html'),TYPE['.html']);
+addMem('/manifest.webmanifest',read('manifest.webmanifest'),TYPE['.webmanifest']);
+addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...Object.keys(ICONS).filter(u=>u!=='/favicon.png'),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
+const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),...Object.fromEntries(Object.entries(ICONS).map(([u,f])=>[u,[f,'image/png']]))};   // streamed from disk
 // ---- cacheable JSON for the client: characters/moves/chart never change while the server runs, images do ----
 const apiCache={};
 function apiEntry(name){
   if(apiCache[name])return apiCache[name];
   const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS}:{images:images.urls};
   const body=Buffer.from(JSON.stringify(obj));
-  return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"'};
+  return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"'};
 }
-function serveApi(req,res,name){
-  const e=apiEntry(name),h={'Content-Type':'application/json; charset=utf-8','ETag':e.etag,'Cache-Control':'no-cache','Vary':'Accept-Encoding'};
+// serves a cached {body,gz,etag} entry with ETag/304 and gzip
+function serveEntry(req,res,e,type,cache){
+  const h={'Content-Type':type,'ETag':e.etag,'Cache-Control':cache,'Vary':'Accept-Encoding'};
   if(req.headers['if-none-match']===e.etag){res.writeHead(304,h);return res.end();}
   const gz=/\bgzip\b/.test(req.headers['accept-encoding']||'');
   if(gz)h['Content-Encoding']='gzip';
   res.writeHead(200,h);res.end(req.method==='HEAD'?undefined:gz?e.gz:e.body);
 }
+const serveApi=(req,res,name)=>serveEntry(req,res,apiEntry(name),'application/json; charset=utf-8','no-cache');
+// ---- rate limits per IP (ratelimit.js; RATE_LIMIT=off switches them off) ----
+const LIM=RL.LIMITS(),httpLim=RL.limiter(...LIM.http),connLim=RL.limiter(...LIM.connect),msgLim=RL.limiter(...LIM.msg),startLim=RL.limiter(...LIM.start),openWs=RL.counter(LIM.open);
+const ipOf=req=>RL.clientIp(req,LIM.hops);
+setInterval(()=>[httpLim,connLim,msgLim,startLim].forEach(l=>l.sweep()),60000).unref();
 const SEC={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN'};
 const server=http.createServer((req,res)=>{
   for(const k in SEC)res.setHeader(k,SEC[k]);
   if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
+  if(!LIM.off){const r=httpLim.take(ipOf(req));if(!r.ok){res.writeHead(429,{'Content-Type':'text/plain','Retry-After':r.retry});return res.end(`Too many requests. Try again in ${r.retry} s.`);}}
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
-  const url=req.url.split('?')[0];
+  const q=req.url.indexOf('?'),url=q<0?req.url:req.url.slice(0,q),query=q<0?'':req.url.slice(q+1);
   if(url==='/api/data')return serveApi(req,res,'data');
   if(url==='/api/images')return serveApi(req,res,'images');
   if(url==='/favicon.ico'){res.writeHead(302,{Location:'/favicon.png'});return res.end();}
-  const asset=ASSETS[url];
-  if(asset){res.writeHead(200,{'Content-Type':asset[1],'Cache-Control':url.startsWith('/fonts/')?'public, max-age=31536000, immutable':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(__dirname,asset[0])).on('error',()=>res.end()).pipe(res);}
-  if(!asset&&/\.[a-z0-9]{2,5}$/i.test(url)){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
-  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
-  if(req.method==='HEAD')return res.end();
-  fs.createReadStream(path.join(__dirname,'index.html')).on('error',()=>res.end('index.html is missing')).pipe(res);
+  const m=mem.get(url);
+  if(m){
+    // a versioned URL whose ?v= matches the file may be cached for a year; everything else is revalidated (ETag, so usually a 304)
+    const immutable=m.ver&&query==='v='+m.ver;
+    const cache=immutable?'public, max-age=31536000, immutable':'no-cache';
+    if(url==='/sw.js')res.setHeader('Service-Worker-Allowed','/');
+    return serveEntry(req,res,m,m.type,cache);
+  }
+  const f=FILES[url];
+  if(f){res.writeHead(200,{'Content-Type':f[1],'Cache-Control':url.startsWith('/fonts/')?'public, max-age=31536000, immutable':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(ROOT,f[0])).on('error',()=>res.end()).pipe(res);}
+  if(/\.[a-z0-9]{2,5}$/i.test(url)){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
+  return serveEntry(req,res,mem.get('/'),TYPE['.html'],'no-cache');   // the game page (also for /?room=CODE)
 });
-const wss=new WebSocketServer({server,maxPayload:4096});
-wss.on('connection',sock=>{
+const wss=new WebSocketServer({server,maxPayload:4096,verifyClient:(info,cb)=>{
+  if(LIM.off)return cb(true);
+  const ip=ipOf(info.req);
+  if(openWs.count(ip)>=openWs.max)return cb(false,429,'Too many open connections from your network');
+  const r=connLim.take(ip);if(!r.ok)return cb(false,429,'Too many connections, try again in '+r.retry+' s');
+  cb(true);}});
+wss.on('connection',(sock,req)=>{
+  const ip=ipOf(req);
+  if(!LIM.off&&!openWs.enter(ip))return sock.terminate();   // normally verifyClient has refused it already
+  sock.once('close',()=>{if(!LIM.off)openWs.leave(ip);});
   let ws=player(sock);sessions.set(ws.token,ws);
-  let cnt=0,win=Date.now();
+  let cnt=0,win=Date.now(),warned=0;
   send(ws,{t:'hello',token:ws.token,boot:BOOT}); // the big lists come from GET /api/data (cacheable), not from the socket
   pushLobby();
   sock.on('message',raw=>{
     const now=Date.now();if(now-win>10000){win=now;cnt=0;}if(++cnt>80)return sock.terminate();
+    if(!LIM.off){const r=msgLim.take(ip);if(!r.ok){   // all connections of one IP together
+      if(now-warned>5000){warned=now;send(ws,{t:'error',msg:`Too many requests from your network. Slow down and try again in ${r.retry} s.`});}
+      return;}}
     try{
     let m;try{m=JSON.parse(raw)}catch{return}
     if(!m||typeof m!=='object')return;
@@ -209,6 +255,7 @@ wss.on('connection',sock=>{
     if(m.t==='choice')return choose(ws,m);
     if(m.t==='leave'){leave(ws);send(ws,{t:'status',mode:'idle'});return;}
     if(!['search','create','join','bot'].includes(m.t)||ws.b)return;
+    if(!LIM.off){const r=startLim.take(ip);if(!r.ok)return send(ws,{t:'error',msg:`Too many match requests from your network. Try again in ${r.retry} s.`});}
     const err=validate(m.team);if(err)return send(ws,{t:'error',msg:err});
     let host=null;
     if(m.t==='join'){
