@@ -600,6 +600,22 @@ Vanishing Drive|Shadow|S|50|100|10|fakeout
 Phantom Shot|Shadow|S|90|95|15|spd-1:30
 Ignite Pass Kai|Neutral|S|100|90|10|
 Misdirection|Psychic|X|0|90|10|accu-1
+Human Boulder|Earth|P|95|95|15|
+Spiked Human Boulder|Earth|P|120|85|5|recoil25
+Partial Expansion Hammer|Martial|P|90|100|15|def-1:30
+Butterfly Mode|Martial|X|0|0|8|+atk2
+Eraser Cannon|Energy|S|95|90|10|
+Gigantic Meteor|Energy|S|120|80|5|
+Gigantic Fist Barrage|Martial|P|95|95|10|
+Legendary Rage|Martial|X|0|0|8|+atk2
+Gura Gura Quake|Earth|P|110|85|8|
+Bisento Slash|Weapon|P|90|95|15|bld20
+Shockwave Tsunami|Earth|S|95|90|10|spd-1:30
+Emperor's Haki|Spirit|X|0|90|10|fear
+Thunder Bagua|Lightning|P|105|90|10|par20
+Blast Breath|Fire|S|100|90|10|brn20
+Dragon Tail Smash|Beast|P|90|95|15|
+Immortal Dragon Body|Beast|X|0|0|8|heal
 `;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
@@ -751,6 +767,10 @@ endeavor|Endeavor|Fire/Martial|116,118,93,75,80,75|Prominence Burn,Rival Fire,Gu
 esdeath|Esdeath|Ice/Demon|100,85,90,125,95,100|Frozen Throne,Conqueror Aura,Mastermind|Mahapamarela Frost;Weissschnabel Barrage;Demon's Extract Blade;Absolute Zero Cage
 yoruichi|Yoruichi Shihouin|Shadow/Martial|68,90,62,50,70,120|Flash Motion,Precise Form,Adrenaline Rush|Utsusemi;Shunko Strike;Flash Goddess Kick;Shunpo Mirage
 kuroko|Tetsuya Kuroko|Shadow/Neutral|78,45,72,112,98,105|Precise Form,Poker Face,Calm Flow|Vanishing Drive;Phantom Shot;Ignite Pass Kai;Misdirection
+choji|Choji Akimichi|Earth/Martial|130,125,100,30,90,45|Guts,Iron Body,Mastermind|Human Boulder;Spiked Human Boulder;Partial Expansion Hammer;Butterfly Mode
+broly|Broly|Energy/Martial|125,140,90,75,85,40|Last Resolve,Bloodlust,Mastermind|Eraser Cannon;Gigantic Meteor;Gigantic Fist Barrage;Legendary Rage
+whitebeard|Edward Newgate (Whitebeard)|Earth/Weapon|130,115,95,75,90,35|Conqueror Aura,Ruthless Pride,Thrill of Battle|Gura Gura Quake;Bisento Slash;Shockwave Tsunami;Emperor's Haki
+kaido|Kaido|Beast/Fire|140,130,95,60,85,35|Iron Body,Guardian Oath,Mastermind|Thunder Bagua;Blast Breath;Dragon Tail Smash;Immortal Dragon Body
 `;
 
 // Raw-text parsing. Anything odd (wrong field count, duplicate names) is collected in ISSUES and
@@ -777,9 +797,9 @@ for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c
 // ---- Hidden anime tags ----
 // Not shown anywhere in the UI. The lobby search looks at them, so typing "one piece" lists every One Piece character.
 // Format per line:  Title|alias;alias;...:id id id   (aliases are abbreviations / alternative spellings people type)
-const ANIME_RAW=`Dragon Ball|dbz;dbs;dragon ball z;dragon ball super:goku vegeta gohan frieza piccolo hit
-Naruto|naruto shippuden;shippuden:naruto sasuke itachi kakashi madara hinata shikamaru temari hidan
-One Piece|op;wano:luffy zoro uta sanji ace shanks kizaru buggy chopper jinbe
+const ANIME_RAW=`Dragon Ball|dbz;dbs;dragon ball z;dragon ball super:goku vegeta gohan frieza piccolo hit broly
+Naruto|naruto shippuden;shippuden:naruto sasuke itachi kakashi madara hinata shikamaru temari hidan choji
+One Piece|op;wano:luffy zoro uta sanji ace shanks kizaru buggy chopper jinbe whitebeard kaido
 Bleach|tybw:ichigo rukia aizen byakuya kenpachi yoruichi
 Demon Slayer|kimetsu no yaiba;kny:tanjiro shinobu nezuko zenitsu inosuke rengoku tengen
 One Punch Man|opm:saitama genos king

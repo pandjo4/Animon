@@ -1,6 +1,20 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## What is new in v16 (four slow heavy hitters for Time Cage teams)
+
+Characters with very low SPE and big HP/ATK, made to team up with the Time Cage setters (Hit, Shikamaru Nara). When Time Cage is up the slower character moves first, so they hit before everything. Outside Time Cage they move last, which is where **Mastermind** (+30% damage when moving after the foe) pays off. There is no Steel type in this game, so Weapon / Earth stand in for "steel".
+
+| Character | Types | HP/ATK/DEF/SPA/SPD/SPE | Abilities | Moves |
+|---|---|---|---|---|
+| Choji Akimichi (Naruto, Shikamaru's partner) | Earth/Martial | 130/125/100/30/90/45 | Guts, Iron Body, Mastermind | Human Boulder, Spiked Human Boulder, Partial Expansion Hammer, Butterfly Mode |
+| Broly (Dragon Ball, Hit's partner) | Energy/Martial | 125/140/90/75/85/40 | Last Resolve, Bloodlust, Mastermind | Eraser Cannon, Gigantic Meteor, Gigantic Fist Barrage, Legendary Rage |
+| Edward Newgate (Whitebeard) | Earth/Weapon | 130/115/95/75/90/35 | Conqueror Aura, Ruthless Pride, Thrill of Battle | Gura Gura Quake, Bisento Slash, Shockwave Tsunami, Emperor's Haki |
+| Kaido | Beast/Fire | 140/130/95/60/85/35 | Iron Body, Guardian Oath, Mastermind | Thunder Bagua, Blast Breath, Dragon Tail Smash, Immortal Dragon Body |
+
+16 new moves, all with effect codes the engine already knows (every one is covered by `test-moves.js`). Hidden tags added (Choji under Naruto, Broly under Dragon Ball, Whitebeard and Kaido under One Piece). Simulator (random 5v5, the bot does not use Time Cage on purpose): about 55% for Choji, 56% for Whitebeard, 50% for Kaido and 47% for Broly. Run `npm run images` on your computer and commit `images.json` (4 new empty entries). Data: 152 characters, 614 moves.
+
+---
 ## What is new in v15 (two fake-out moves, two new characters, Hit and Shikamaru reworked)
 
 **Two new fake-out style moves** (effect code `fakeout`):
