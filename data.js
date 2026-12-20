@@ -616,6 +616,10 @@ Thunder Bagua|Lightning|P|105|90|10|par20
 Blast Breath|Fire|S|100|90|10|brn20
 Dragon Tail Smash|Beast|P|90|95|15|
 Immortal Dragon Body|Beast|X|0|0|8|heal
+Mind Games|Psychic|X|0|0|5|trickroom
+Smoke Bomb|Shadow|X|0|0|10|smoke
+Mission Accomplished|Neutral|X|0|0|1|sacbld
+Concussion Shot|Weapon|P|100|90|5|pr1
 `;
 
 // id|Name|Types|HP,ATK,DEF,SPA,SPD,SPE|Ability|moves
@@ -771,6 +775,7 @@ choji|Choji Akimichi|Earth/Martial|130,125,100,30,90,45|Guts,Iron Body,Mastermin
 broly|Broly|Energy/Martial|125,140,90,75,85,40|Last Resolve,Bloodlust,Mastermind|Eraser Cannon;Gigantic Meteor;Gigantic Fist Barrage;Legendary Rage
 whitebeard|Edward Newgate (Whitebeard)|Earth/Weapon|130,115,95,75,90,35|Conqueror Aura,Ruthless Pride,Thrill of Battle|Gura Gura Quake;Bisento Slash;Shockwave Tsunami;Emperor's Haki
 kaido|Kaido|Beast/Fire|140,130,95,60,85,35|Iron Body,Guardian Oath,Mastermind|Thunder Bagua;Blast Breath;Dragon Tail Smash;Immortal Dragon Body
+loid|Loid Forger|Psychic/Weapon|85,100,78,80,92,105|Master Spy,Poker Face,Mastermind|Smoke Bomb;Mind Games;Mission Accomplished;Concussion Shot
 `;
 
 // Raw-text parsing. Anything odd (wrong field count, duplicate names) is collected in ISSUES and
@@ -828,7 +833,7 @@ That Time I Got Reincarnated as a Slime|tensura;slime;tensei shitara slime datta
 KonoSuba|konosuba;kono subarashii sekai ni shukufuku wo:megumin aqua
 Steins;Gate|steins gate;sg:okabe kurisu
 Sailor Moon|bishoujo senshi sailor moon;sm:usagi ami
-Spy x Family|spy family;sxf:anya yor
+Spy x Family|spy family;sxf;spy x family:anya yor loid
 Re:Zero|re zero;rezero;re:zero starting life in another world:emilia subaru
 InuYasha|inuyasha:inuyasha
 Trigun|trigun stampede:vash
@@ -902,7 +907,8 @@ Object.assign(INFO,{
  'Colossal Titan':'First time HP drops below 75%: becomes the Colossal Titan until the battle ends (SPD at maximum, x2.5, same as +3 stages)',
  'Thrill of Battle':'Takes 25% less damage while below 50% HP',
  'Prominence Burn':'Fire moves have an extra 30% chance to burn the target',
- 'Frozen Throne':'On entry: the foe\'s SPE drops by 1 stage'
+ 'Frozen Throne':'On entry: the foe\'s SPE drops by 1 stage',
+ 'Master Spy':'Status (non-damaging) moves get +2 priority'
 });
 // Titan abilities: ability -> the stat that goes to maximum (x2.5) once HP falls below 75%. The form lasts until the battle ends.
 const TITANS={'Attack Titan':'atk','Armored Titan':'def','Female Titan':'spa','Jaw Titan':'spe','Colossal Titan':'spd'};

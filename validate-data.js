@@ -5,7 +5,7 @@ const FX=[
   /^$/,/^pr-?\d$/,/^\+(atk|def|spa|spd|spe)\d$/,/^hit[1-9]-[1-9]$/,/^fix\d+$/,
   /^(atk|def|spa|spd|spe|accu)-\d$/,/^(atk|def|spa|spd|spe)-\d:\d+$/,
   /^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d+)?$/,
-  /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|monster)$/,
+  /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|monster|smoke|sacbld)$/,
   /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/,/^first\d+$/,/^fakeout$/
 ];
 function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={},ANIME=null}){

@@ -132,7 +132,7 @@ function use(a,d,i,log,b,side){
   }
   if(fx==='trickroom'){
     b.trickRoom=b.trickRoom>0?0:5;
-    log(b.trickRoom>0?'Time Cage reverses Speed order for 5 turns!':'The distorted time field fades.');return m;
+    log(b.trickRoom>0?(m.name==='Mind Games'?'Mind Games twists the battlefield: Time Cage reverses Speed order for 5 turns!':'Time Cage reverses Speed order for 5 turns!'):'The distorted time field fades.');return m;
   }
   if(fx==='tailwind'){
     b.tailwind[side]=4;a.team.forEach(c=>c.tailwind=4);
@@ -140,12 +140,18 @@ function use(a,d,i,log,b,side){
   }
   if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
   if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
+  if(fx==='smoke')stage(a,'ev',1,log);   // Smoke Bomb: own Evasion +1 first, then the foe is confused below (a shield or an existing status stops only the confusion)
   if(d.hp<=0)return log('No target.'),m;
   if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
   if(m.cat==='X'){if(has(d,'Mirror Counter')){log('Mirror Counter reflects the move!');d=a;}
     const q=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/);
     if(q){if(q[1]==='accu')stage(d,'ac',-q[2],log,d!==a);else boost(d,q[1],-q[2],log,d!==a);}
     else if(fx==='trap'){d.trap=4;log(`${d.name} is trapped.`);}
+    else if(fx==='smoke'){if(!inflict(d,'cnf',log))log('No effect.');}
+    else if(fx==='sacbld'){   // Mission Accomplished: the foe bleeds and the user loses ALL its HP; if Bleed cannot land, nothing is sacrificed
+      if(!inflict(d,'bld',log))log('It failed: the foe cannot be made to bleed.');
+      else{log(`${a.name} gives everything to complete the mission!`);hurt(a,a.hp,log);}
+    }
     else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Death Mark! Switch out before the third end-of-turn countdown.`);}
     else{   // a status: "psn" always, "seal50" with a 50% chance (Grasp Heart used to set the nameless status "seal50" here)
       const st=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d*)$/);
@@ -238,6 +244,9 @@ function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Ta
 
 // ---- one full round (used by the server and by sim.js) ----
 const prio=fx=>fx==='shield'?4:fx==='fakeout'?1:+(/^pr(-?\d)/.exec(fx)||[0,0])[1];
+// Master Spy (Loid): every status (non-damaging) move gets +2 priority on top of its own. Switching (7) still goes before everything.
+const movePrio=(a,m)=>prio(m.fx)+(has(a,'Master Spy')&&m.cat==='X'?2:0);
+const SWITCH_PRIO=7;
 const left=s=>s.team.filter(c=>c.hp>0).length;
 const hpFrac=s=>s.team.reduce((t,c)=>t+c.hp/c.max,0);
 // Turn limit: more living characters wins, then more remaining HP%. Only a perfect tie is a draw.
@@ -257,7 +266,7 @@ async function step(b,onAction){
   else{
     log(`Turn ${b.turn}`);
     const acts=b.p.map((s,i)=>{const a=s.team[s.active],c=b.choice[i]||{kind:'move',i:fallback(a)};
-      return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
+      return {s,i,c,a,pr:c.kind==='switch'?SWITCH_PRIO:(c.i>=0?movePrio(a,moves[a.moves[c.i]]):0),spe:stat(a,'spe'),r:Math.random()};});
     b.p.forEach(s=>s.team.forEach(c=>{c.acted=false;c.flinch=false;c.switched=false;}));
     acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
     for(const t of acts){
@@ -289,4 +298,4 @@ async function step(b,onAction){
   return {logs};
 }
 
-module.exports={begin,entry,BURN_ATK,SEAL_SPA,DOT,blocked,usable,fallback,step,left,prio,MAXT,IDX,setStage,NAMES,rnd,chance,has,make,stat,eff,change,boost,inflict,hurt,heal,enter,attack,use,endTurn,exits};
+module.exports={begin,entry,BURN_ATK,SEAL_SPA,DOT,blocked,usable,fallback,step,left,prio,movePrio,MAXT,IDX,setStage,NAMES,rnd,chance,has,make,stat,eff,change,boost,inflict,hurt,heal,enter,attack,use,endTurn,exits};

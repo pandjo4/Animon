@@ -222,6 +222,20 @@ for(const m of Object.values(moves)){
       t.eq(await round(1,false),ref2(true),`${w}: a slower user deals the normal damage in a round`);
       t.eq(await round(1,true),ref2(false),`${w}: a slower user in Time Cage moves first and deals the "first" damage`);})());
   }
+  else if(fx==='smoke'){   // Smoke Bomb: own Evasion +1 and the foe is confused
+    {const {a,d}=pair(m);useOnce(a,d);t.eq(a.ev,1,`${w}: raises own Evasion by 1`);t.eq(d.status,'cnf',`${w}: the foe is confused`);}
+    {const {a,d}=pair(m);const log=useOnce(a,d,{rand:0.9999});t.eq(d.status,'cnf',`${w}: always confuses (no chance involved)`);t.ok(!/Missed!/.test(log.join('|')),`${w}: never misses`);}
+    {const {a,d}=pair(m);d.status='brn';useOnce(a,d);t.eq(a.ev,1,`${w}: Evasion still rises when the foe already has a status`);t.eq(d.status,'brn',`${w}: an existing status is not replaced`);}
+    {const {a,d}=pair(m);d.ability='Unbroken Soul';useOnce(a,d);t.eq(d.status,null,`${w}: Unbroken Soul is immune to the confusion`);t.eq(a.ev,1,`${w}: Evasion still rises against Unbroken Soul`);}
+    {const {a,d}=pair(m);d.shield=true;useOnce(a,d);t.eq(d.status,null,`${w}: a shield stops the confusion`);}
+  }
+  else if(fx==='sacbld'){   // Mission Accomplished: the user loses ALL its HP, the foe bleeds
+    {const {a,d}=pair(m);const log=useOnce(a,d);t.eq(a.hp,0,`${w}: the user loses all its HP`);t.eq(d.status,'bld',`${w}: the foe bleeds`);t.eq(d.hp,d.max,`${w}: the foe takes no direct damage`);t.ok(log.some(l=>/fainted/.test(l)),`${w}: the log says the user fainted`);}
+    {const {a,d}=pair(m);a.hp=7;useOnce(a,d);t.eq(a.hp,0,`${w}: works at any HP (7 HP left)`);}
+    {const {a,d}=pair(m);d.status='par';const log=useOnce(a,d);t.eq(a.hp,a.max,`${w}: fails without sacrificing when the foe already has a status`);t.eq(d.status,'par',`${w}: the old status stays`);t.ok(log.some(l=>/It failed/.test(l)),`${w}: the log says it failed`);}
+    {const {a,d}=pair(m);d.ability='Holy Vessel';useOnce(a,d);t.eq(a.hp,a.max,`${w}: Holy Vessel is immune to Bleed, so the user stays`);t.eq(d.status,null,`${w}: no Bleed on Holy Vessel`);}
+    {const {a,d}=pair(m);d.shield=true;useOnce(a,d);t.eq(a.hp,a.max,`${w}: a shield blocks it and nothing is sacrificed`);}
+  }
   else t.ok(false,`${w}: effect "${fx}" has no behaviour test in test-moves.js - add one`);
 
   // ======== 3. the description shown in the game names the real numbers ========
@@ -248,6 +262,8 @@ for(const m of Object.values(moves)){
     else if(fx==='perish')need.push('3');
     else if(fx==='trap')need.push('4 turns');
     else if(fx==='eva+1')need.push('Evasion');
+    else if(fx==='smoke')need.push('Evasion','Confusion');
+    else if(fx==='sacbld')need.push('faints','Bleed');
     else if(fx==='talk'||fx==='snore')need.push('asleep');
     else if(fx==='lightfield'||fx==='darkfield')need.push('5 turns','1.5');
     for(const n of need)t.ok(text.includes(n),`${w}: description "${text}" should mention "${n}"`);

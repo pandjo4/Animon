@@ -25,7 +25,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='tailwind')return 'Doubles your entire team’s Speed for 4 turns';
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
- return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
+ return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1',smoke:'Raises own Evasion by 1 and inflicts Confusion on the foe',sacbld:'The user faints (loses all its HP) and the foe is inflicted with Bleed. Fails, and the user stays, if Bleed cannot be inflicted'}[f]||'';}
 // i: icon key ("<folder>/<name>" under /icons/) or a plain emoji that the page shows as it is (none are left)
 const STATUS_CARDS=[
  {c:'#ef4444',i:'status/burn',n:'Burn',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical (ATK) move. ATK is reduced by 25%.',t:['1/16 per turn','1/16 per physical move','ATK x0.75'],im:'Holy Vessel'},
