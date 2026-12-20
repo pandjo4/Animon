@@ -107,9 +107,16 @@ header.top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
 .logo{width:76px;height:76px;flex:none;display:block;object-fit:cover;border-radius:20px;border:2px solid #ffffff2e;
   box-shadow:0 0 0 3px #0b1226,-8px 0 26px #ff3b4e55,8px 0 26px #3b82ff66,0 10px 30px #0008}
 .brand{flex:none;line-height:1}
-.brand h1{margin:0;font:400 48px/1 var(--display);letter-spacing:5px;text-transform:uppercase;background:linear-gradient(180deg,#fff7dc 0%,#ffe08a 34%,#ffb934 66%,#e97d1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5c2603) drop-shadow(0 0 14px #ff9d3a55)}
-.brand span{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:#d9b46a}
-.brand span::before,.brand span::after{content:"";height:1px;width:16px;background:linear-gradient(90deg,transparent,#d9b46a)}.brand span::after{transform:scaleX(-1)}
+.brand h1{margin:0;font:400 48px/1 var(--display);letter-spacing:5px;text-transform:uppercase;
+  background:linear-gradient(105deg,transparent 42%,#ffffffd9 50%,transparent 58%) 160% 0/260% 100% no-repeat,linear-gradient(90deg,#ff2f47 0%,#ff5f6d 32%,#9a5cf6 64%,#3b82ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #1a0a24) drop-shadow(-4px 0 12px #ff3b4e55) drop-shadow(4px 0 14px #3b82ff55);
+  animation:titleGlint 6s ease-in-out infinite}
+@keyframes titleGlint{0%,58%{background-position:160% 0,0 0}100%{background-position:-60% 0,0 0}}
+.brand span{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:11px;font-weight:800;letter-spacing:4.5px;text-transform:uppercase;white-space:nowrap;color:#a9c2ff}
+.brand span::before,.brand span::after{content:"";height:2px;width:22px;border-radius:2px;background:linear-gradient(90deg,transparent,#ff4d5e);animation:titleLine 3.2s ease-in-out infinite}
+.brand span::after{background:linear-gradient(90deg,transparent,#4f8cff);transform:scaleX(-1);animation-delay:1.6s}
+@keyframes titleLine{0%,100%{opacity:.45}50%{opacity:1}}
 #msg{flex:1;min-width:0;padding:9px 14px;border-radius:10px;background:#ffffff0d;border:1px solid var(--line);color:var(--mute);font-size:14px}
 body.fight #msg{display:none}
 /* PWA install button and the iOS steps */
@@ -163,7 +170,7 @@ button.pri{background:linear-gradient(120deg,#ff4d5e,#d3172f);color:#fff;border:
 /* ---------- 6. lobby ---------- */
 #lobby{display:flex;flex-direction:column}
 #lobby[hidden],#battle[hidden]{display:none}
-.dock{order:1}.panels{order:2}.rostersec{order:3}
+.dock{order:1}.panels{order:2}.kofibar{order:3}.rostersec{order:4}
 /* team dock */
 .dock{background:linear-gradient(160deg,#18263f,#0f1729);border:1px solid var(--edge);border-radius:20px;padding:14px 16px;margin-bottom:14px;box-shadow:0 18px 50px #0005}
 .dockhead{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
@@ -490,6 +497,7 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
   header.top{flex-wrap:wrap;gap:10px 12px;margin-bottom:12px}
   .logo{width:56px;height:56px;border-radius:15px}
   .brand h1{font-size:38px}
+  .brand span{font-size:10px;letter-spacing:3px;gap:6px}.brand span::before,.brand span::after{width:12px}
   #msg{flex:1 1 100%;order:3}
   .dock{padding:12px 10px;border-radius:16px}
   .dockhead h2{font-size:26px}.dockhead .badge{flex-basis:100%;min-width:0;font-size:12px;padding:8px 10px}
@@ -521,7 +529,7 @@ img{max-width:100%}
 @media(max-width:360px){
   .wrap{--pad:8px}
   .brand h1{font-size:32px;letter-spacing:3px}
-  .brand span{letter-spacing:2px}.brand span::before,.brand span::after{display:none}
+  .brand span{letter-spacing:2px;font-size:9px}.brand span::before,.brand span::after{display:none}
   .logo{width:48px;height:48px}
   .fighter{grid-template-columns:70px minmax(0,1fr);gap:8px}.fighter .ph img{width:70px;height:96px}
   .fighter h3{font-size:16px}
@@ -551,3 +559,37 @@ img{max-width:100%}
 .lead .ic{width:16px;height:16px;margin:-3px 0 -3px -6px}
 #dlead{display:inline-flex;align-items:center;gap:6px}
 #dlead .ic{width:20px;height:20px}
+
+/* ---------- Ko-fi support button (header + card at the bottom of the lobby) ---------- */
+.kofi{position:relative;overflow:hidden;flex:none;align-self:center;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:12px;
+  font:800 14px/1 var(--body,inherit);letter-spacing:.2px;color:#fff;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(135deg,#ff6a67 0%,#ff4d5e 55%,#e0344f 100%);border:1px solid #ffffff3d;
+  box-shadow:0 6px 18px #ff4d5e47,inset 0 1px 0 #ffffff55;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.kofi:hover{transform:translateY(-2px);box-shadow:0 10px 24px #ff4d5e66,inset 0 1px 0 #ffffff66;filter:brightness(1.06)}
+.kofi:active{transform:translateY(0)}
+.kofi:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kofi::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:kofiShine 6s ease-in-out infinite}
+@keyframes kofiShine{0%,70%{left:-60%}100%{left:130%}}
+.kofi .cup{flex:none;overflow:visible;filter:drop-shadow(0 1px 0 #0003)}
+.kofi .hrt{fill:#ff4d5e;transform-origin:10.2px 13px;animation:kofiBeat 2.4s ease-in-out infinite}
+@keyframes kofiBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.28)}24%{transform:scale(1)}}
+.kofi .st{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:0;animation:kofiSteam 2.8s ease-in-out infinite}
+.kofi .s2{animation-delay:.5s}.kofi .s3{animation-delay:1s}
+@keyframes kofiSteam{0%{opacity:0;transform:translateY(2px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-2px)}}
+.kofi .kt i{font-style:normal}
+body.fight .kofi:not(.big){display:none}
+.kofi.big{align-self:center;padding:12px 20px 12px 16px;font-size:15px;border-radius:13px}
+.kofi.big .cup{width:24px;height:24px}
+.kofibar{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;margin:4px 0 18px;padding:13px 18px;border-radius:18px;
+  background:linear-gradient(135deg,#ff4d5e1f,#4f8cff1f),#ffffff08;border:1px solid #ffffff24;border-top-color:#ff4d5e66;border-bottom-color:#4f8cff66;
+  box-shadow:0 10px 30px #0005}
+.kofibar .kb-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.kofibar b{font:400 22px/1.1 var(--display);letter-spacing:1.5px;color:var(--ink)}
+.kofibar .kb-txt span{color:var(--mute);font-size:14px;line-height:1.4}
+@media(max-width:700px){
+  .kofi{margin-left:auto;padding:9px 12px 9px 10px}
+  .kofibar{flex-direction:column;align-items:stretch;text-align:center;padding:14px 12px;margin-top:2px}
+  .kofibar .kofi.big{justify-content:center;margin-left:0}
+}
+@media(max-width:700px){header.top .kofi .kt i{display:none}}
+@media(max-width:440px){header.top .kofi .kt{display:none}header.top .kofi{padding:10px;border-radius:12px}header.top .kofi .cup{width:22px;height:22px}}

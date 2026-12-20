@@ -27,7 +27,7 @@ const nextMsg=(w,pred,ms=2000)=>new Promise((res,rej)=>{const to=setTimeout(()=>
     t.ok(!/<style[\s>]/.test(html),'no inline <style> in index.html');t.ok(!/<script(?![^>]*\ssrc=)[^>]*>/.test(html),'no inline <script> in index.html');
     t.ok(/no-cache/.test(r.headers.get('cache-control')),'the page itself is revalidated every time');
     const refs=[...html.matchAll(/(?:href|src)="(\/[a-z0-9-]+\.(?:css|js)\?v=([a-f0-9]+))"/g)];
-    t.eq(refs.map(x=>x[1].split('?')[0]).sort(),['/app.js','/info.js','/pwa.js','/search.js','/style.css','/titan-art.js'],'index.html links style.css, info.js, search.js, titan-art.js, app.js and pwa.js');
+    t.eq(refs.map(x=>x[1].split('?')[0]).sort(),['/app.js','/info.js','/pwa.js','/style.css','/titan-art.js'],'index.html links style.css, info.js, titan-art.js, app.js and pwa.js');
     t.ok(!/\{\{/.test(html),'no unreplaced {{version}} placeholder');
     for(const [,url,v] of refs){
       const f=await fetch(s.base+url);const body=await f.text();

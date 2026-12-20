@@ -1,6 +1,17 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v23 changes (Ko-fi button, red/blue title, saved pictures)
+
+- **Ko-fi support button** (https://ko-fi.com/pandjonii): a coral button in the header (full text "Support on Ko-fi" on a laptop, "Support" on a tablet, only the cup icon on a phone) and a slim "Enjoying Animon?" card between the battle panels and the character list. The header button is hidden during a fight. Links open in a new tab (`rel="noopener noreferrer"`). To change the link, search for `ko-fi.com` in `index.html` (two places).
+- **New title**: the red to blue gradient with a small light glint that sweeps across every few seconds; the subtitle "Anime Battle Arena" is soft blue with a red line on the left and a blue one on the right that pulse slowly. Animations are switched off for people who have "reduce motion" turned on.
+- **Pictures are saved, not looked up again.** `npm run images` (run it once on your own computer) now does two things: finds the address of every character that has none (3 at a time, about 2 minutes for all) and **downloads every picture into the folder `img/`**. Commit `images.json` **and** the `img/` folder to GitHub. After that:
+  - the server serves the pictures itself from `/img/<id>.jpg?v=...` (the browser keeps them for a year),
+  - the service worker keeps them on the player's device in a separate cache (`animon-pics-v1`) that survives new builds,
+  - nothing is looked up after a deploy. On Render set `IMAGE_LOOKUP=off` so the server never starts a lookup.
+  - Pictures that are not downloaded yet keep working through their old web address.
+- `/img/` requests are not counted by the per-IP HTTP rate limit (the character list loads about 150 pictures at once).
+
 ## v22 changes (Loid Forger, new title)
 
 - **New character: Loid Forger** (Spy x Family), Psychic/Weapon, HP/ATK/DEF/SPA/SPD/SPE 85/100/78/80/92/105. Abilities: **Master Spy** (default), Poker Face, Mastermind. Three status moves and one attack, so Master Spy is always paid for:

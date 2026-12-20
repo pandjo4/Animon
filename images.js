@@ -19,22 +19,72 @@ async function find(id,chars){
   return '';
 }
 const save=()=>{try{fs.writeFileSync(FILE,JSON.stringify(urls,null,2)+'\n');}catch{}};
+
+// ---- local picture cache: img/<id>.jpg|png|webp ----
+// Every picture found is also downloaded into the folder img/. Commit that folder to GitHub together with images.json:
+// after that the game serves the pictures itself (fast, cached by the browser for a year) and never looks anything up again.
+const DIR=path.join(__dirname,'img'),EXT={'image/jpeg':'jpg','image/jpg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+const SAFE=/^[a-z0-9_-]+$/;
+const local={};   // key -> {file, ver}
+function scan(){
+  try{for(const f of fs.readdirSync(DIR)){
+    const m=/^([a-z0-9_-]+)\.(jpg|png|webp|gif)$/.exec(f);if(!m)continue;
+    const st=fs.statSync(path.join(DIR,f));
+    local[m[1]]={file:f,ver:Math.floor(st.mtimeMs/1000).toString(36)+st.size.toString(36)};
+  }}catch{}
+}
+scan();
+// the map the client gets: the local copy when there is one, otherwise the original web address
+function served(){
+  const out={};
+  for(const k of Object.keys(urls))out[k]=local[k]?`/img/${local[k].file}?v=${local[k].ver}`:urls[k];
+  return out;
+}
+async function download(key){
+  const u=urls[key];if(!u||!SAFE.test(key)||local[key])return !!local[key];
+  try{
+    const r=await fetch(u,{signal:AbortSignal.timeout(20000)});
+    const ext=EXT[(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase()];
+    if(!r.ok||!ext)return false;
+    const buf=Buffer.from(await r.arrayBuffer());
+    if(buf.length<500||buf.length>3e6)return false;
+    fs.mkdirSync(DIR,{recursive:true});
+    const tmp=path.join(DIR,key+'.tmp'),dst=path.join(DIR,key+'.'+ext);
+    fs.writeFileSync(tmp,buf);fs.renameSync(tmp,dst);scan();return true;
+  }catch{return false;}
+}
+// runs `fn` over `list` with a few workers at a time, each one pausing `gap` ms between its items (keeps us under the API rate limit)
+async function pool(list,workers,gap,fn){
+  let n=0;
+  await Promise.all(Array.from({length:workers},async()=>{for(;;){const k=list[n++];if(k===undefined)return;await fn(k);await wait(gap);}}));
+}
 async function fill(chars,done){
   if(broken)return;
-  if(process.env.IMAGE_LOOKUP==='off')return; // e.g. on Render: use only the committed images.json
+  if(process.env.IMAGE_LOOKUP==='off')return; // e.g. on Render: use only the committed images.json and img/ folder
   for(const id of Object.keys(chars))urls[id]=urls[id]||'';
   save();
+  // 1) find the web address of every character that has none (3 at a time, about 85 per minute: AniList allows 90)
   const missing=Object.keys(chars).filter(id=>!urls[id]);
-  if(!missing.length)return;
-  console.log(`Looking up ${missing.length} character images...`);
-  let n=0;
-  for(const id of missing){urls[id]=await find(id,chars);if(++n%5===0){save();done();}await wait(2100);}
-  save();done();
-  const bad=missing.filter(id=>!urls[id]);
-  console.log(bad.length?'No image found for: '+bad.join(', '):'All images saved to images.json');
+  if(missing.length){
+    console.log(`Looking up ${missing.length} character images...`);
+    let n=0;
+    await pool(missing,3,2100,async id=>{urls[id]=await find(id,chars);if(++n%5===0){save();done();}});
+    save();done();
+    const bad=missing.filter(id=>!urls[id]);
+    console.log(bad.length?'No image found for: '+bad.join(', '):'All image addresses saved to images.json');
+  }
+  // 2) download every picture that is not in img/ yet (6 at a time)
+  const need=Object.keys(urls).filter(k=>urls[k]&&!local[k]);
+  if(need.length){
+    console.log(`Downloading ${need.length} pictures into img/ ...`);
+    let ok=0,n=0;
+    await pool(need,6,150,async k=>{if(await download(k))ok++;if(++n%10===0)done();});
+    done();
+    console.log(`Downloaded ${ok} of ${need.length} pictures.`+(ok<need.length?' The rest keep using their web address; run "npm run images" again to retry.':' Commit the img/ folder and images.json to GitHub.'));
+  }
 }
-module.exports={urls,fill};
-// `npm run images` (run it on your own computer, then commit images.json): fills every empty entry and exits.
+module.exports={urls,fill,served,DIR,local,SAFE};
+// `npm run images` (run it on your own computer, then commit images.json AND the img/ folder): fills every empty entry, downloads the pictures and exits.
 if(require.main===module){
   const {chars}=require('./data');
   fill(chars,()=>{}).then(()=>process.exit(0));

@@ -158,7 +158,7 @@ function leave(ws){
 // URL (/app.js?v=3fa9c1...), so the browser may keep them for a year and still gets the new version after every deploy.
 const ROOT=__dirname,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
 const TYPE={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-const SCRIPTS=['info.js','search.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css',...SCRIPTS];
+const SCRIPTS=['info.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css',...SCRIPTS];
 const mem=new Map();   // url -> {body,gz,etag,type,ver}
 function addMem(url,body,type,ver){body=Buffer.from(body);mem.set(url,{body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"',type,ver});}
 const read=f=>fs.readFileSync(path.join(ROOT,f));
@@ -185,7 +185,7 @@ const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),
 const apiCache={};
 function apiEntry(name){
   if(apiCache[name])return apiCache[name];
-  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS}:{images:images.urls};
+  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS}:{images:images.served()};
   const body=Buffer.from(JSON.stringify(obj));
   return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"'};
 }
@@ -206,12 +206,21 @@ const SEC={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X
 const server=http.createServer((req,res)=>{
   for(const k in SEC)res.setHeader(k,SEC[k]);
   if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
-  if(!LIM.off){const r=httpLim.take(ipOf(req));if(!r.ok){res.writeHead(429,{'Content-Type':'text/plain','Retry-After':r.retry});return res.end(`Too many requests. Try again in ${r.retry} s.`);}}
+  if(!LIM.off&&!req.url.startsWith('/img/')){const r=httpLim.take(ipOf(req));if(!r.ok){res.writeHead(429,{'Content-Type':'text/plain','Retry-After':r.retry});return res.end(`Too many requests. Try again in ${r.retry} s.`);}}
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
   const q=req.url.indexOf('?'),url=q<0?req.url:req.url.slice(0,q),query=q<0?'':req.url.slice(q+1);
   if(url==='/api/data')return serveApi(req,res,'data');
   if(url==='/api/images')return serveApi(req,res,'images');
   if(url==='/favicon.ico'){res.writeHead(302,{Location:'/favicon.png?v='+ICONVER['/favicon.png']});return res.end();}
+  // pictures of the characters saved in img/ (see images.js): the URL carries ?v=, so the browser keeps them for a year
+  if(url.startsWith('/img/')){
+    const mm=/^\/img\/([a-z0-9_-]+)\.(jpg|png|webp|gif)$/.exec(url),L=mm&&images.local[mm[1]];
+    if(!L||L.file!==mm[1]+'.'+mm[2]){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}
+    const ct={jpg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[mm[2]];
+    res.writeHead(200,{'Content-Type':ct,'Cache-Control':query==='v='+L.ver?'public, max-age=31536000, immutable':'public, max-age=86400'});
+    if(req.method==='HEAD')return res.end();
+    return fs.createReadStream(path.join(images.DIR,L.file)).on('error',()=>res.end()).pipe(res);
+  }
   const m=mem.get(url);
   if(m){
     // a versioned URL whose ?v= matches the file may be cached for a year; everything else is revalidated (ETag, so usually a 304)
@@ -307,5 +316,5 @@ process.on('uncaughtException',e=>console.error('uncaught:',e));
 process.on('unhandledRejection',e=>console.error('unhandled:',e));
 server.listen(process.env.PORT||3000);
 {const missing=Object.keys(chars).filter(id=>!images.urls[id]);
-  if(missing.length)console.warn(`Note: ${missing.length} of ${Object.keys(chars).length} characters have no image in images.json yet. Run "npm run images" locally and commit images.json, otherwise they are looked up again after every deploy.`);}
-images.fill(chars,()=>{delete apiCache.images;wss.clients.forEach(w=>send(w,{t:'images',images:images.urls}));});
+  if(missing.length)console.warn(`Note: ${missing.length} of ${Object.keys(chars).length} characters have no image in images.json yet. Run "npm run images" locally and commit images.json and the img/ folder, otherwise they are looked up again after every deploy.`);}
+images.fill(chars,()=>{delete apiCache.images;wss.clients.forEach(w=>send(w,{t:'images',images:images.served()}));});

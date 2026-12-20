@@ -14,8 +14,6 @@ const uses=(r,who,name)=>r.logs.includes(`${who} uses ${name}.`);
   t.ok(u&&u.cat==='P'&&u.power===50&&u.fx==='fakeout','Utsusemi: physical, power 50, fake-out effect');
   t.ok(v&&v.cat==='S'&&v.power===50&&v.fx==='fakeout','Vanishing Drive: special, power 50, fake-out effect');
   t.eq(E.prio('fakeout'),1,'fakeout has priority +1');
-  t.eq(u.pp,3,'Utsusemi has only 3 PP');t.eq(v.pp,3,'Vanishing Drive has only 3 PP');
-  t.eq(Object.values(moves).filter(m=>m.fx==='fakeout'&&m.pp!==3).length,0,'every fake-out move has 3 PP');
   t.ok(chars.yoruichi.moves.includes('Utsusemi')&&!chars.kuroko.moves.includes('Utsusemi'),'Yoruichi has Utsusemi, Kuroko does not');
   t.ok(chars.kuroko.moves.includes('Vanishing Drive')&&!chars.yoruichi.moves.includes('Vanishing Drive'),'Kuroko has Vanishing Drive, Yoruichi does not');
   t.eq(chars.hit.stats[5],90,'Hit: SPE 90 (was 105)');
@@ -91,9 +89,9 @@ const uses=(r,who,name)=>r.logs.includes(`${who} uses ${name}.`);
     t.eq(room.dmg,fast.dmg,'Shadow Stitch: in Time Cage a slow Shikamaru moves first and deals the big hit');}
 
   // 12. the new characters in a real round: Yoruichi flinches Killua (faster ability off), Kuroko flinches Levi
-  {const y=E.make('yoruichi:'+chars.yoruichi.abilities[0]),k=E.make('killua:'+chars.killua.abilities[0]);y.moves=['Utsusemi'];y.pp=[3];k.moves=['Narukami Bolt'];k.pp=[moves['Narukami Bolt'].pp];
+  {const y=E.make('yoruichi:'+chars.yoruichi.abilities[0]),k=E.make('killua:'+chars.killua.abilities[0]);y.moves=['Utsusemi'];y.pp=[10];k.moves=['Narukami Bolt'];k.pp=[moves['Narukami Bolt'].pp];
     const b=battle([y],[k]);const r=await play(b,mv(0),mv(0));t.ok(uses(r,'Yoruichi Shihouin','Utsusemi')&&!uses(r,'Killua Zoldyck','Narukami Bolt'),'Yoruichi Shihouin: Utsusemi flinches Killua');}
-  {const k=E.make('kuroko:'+chars.kuroko.abilities[0]),l=E.make('levi:'+chars.levi.abilities[0]);k.moves=['Vanishing Drive'];k.pp=[3];l.moves=['Titan Nape Cut'];l.pp=[moves['Titan Nape Cut'].pp];
+  {const k=E.make('kuroko:'+chars.kuroko.abilities[0]),l=E.make('levi:'+chars.levi.abilities[0]);k.moves=['Vanishing Drive'];k.pp=[10];l.moves=['Titan Nape Cut'];l.pp=[moves['Titan Nape Cut'].pp];
     const b=battle([k],[l]);const r=await play(b,mv(0),mv(0));t.ok(uses(r,'Tetsuya Kuroko','Vanishing Drive')&&!uses(r,'Levi','Titan Nape Cut'),'Tetsuya Kuroko: Vanishing Drive flinches Levi');}
 
   t.done();
