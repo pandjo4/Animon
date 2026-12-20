@@ -48,7 +48,7 @@ const nextMsg=(w,pred,ms=2000)=>new Promise((res,rej)=>{const to=setTimeout(()=>
     t.ok(man.icons.some(i=>i.sizes==='192x192')&&man.icons.some(i=>i.sizes==='512x512'&&i.purpose==='any')&&man.icons.length===2,'manifest: exactly the 192 and 512 icons');
     for(const i of man.icons){const f=await fetch(s.base+i.src);t.ok(f.status===200&&/image\/png/.test(f.headers.get('content-type')),`icon ${i.src} is served`);}
     t.eq((await fetch(s.base+'/icon-192.png')).status,200,'icon-192 (also favicon and home-screen icon) is served');
-    t.ok(/rel="apple-touch-icon" href="\/icon-192\.png"/.test(html)&&/rel="manifest"/.test(html),'index.html links the manifest and the apple-touch-icon');
+    t.ok(/rel="apple-touch-icon" href="\/apple-touch-icon\.png\?v=[0-9a-f]{10}"/.test(html)&&/rel="manifest"/.test(html),'index.html links the manifest and the apple-touch-icon');
     t.ok(/id="install"/.test(html),'the Install button exists in the page');
 
     r=await fetch(s.base+'/sw.js');const sw=await r.text();

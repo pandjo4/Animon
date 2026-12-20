@@ -173,15 +173,17 @@ button.pri{background:linear-gradient(120deg,#ff4d5e,#d3172f);color:#fff;border:
 .hint{margin:10px 0 0;font-size:12px;color:var(--mute)}
 .hint[hidden]{display:none}
 #slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-top:8px}
-.slot{--c1:#888;--c2:#888;position:relative;display:grid;grid-template-columns:1fr;justify-items:center;align-content:start;gap:6px;padding:12px 8px 10px;
+.slot{--c1:#888;--c2:#888;position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;justify-items:center;align-content:stretch;gap:6px;padding:12px 8px 10px;
   border-radius:16px;cursor:pointer;text-align:center;transition:transform .15s,box-shadow .15s;
   border:2px solid color-mix(in srgb,var(--c1) 70%,#000);
   background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 30%,#14122b),color-mix(in srgb,var(--c2) 18%,#14122b))}
 .slot:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--c1) 35%,transparent)}
 .slot .ph{width:100%;display:flex;justify-content:center}
 .slot .ph img{width:92px;height:122px;border-radius:11px}
-.slot .sinfo{min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;justify-items:center}
-.slot b{display:block;max-width:100%;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+/* name at the top, types + ability pinned to the bottom, so every card in the row lines up whatever the name length */
+.slot .sinfo{min-width:0;width:100%;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:5px}
+.slot .sinfo .tps{margin-top:auto}
+.slot b{display:block;max-width:100%;font-size:14px;line-height:1.2;overflow-wrap:break-word;text-wrap:balance}
 .slot .tps{justify-content:center}
 .abchip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin:0;padding:3px 10px;border-radius:99px;background:#0003;border-color:var(--hot);color:var(--hot)}
 .slot .sc{display:flex;gap:6px;margin-top:2px}
@@ -405,9 +407,9 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 #mbar{display:none}
 /* wide desktop: horizontal team cards */
 @media(min-width:1280px){
-  .slot{grid-template-columns:70px minmax(0,1fr) auto;justify-items:stretch;align-items:center;text-align:left;gap:10px;padding:10px 12px;min-height:112px}
-  .slot .ph{width:70px}.slot .ph img{width:70px;height:96px}
-  .slot .sinfo{justify-items:start;align-content:center}
+  .slot{grid-template-columns:70px minmax(0,1fr) auto;grid-template-rows:auto;justify-items:stretch;align-items:stretch;text-align:left;gap:10px;padding:10px 12px;min-height:112px}
+  .slot .ph{width:70px;align-self:start}.slot .ph img{width:70px;height:96px}
+  .slot .sinfo{align-items:flex-start}
   .slot .tps{justify-content:flex-start}
   .slot .sc{flex-direction:column;align-self:start;margin:0;gap:4px}.slot .sc button{width:26px;height:26px;font-size:13px}
   .slot.empty{min-height:56px}

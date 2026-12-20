@@ -163,15 +163,16 @@ const mem=new Map();   // url -> {body,gz,etag,type,ver}
 function addMem(url,body,type,ver){body=Buffer.from(body);mem.set(url,{body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"',type,ver});}
 const read=f=>fs.readFileSync(path.join(ROOT,f));
 const VER={};for(const f of VERSIONED){const b=read(f);VER[f]=sha(b).slice(0,10);addMem('/'+f,b,TYPE[path.extname(f)],VER[f]);}
-const BUILD=sha(Buffer.from(Object.values(VER).join())).slice(0,10);
+const ICONS={'/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/apple-touch-icon.png':'apple-touch-icon.png','/favicon.png':'favicon.png'};
+const ICONVER={};for(const u in ICONS)ICONVER[u]=sha(read(ICONS[u])).slice(0,10);   // icon content hash: a new picture gets a new URL and a new service-worker build
+const BUILD=sha(Buffer.from(Object.values(VER).join()+Object.values(ICONVER).join())).slice(0,10);
 // the files that make the app start, also kept by the service worker (see sw.js)
 const FONTS=['bangers-400','nunito-400','nunito-700','nunito-800'].map(n=>'/fonts/'+n+'.woff2');
-const ICONS={'/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'};
 const vurl=f=>'/'+f+'?v='+VER[f];
-addMem('/',read('index.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>VER[f]||m),TYPE['.html']);
-addMem('/offline.html',read('offline.html'),TYPE['.html']);
-addMem('/manifest.webmanifest',read('manifest.webmanifest'),TYPE['.webmanifest']);
-addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...Object.keys(ICONS),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
+addMem('/',read('index.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>VER[f]||ICONVER['/'+f]||m),TYPE['.html']);
+addMem('/offline.html',read('offline.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.html']);
+addMem('/manifest.webmanifest',read('manifest.webmanifest').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.webmanifest']);
+addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...Object.keys(ICONS).map(u=>u+'?v='+ICONVER[u]),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);
 const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),...Object.fromEntries(Object.entries(ICONS).map(([u,f])=>[u,[f,'image/png']]))};   // streamed from disk
 // ---- cacheable JSON for the client: characters/moves/chart never change while the server runs, images do ----
 const apiCache={};
@@ -203,7 +204,7 @@ const server=http.createServer((req,res)=>{
   const q=req.url.indexOf('?'),url=q<0?req.url:req.url.slice(0,q),query=q<0?'':req.url.slice(q+1);
   if(url==='/api/data')return serveApi(req,res,'data');
   if(url==='/api/images')return serveApi(req,res,'images');
-  if(url==='/favicon.ico'){res.writeHead(302,{Location:'/icon-192.png'});return res.end();}
+  if(url==='/favicon.ico'){res.writeHead(302,{Location:'/favicon.png?v='+ICONVER['/favicon.png']});return res.end();}
   const m=mem.get(url);
   if(m){
     // a versioned URL whose ?v= matches the file may be cached for a year; everything else is revalidated (ETag, so usually a 304)
@@ -213,7 +214,8 @@ const server=http.createServer((req,res)=>{
     return serveEntry(req,res,m,m.type,cache);
   }
   const f=FILES[url];
-  if(f){res.writeHead(200,{'Content-Type':f[1],'Cache-Control':url.startsWith('/fonts/')?'public, max-age=31536000, immutable':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(ROOT,f[0])).on('error',()=>res.end()).pipe(res);}
+  if(f){const fresh=url.startsWith('/fonts/')||(ICONVER[url]&&query==='v='+ICONVER[url]);   // fonts and correctly versioned icons never change under that URL; an unversioned icon is always re-checked
+    res.writeHead(200,{'Content-Type':f[1],'Cache-Control':fresh?'public, max-age=31536000, immutable':'no-cache'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(ROOT,f[0])).on('error',()=>res.end()).pipe(res);}
   if(/\.[a-z0-9]{2,5}$/i.test(url)){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
   return serveEntry(req,res,mem.get('/'),TYPE['.html'],'no-cache');   // the game page (also for /?room=CODE)
 });
