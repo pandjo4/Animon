@@ -108,15 +108,18 @@ function setAb(id,ab){const n=inTeam(id);if(n>=0)team[n]=id+':'+ab;else pend[id]
 function save(){lsSet('team',JSON.stringify(team));roster();if(!$('modal').hidden&&det)openDet(det,true);}
 const fixAb=e=>{const[id,ab]=e.split(':'),c=D.chars[id];return id+':'+(c.abilities.includes(ab)?ab:c.ability);};
 /* ---------- lobby ---------- */
-const total=c=>c.stats.reduce((a,b)=>a+b,0);
+const total=Search.total;
 // Search text of a character: name, types, abilities, moves and the HIDDEN anime tags (never displayed, only searchable).
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const hay=c=>c._h||(c._h=' '+norm([c.name,...c.types,...c.abilities,...c.moves,...(c.tags||[])].join(' '))+' ');
 // every word of the query must match: short words (1-2 letters, like "op" or "dn") only at the start of a word, longer ones anywhere
 function matches(c,words){const h=hay(c);return words.every(w=>w.length<=2?h.includes(' '+w):h.includes(w));}
+let sortRev=false;   // false: the sort's natural order (stats high to low, A-Z); true: reversed
+function sortUi(){const k=$('sort').value,b=$('dir'),az=k==='az';b.disabled=!k;b.textContent=!k?'↕':az?(sortRev?'Z → A':'A → Z'):(sortRev?'Low → High':'High → Low');b.title=k?'Click to reverse the order':'Choose a sort first';}
 function roster(){
-  const words=norm($('q').value).split(' ').filter(Boolean),k=$('sort').value,val=c=>k==='t'?total(c):c.stats[k];
-  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>matches(c,words)).sort((a,b)=>!k?0:k==='az'?a.name.localeCompare(b.name):val(b)-val(a)).map(c=>{
+  const q=Search.parse($('q').value),words=norm(q.text).split(' ').filter(Boolean),k=$('sort').value,val=c=>Search.statOf(c,k),dir=sortRev?-1:1;
+  sortUi();
+  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>Search.passes(c,q.filters)&&matches(c,words)).sort((a,b)=>!k?0:dir*(k==='az'?a.name.localeCompare(b.name):val(b)-val(a))).map(c=>{
     const on=inTeam(c.id)>=0,d=E('div','char'+(on?' on':''),`<div class="ph"></div><div><h3>${c.name}</h3><div class="tps">${c.types.map(pill).join('')}</div>${bars(c)}<div class="ab">Total: <b>${total(c)}</b></div><div class="ab">Ability: <b>${abOf(c.id)}</b></div></div><button class="add">${on?'✓ In team':'+ Add'}</button>`);
     d.style.cssText=cols(c);d.querySelector('.ph').append(face(c.id));
     d.querySelector('.add').onclick=e=>{e.stopPropagation();toggle(c.id);};
@@ -488,7 +491,8 @@ const go=t=>{
 for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
 let qT=null;
 $('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>D&&roster(),120);};   // no full re-render on every keystroke
-$('sort').onchange=()=>D&&roster();
+$('sort').onchange=()=>{sortRev=false;D&&roster();};
+$('dir').onclick=()=>{if($('sort').value){sortRev=!sortRev;D&&roster();}};
 $('stop').onclick=()=>{out({t:'leave'});setStatus({mode:'idle'});say('Cancelled.');};
 $('back').onclick=()=>{
   if($('again').hidden&&!confirm('Leave the match? You will forfeit.'))return;

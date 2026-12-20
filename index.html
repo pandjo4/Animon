@@ -31,7 +31,7 @@
   </div>
  </div>
  <div class="rostersec">
-  <div class="tools"><input id="q" placeholder="Search: name, type, ability, move"><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A-Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="stx">Statuses</button><button id="tc" class="pri">Type Chart</button></div>
+  <div class="tools"><input id="q" placeholder="Search: name, type, ability, move... or stats: atk&gt;100 spe&lt;100 total&gt;500" title="Stat filters: hp, atk, def, spa, spd, spe, total (also bst). Operators: &gt; &lt; &gt;= &lt;= =. Combine as many as you like, plus words."><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A-Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="dir" type="button" aria-label="Reverse sort order" disabled>↕</button><button id="stx">Statuses</button><button id="tc" class="pri">Type Chart</button></div>
   <div id="roster" class="grid"></div>
  </div>
 </section>
@@ -57,6 +57,6 @@
 <div id="mbar"><div class="tinfo"><div id="mbarTxt"></div><small id="mbarSub"></small></div><button id="mbarBtn" class="pri"></button></div>
 <div id="modal" hidden><div id="sheet"></div></div>
 <div id="toast" hidden role="status"></div>
-<script src="/info.js?v={{info.js}}"></script><script src="/titan-art.js?v={{titan-art.js}}"></script><script src="/app.js?v={{app.js}}"></script><script src="/pwa.js?v={{pwa.js}}"></script>
+<script src="/info.js?v={{info.js}}"></script><script src="/search.js?v={{search.js}}"></script><script src="/titan-art.js?v={{titan-art.js}}"></script><script src="/app.js?v={{app.js}}"></script><script src="/pwa.js?v={{pwa.js}}"></script>
 <noscript>Animon needs JavaScript.</noscript>
 </html>

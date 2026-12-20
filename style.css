@@ -200,6 +200,7 @@ button.pri{background:linear-gradient(120deg,#ff4d5e,#d3172f);color:#fff;border:
 .tools{position:sticky;top:0;z-index:5;margin:0 calc(var(--pad)*-1) 14px;padding:10px var(--pad);display:flex;gap:10px;flex-wrap:wrap;
   background:#070912ee;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
 .tools input{flex:1 1 260px;min-width:0}
+.tools #dir{min-width:96px}.tools #dir:disabled{opacity:.45;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .char{--c1:#888;--c2:#888;position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px;border-radius:18px 6px 18px 6px;cursor:pointer;
   border:1px solid color-mix(in srgb,var(--c1) 60%,#26334a);box-shadow:0 6px 18px #0002;

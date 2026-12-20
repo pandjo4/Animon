@@ -592,11 +592,11 @@ Mahapamarela Frost|Ice|S|110|85|8|frz20
 Weissschnabel Barrage|Ice|S|28|95|10|hit2-5
 Demon's Extract Blade|Ice|P|85|100|15|chl30
 Absolute Zero Cage|Ice|X|0|90|8|trap
-Utsusemi|Shadow|P|50|100|10|fakeout
+Utsusemi|Shadow|P|50|100|3|fakeout
 Shunko Strike|Martial|P|90|95|15|def-1:30
 Flash Goddess Kick|Martial|P|80|100|15|bld20
 Shunpo Mirage|Shadow|X|0|0|10|eva+1
-Vanishing Drive|Shadow|S|50|100|10|fakeout
+Vanishing Drive|Shadow|S|50|100|3|fakeout
 Phantom Shot|Shadow|S|90|95|15|spd-1:30
 Ignite Pass Kai|Neutral|S|100|90|10|
 Misdirection|Psychic|X|0|90|10|accu-1

@@ -1,6 +1,12 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v21 changes
+
+- **Utsusemi and Vanishing Drive now have 3 PP** (were 10), so the priority flinch can be used only 3 times per battle.
+- **Sort direction button** next to the sort menu: pick a stat (for example Speed) to see high to low, click the button to see low to high, click again to go back. A-Z flips to Z-A. Picking another sort resets the direction.
+- **Stat filters in the search** (new `search.js`, tests in `npm run test:search`): `atk>100`, `spe<100`, `total>500` (also `bst`). Stats: `hp atk def spa spd spe total`. Operators: `> < >= <= =`. Filters can be combined with each other and with normal words (`shadow spe>=120`); every condition must hold. Nothing matching shows an empty list.
+
 ## What is new in v20 (10 more icons)
 - **10 new icons** (each in 128 px and 48 px `-s`): `icons/move/` physical, special, status (move category, shown next to Physical / Special / Status in move buttons and the character details), `icons/log/` stat-stages, accuracy-evasion, last-events, `icons/status/` titan-form, flinch, `icons/ui/` install (Install app button) and lead (Lead badge, Make lead button).
 - Used in: Statuses sheet cards (Stat stages, Accuracy and Evasion, Flinch, Titan Form), the Titan Form chip, the "ATK +1" stat chip, the "Last events" header and the Install button (`index.html` now accepts `{{icons/<folder>/<name>.png}}` placeholders for versioned icon URLs).

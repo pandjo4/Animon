@@ -158,7 +158,7 @@ function leave(ws){
 // URL (/app.js?v=3fa9c1...), so the browser may keep them for a year and still gets the new version after every deploy.
 const ROOT=__dirname,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
 const TYPE={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-const SCRIPTS=['info.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css',...SCRIPTS];
+const SCRIPTS=['info.js','search.js','titan-art.js','app.js','pwa.js'],VERSIONED=['style.css',...SCRIPTS];
 const mem=new Map();   // url -> {body,gz,etag,type,ver}
 function addMem(url,body,type,ver){body=Buffer.from(body);mem.set(url,{body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"',type,ver});}
 const read=f=>fs.readFileSync(path.join(ROOT,f));
