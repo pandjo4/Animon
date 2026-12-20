@@ -190,6 +190,38 @@ for(const m of Object.values(moves)){
     if(fx==='snore')t.ok(d.hp<d.max,`${w}: works (deals damage) while asleep`);
     else t.ok(log.some(l=>/Sleeping Swordplay calls/.test(l)),`${w}: while asleep it calls another move`);
   }
+  else if(fx==='fakeout'){   // priority +1, and a foe that has not moved yet flinches (loses its move, no PP spent)
+    t.eq(E.prio(fx),1,`${w}: priority +1`);
+    const mkSide=()=>({a:mk({name:'Att',stats:[100,100,100,100,100,10],moveNames:[m.name]}),d:mk({name:'Def',stats:[1000,100,100,100,100,200],moveNames:['Bored Jab']})});
+    {const {a,d}=mkSide();const b=duel(a,d);b.choice=[{kind:'move',i:0},{kind:'move',i:0}];
+      t.pending=(t.pending||[]).concat(withRandomAsync(0,()=>E.step(b)).then(r=>{
+        t.ok(r.logs.includes('Att uses '+m.name+'.'),`${w}: the user moves`);
+        t.ok(!r.logs.includes('Def uses Bored Jab.'),`${w}: a much faster foe loses its move`);
+        t.ok(r.logs.some(l=>/Def flinched and couldn't move/.test(l)),`${w}: the log says the foe flinched`);
+        t.eq(d.pp[0],moves['Bored Jab'].pp,`${w}: a flinched move spends no PP`);t.eq(a.hp,a.max,`${w}: the foe's move did no damage`);}));}
+    {const {a,d}=mkSide();d.acted=true;useOnce(a,d);t.ok(!d.flinch,`${w}: no flinch when the foe has already moved this turn`);}
+    {const {a,d}=mkSide();d.switched=true;useOnce(a,d);t.ok(!d.flinch,`${w}: no flinch on a foe that just switched in`);}
+    {const {a,d}=mkSide();d.ability='Unbroken Soul';const log=useOnce(a,d);t.ok(!d.flinch,`${w}: Unbroken Soul is immune to the flinch`);t.ok(log.some(l=>/keeps it from flinching/.test(l)),`${w}: the log names Unbroken Soul`);}
+    {const {a,d}=mkSide();d.hp=1;useOnce(a,d);t.ok(d.hp===0&&!d.flinch,`${w}: a foe that faints does not get a flinch mark`);}
+    {const {a,d}=mkSide();d.ev=3;a.ac=0;const log=useOnce(a,d,{rand:0.9999,sureHit:false});t.ok(/Missed!/.test(log.join('|'))||m.acc===100,`${w}: setup`);if(/Missed!/.test(log.join('|')))t.ok(!d.flinch,`${w}: a missed move does not make the foe flinch`);}
+    {const {a,d}=mkSide();useOnce(a,d);t.ok(d.flinch===true,`${w}: the foe is marked as flinching after a hit`);E.endTurn(d,()=>{});t.ok(!d.flinch,`${w}: the flinch ends with the turn`);}
+  }
+  else if(x=fx.match(/^first(\d+)$/)){   // power N if the user moves before the foe, otherwise the move's own power
+    const ref=power=>withMove('Bored Jab',{type:m.type,cat:m.cat,power,fx:'',acc:100},()=>{const p=pair({...m,name:'Bored Jab'});return dmgOf(p.d,()=>useOnce(p.a,p.d));});
+    const direct=acted=>{const {a,d}=pair(m);d.acted=acted;return dmgOf(d,()=>useOnce(a,d));};
+    t.eq(direct(false),ref(+x[1]),`${w}: power ${x[1]} when the foe has not moved yet`);
+    t.eq(direct(true),ref(m.power),`${w}: power ${m.power} when the foe has already moved`);
+    t.ok(+x[1]>m.power,`${w}: the "moves first" power is higher than the normal power`);
+    t.eq(E.prio(fx),0,`${w}: no priority of its own`);
+    // in a real round: the faster user moves first (full power), the slower one moves second (normal power); Time Cage turns that around
+    const round=async(userSpe,room)=>{const a=mk({name:'Att',types:[TYPES.find(ty=>ty!==m.type)],stats:[100,800,800,800,800,userSpe],moveNames:[m.name]}),d=mk({name:'Def',types:[neutralTypeFor(m.type)],stats:[1000,100,100,100,100,100],moveNames:['Bored Jab']});
+      const b=duel(a,d,{trickRoom:room?5:0});b.choice=[{kind:'move',i:0},{kind:'move',i:0}];const h=d.hp;await withRandomAsync(0,()=>E.step(b));return h-d.hp;};
+    t.pending=(t.pending||[]).concat((async()=>{
+      const ref2=acted=>{const a=mk({name:'Att',types:[TYPES.find(ty=>ty!==m.type)],stats:[100,800,800,800,800,300],moveNames:[m.name]}),d=mk({name:'Def',types:[neutralTypeFor(m.type)],stats:[1000,100,100,100,100,100],moveNames:['Bored Jab']});d.acted=acted;const h=d.hp;withRandom(0,()=>E.attack(a,d,0,()=>{},duel(a,d),0));return h-d.hp;};
+      t.eq(await round(300,false),ref2(false),`${w}: a faster user deals the "first" damage in a round`);
+      t.eq(await round(1,false),ref2(true),`${w}: a slower user deals the normal damage in a round`);
+      t.eq(await round(1,true),ref2(false),`${w}: a slower user in Time Cage moves first and deals the "first" damage`);})());
+  }
   else t.ok(false,`${w}: effect "${fx}" has no behaviour test in test-moves.js - add one`);
 
   // ======== 3. the description shown in the game names the real numbers ========
@@ -209,6 +241,8 @@ for(const m of Object.values(moves)){
     else if(x=fx.match(/^byhp(\d+)$/))need.push(`${x[1]}%`,'base HP');
     else if(x=fx.match(/^fix(\d+)$/))need.push(x[1]);
     else if(fx==='monster')need.push('120','80');
+    else if(fx==='fakeout')need.push('Priority +1','flinch');
+    else if(x=fx.match(/^first(\d+)$/))need.push(`power ${x[1]}`,`Power ${m.power}`);
     else if(fx==='trickroom')need.push('5 turns');
     else if(fx==='tailwind')need.push('4 turns');
     else if(fx==='perish')need.push('3');

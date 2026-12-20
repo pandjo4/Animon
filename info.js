@@ -15,6 +15,8 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='drain')return 'Heals user for 50% of damage dealt';
  if(f==='drain25')return 'Heals user for 25% of damage dealt';
  if(x=f.match(/^recoil(\d+)$/))return `Recoil: the user loses ${x[1]}% of the damage it deals`;
+ if(f==='fakeout')return 'Priority +1. If the foe has not moved yet this turn it flinches and loses its move (Unbroken Soul is immune)';
+ if(x=f.match(/^first(\d+)$/))return `Power ${m.power}, but power ${x[1]} if the user moves before the foe (a foe that just switched in counts too)`;
  if(f==='monster')return 'Power 120 while in Monster Point form, otherwise 80';
  if(x=f.match(/^byhp(\d+)$/))return `Power is ${x[1]}% of the target's base HP stat (min 40, max 125); its current HP does not matter`;
  if(f==='lightfield')return '5 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
@@ -48,6 +50,7 @@ const EFFECT_CARDS=[
  {c:'#6d28d9',i:'🌙',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
  {c:'#0d9488',i:'⏳',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['5 turns','Both sides']},
  {c:'#86efac',i:'🌪️',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
+ {c:'#f97316',i:'💢',n:'Flinch',d:'A flinched character loses its move for the turn (no PP is spent). Utsusemi and Vanishing Drive have priority +1 and make a foe that has not moved yet flinch. It lasts only for that turn, and Unbroken Soul is immune.',t:['1 turn','Priority +1 moves','Unbroken Soul is immune']},
  {c:'#d97706',i:'👹',n:'Monster Point',d:'The first time Chopper\'s HP drops below 50% he becomes Monster Chopper: ATK x2.5 until the battle ends, even after switching.',t:['Below 50% HP','ATK x2.5']},
  {c:'#b4403a',i:'💥',n:'Titan Form',d:'The first time a Titan character drops below 75% HP it transforms and its stat goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on that stat no longer counts.',t:['Below 75% HP','Attack Titan: ATK','Armored Titan: DEF','Female Titan: SPA','Jaw Titan: SPE','Colossal Titan: SPD']}
 ];

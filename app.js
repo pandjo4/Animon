@@ -15,7 +15,7 @@ const tid=e=>e.split(':')[0],SL=['HP','ATK','DEF','SPA','SPD','SPE'];
 const CAT={P:'Physical',S:'Special',X:'Status'};
 const cols=c=>`--c1:${TC[c.types[0]]};--c2:${TC[c.types[1]||c.types[0]]}`;
 const bars=c=>c.stats.map((v,i)=>`<div class="st"><b>${SL[i]}</b><span class="bar"><i style="width:${Math.min(100,v/1.4)}%;background:hsl(${Math.min(v,140)},80%,52%)"></i></span><em>${v}</em></div>`).join('');
-const powVar=m=>/^byhp/.test(m.fx||'')?'Power varies':m.fx==='monster'?'Power 80 / 120':null;
+const powVar=m=>/^byhp/.test(m.fx||'')?'Power varies':m.fx==='monster'?'Power 80 / 120':/^first\d+$/.test(m.fx||'')?`Power ${m.power} / ${m.fx.slice(5)}`:null;
 const mvStat=m=>`${powVar(m)||(m.power?'Power '+m.power:m.fx&&m.fx.startsWith('fix')?'Fixed dmg':'Power -')} · Acc ${m.acc||'-'} · PP ${m.pp}`;
 const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
@@ -341,6 +341,7 @@ function powBattle(m,foe,a){
   const bh=/^byhp(\d+)$/.exec(m.fx||'');
   if(bh&&D.chars[foe.id])return 'Pow '+Math.max(40,Math.min(125,Math.round(D.chars[foe.id].stats[0]*bh[1]/100)));
   if(m.fx==='monster')return 'Pow '+(a.form==='monster'?120:80);
+  if(/^first\d+$/.test(m.fx||''))return `Pow ${m.power}/${m.fx.slice(5)}`;   // the second number applies when this move goes before the foe's
   return m.power?'Pow '+m.power:'Pow -';
 }
 function render(s){

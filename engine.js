@@ -68,8 +68,8 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
 function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
-  side.active=i;const c=side.team[i];c.guard=true;c.opening=true;log(`${side.name} sends out ${c.name}.`);
+  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
+  side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   if(!quiet)entry(side,foe,log);
 }
@@ -102,6 +102,8 @@ function use(a,d,i,log,b,side){
     if(has(a,'Unbroken Soul'))log(`${a.name} is unfazed by ${d.name}'s King Engine.`);
     else return log(`${a.name} is frightened by ${d.name}'s King Engine and loses its move!`);
   }
+  // Flinch (Utsusemi, Vanishing Drive): set earlier this turn by a faster move; the character loses its move, no PP is spent.
+  if(a.flinch){a.flinch=false;return log(`${a.name} flinched and couldn't move!`);}
   if(a.status==='slp'){if(--a.sleep<0){a.status=null;log(`${a.name} wakes up.`);}else if(!(i>=0&&['talk','snore'].includes(moves[a.moves[i]].fx)))return log(`${a.name} is fast asleep.`);}
   if(a.status==='frz'){if(a.frozen>=FRZ_MAX||chance(THAW)){a.status=null;log(`${a.name} thawed out.`);}else{a.frozen++;return log(`${a.name} is frozen solid.`);}}
   if(a.status==='par'&&chance(25))return log(`${a.name} is paralyzed and can't move.`);
@@ -153,9 +155,10 @@ function use(a,d,i,log,b,side){
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
   // effective power: some moves depend on the target's BASE HP stat (never on its current HP) or on the user's form
-  let pw=m.power;const bh=fx.match(/^byhp(\d+)$/);
+  let pw=m.power;const bh=fx.match(/^byhp(\d+)$/),first=fx.match(/^first(\d+)$/);
   if(bh)pw=Math.max(40,Math.min(125,Math.round(d.stats[0]*bh[1]/100)));
   else if(fx==='monster')pw=a.form==='monster'?120:80;
+  else if(first)pw=!d.acted?+first[1]:m.power;   // firstN: power N when the user moves before the target (the target has not acted yet this turn, a foe that just switched in counts too)
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
   let e=eff(m.type,d);if(has(a,'Exorcist Eye')&&e<1)e=1;const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
@@ -172,7 +175,7 @@ function use(a,d,i,log,b,side){
       if(has(a,'Plot Armor'))dmg*=1.2;
       if(has(a,'Sea Karate Mastery')&&m.type==='Water')dmg*=1.2;
       if(has(a,'Loyal Heart')&&a.team.some(x=>x.hp<=0))dmg*=1.25;
-      if(has(a,'Gamer Reflex')&&/^pr[1-9]/.test(fx))dmg*=1.5;
+      if(has(a,'Gamer Reflex')&&prio(fx)>0)dmg*=1.5;
       if(opening&&has(a,'Flashy Showman'))dmg*=1.3;
       if(has(a,'Ruthless Pride')&&pw>=100)dmg*=1.25;
       if(has(a,'Precise Form')&&pw<=60)dmg*=1.5;
@@ -200,6 +203,11 @@ function use(a,d,i,log,b,side){
   if(fx==='drain')heal(a,total/2,log);
   else if(fx==='drain25')heal(a,total/4,log);
   if(has(a,'Crimson Feast'))heal(a,total/4,log);
+  // Fake-out style moves: if the target has not moved yet this turn it flinches (Unbroken Soul is immune). Needs a surviving target.
+  if(fx==='fakeout'&&d.hp>0&&!d.acted&&!d.switched){   // a character that just switched in already used its turn: nothing to flinch
+    if(has(d,'Unbroken Soul'))log(`${d.name}'s Unbroken Soul keeps it from flinching.`);
+    else{d.flinch=true;log(`${d.name} flinched!`);}
+  }
   const s=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear)(\d+)/);
   if(s&&!has(a,'Brute Impact')&&chance(+s[2]))inflict(d,s[1],log);
   if(has(a,'Prominence Burn')&&m.type==='Fire'&&d.hp>0&&!d.status&&!has(a,'Brute Impact')&&chance(30))inflict(d,'brn',log);
@@ -216,6 +224,7 @@ function endTurn(c,log){
   if(c.status==='psn'){c.tox=Math.min(TOX_CAP,c.tox+1);indirect(c,c.max*c.tox/16,log);}
   if(c.status==='bld'||c.status==='seal'||c.status==='brn')indirect(c,c.max/DOT,log);   // Burn, Bleed, Seal: 1/16 max HP at the end of every turn
   if(c.hp>0&&has(c,'Hollow Rebirth'))heal(c,c.max/16,log);
+  c.flinch=false;
   if(c.intim>0)c.intim--;
   if(c.trap>0){c.trap--;indirect(c,c.max/16,log);}
   if(c.status==='chl'&&--c.chill<=0){c.status=null;log(`${c.name} warmed up.`);}
@@ -228,7 +237,7 @@ function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Ta
 
 
 // ---- one full round (used by the server and by sim.js) ----
-const prio=fx=>fx==='shield'?4:+(/^pr(-?\d)/.exec(fx)||[0,0])[1];
+const prio=fx=>fx==='shield'?4:fx==='fakeout'?1:+(/^pr(-?\d)/.exec(fx)||[0,0])[1];
 const left=s=>s.team.filter(c=>c.hp>0).length;
 const hpFrac=s=>s.team.reduce((t,c)=>t+c.hp/c.max,0);
 // Turn limit: more living characters wins, then more remaining HP%. Only a perfect tie is a draw.
@@ -249,7 +258,7 @@ async function step(b,onAction){
     log(`Turn ${b.turn}`);
     const acts=b.p.map((s,i)=>{const a=s.team[s.active],c=b.choice[i]||{kind:'move',i:fallback(a)};
       return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
-    b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
+    b.p.forEach(s=>s.team.forEach(c=>{c.acted=false;c.flinch=false;c.switched=false;}));
     acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
     for(const t of acts){
       const foe=b.p[1-t.i];

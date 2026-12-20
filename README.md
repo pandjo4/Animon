@@ -1,6 +1,32 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## What is new in v15 (two fake-out moves, two new characters, Hit and Shikamaru reworked)
+
+**Two new fake-out style moves** (effect code `fakeout`):
+- **Utsusemi** (Shadow, physical, power 50, priority +1), used by **Yoruichi Shihouin**.
+- **Vanishing Drive** (Shadow, special, power 50, priority +1), used by **Tetsuya Kuroko** (Kuroko's Basketball).
+- Both deal damage and make the target **flinch**: if the target has not moved yet this turn it loses its move (no PP spent). The flinch lasts only that turn. It does not happen if the move misses, if the target is protected by a Shield, if the target already moved (for example it used a higher priority move) or if the target is switching out. **Unbroken Soul** is immune (its text is now "Immune to Fear, Confusion and Flinch"). The engine keeps the mark in `flinch`, checks it in `use()` and clears it at the end of every turn and whenever a character leaves the field. There is a new *Flinch* card in the Effects sheet (`info.js`).
+
+**New characters** (hidden tags added: Yoruichi under Bleach, Kuroko under a new "Kuroko's Basketball" line):
+
+| Character | Types | HP/ATK/DEF/SPA/SPD/SPE | Abilities | Moves |
+|---|---|---|---|---|
+| Yoruichi Shihouin | Shadow/Martial | 68/90/62/50/70/120 | Flash Motion, Precise Form, Adrenaline Rush | Utsusemi, Shunko Strike, Flash Goddess Kick, Shunpo Mirage |
+| Tetsuya Kuroko | Shadow/Neutral | 78/45/72/112/98/105 | Precise Form, Poker Face, Calm Flow | Vanishing Drive, Phantom Shot, Ignite Pass Kai, Misdirection |
+
+Six new supporting moves were added for them (Shunko Strike, Flash Goddess Kick, Shunpo Mirage, Phantom Shot, Ignite Pass Kai, Misdirection). Precise Form (+50% for power 60 or less) fits the power 50 fake-outs. Yoruichi's stats were tuned with `npm run sim`: with the first draft (SPE 130, ATK 105) she won 62% of random 5v5 matches, with the final numbers about 53%; Kuroko is at about 51%.
+
+**Hit and Shikamaru Nara** (effect code `firstN`: power N if the user moves before the target, otherwise the normal power; a foe that just switched in counts as "has not moved"):
+- **Hit**: SPE 105 -> 90. **Pocket Time Strike** is no longer a priority +1 move: power 50, **power 100 if Hit moves first**, 10 PP.
+- **Shikamaru Nara**: **Shadow Stitch** is now power 70, **power 150 if he moves first**, 10 PP. With Time Cage (his own Shadow Trap Field) the slow user moves first, which is the point.
+- In the move list the power is shown as `Power 50 / 100` and `Power 70 / 150`. In the simulator Shikamaru went from about 43.6% to about 46.5%; Hit stays at about 49%.
+
+**Tests.** New `test-flinch.js` (`npm run test:flinch`, also part of `npm test`): fake-out against a faster foe, flinch lasting one turn, higher priority foe, Shield, switching, Unbroken Soul, two fake-outs, Time Cage, a foe knocked out, `firstN` in real rounds and in Time Cage, and the data of the new characters. `test-moves.js` got behaviour checks for `fakeout` and `firstN`. Data: 148 characters, 598 moves.
+
+**After adding characters:** run `npm run images` on your computer and commit `images.json` (the two new entries are empty).
+
+---
 ## What is new in v14 (status rework, tidier code, rate limits, installable app)
 
 **Status rules.**
@@ -81,7 +107,7 @@ Deploy the repository to Render as a Node web service. Build command: `npm insta
 | `npm run images` | Fills empty entries in `images.json` (run locally, then commit the file). |
 | `npm run sim` | Balance simulator (see below). |
 | `npm test` | Everything: data check, engine stress test, status rules, all moves vs. their descriptions, rate limiter, real-server test. |
-| `npm run test:engine` / `test:status` / `test:moves` / `test:ratelimit` / `test:server` | One part of the test suite. |
+| `npm run test:engine` / `test:status` / `test:moves` / `test:flinch` / `test:ratelimit` / `test:server` | One part of the test suite. |
 
 ## Data check
 `validate-data.js` runs at every start. It stops the server (so a Render deploy fails instead of breaking a match later) when: a move name used by a character does not exist; a character has other than 4 moves or 3 different abilities; a move or character name appears twice; an ability has no description in `INFO`; a move effect is not one the engine understands; types, stats, accuracy or PP are invalid; or a line in the `|` lists has the wrong number of fields. Blank lines in the lists are skipped. Warnings (a move shared by two characters, an unused move) are only printed.
