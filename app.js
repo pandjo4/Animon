@@ -127,7 +127,7 @@ function roster(){
   $('slots').replaceChildren(...Array.from({length:5},(_,n)=>{
     const t=team[n];
     if(!t){const e=E('div','slot empty',`<b>+</b><span>Slot ${n+1}</span>`);e.onclick=()=>$('q').scrollIntoView({behavior:'smooth',block:'center'});return e;}
-    const id=tid(t),c=D.chars[id],ab=abOf(id),s=E('div','slot',`${n?'':'<span class="lead">★ Lead</span>'}<div class="ph"></div><div class="sinfo"><b></b><div class="tps">${c.types.map(pill).join('')}</div><button class="abchip">${ab} ▾</button></div><div class="sc"><button class="up" title="Move toward the lead" aria-label="Move toward the lead">‹</button><button title="Remove" aria-label="Remove">✕</button></div>`);
+    const id=tid(t),c=D.chars[id],ab=abOf(id),s=E('div','slot',`${n?'':`<span class="lead">${icon('ui/lead',16)} Lead</span>`}<div class="ph"></div><div class="sinfo"><b></b><div class="tps">${c.types.map(pill).join('')}</div><button class="abchip">${ab} ▾</button></div><div class="sc"><button class="up" title="Move toward the lead" aria-label="Move toward the lead">‹</button><button title="Remove" aria-label="Remove">✕</button></div>`);
     s.style.cssText=cols(c);s.querySelector('.ph').append(face(id));s.querySelector('b').textContent=c.name;
     const[b1,b2,b3]=s.querySelectorAll('button');b1.title=D.info[ab]||'Change ability';b2.disabled=!n;
     s.onclick=()=>openDet(id);b1.onclick=e=>{e.stopPropagation();openDet(id);};
@@ -147,9 +147,9 @@ function openDet(id,keep){
   modal('det');const sh=$('sheet');
   sh.innerHTML=`<button class="x">✕</button>
   <div class="dh" style="${cols(c)}"><div class="ph"></div><div><h2>${c.name}</h2><div class="tps" style="margin-bottom:10px">${c.types.map(pill).join('')}</div>${bars(c)}<div class="sub" style="margin:6px 0 0">Base stat total: <b>${bst}</b></div></div></div>
-  <div class="row"><button class="pri" id="dadd" ${!on&&team.length>=5?'disabled':''}>${on?'Remove from team':team.length>=5?'Team is full':'Add to team'}</button>${on&&inTeam(id)>0?'<button id="dlead">★ Make lead</button>':''}</div>
+  <div class="row"><button class="pri" id="dadd" ${!on&&team.length>=5?'disabled':''}>${on?'Remove from team':team.length>=5?'Team is full':'Add to team'}</button>${on&&inTeam(id)>0?`<button id="dlead">${icon('ui/lead',20)} Make lead</button>`:''}</div>
   <h4>Abilities: pick one for this character</h4><div class="abl">${c.abilities.map(a=>`<label class="abc${a===cur?' sel':''}" data-a="${a}"><b>${a}</b>${a===c.ability?'<small>Default</small>':''}<span>${D.info[a]||''}</span></label>`).join('')}</div>
-  <h4>Moves</h4><div class="mvl">${c.moves.map(n=>{const m=D.moves[n];return `<div class="mvi" style="--t:${TC[m.type]}"><div class="r1">${pill(m.type)}<strong>${n}</strong><span class="tp" style="--t:#ffffff22;--ink2:#ddd">${CAT[m.cat]}</span><span class="n">${mvStat(m)}</span></div>${fxText(m)?`<div class="fx">${fxText(m)}</div>`:''}</div>`;}).join('')}</div>`;
+  <h4>Moves</h4><div class="mvl">${c.moves.map(n=>{const m=D.moves[n];return `<div class="mvi" style="--t:${TC[m.type]}"><div class="r1">${pill(m.type)}<strong>${n}</strong><span class="tp cat" style="--t:#ffffff22;--ink2:#ddd">${catIc(m.cat)}${CAT[m.cat]}</span><span class="n">${mvStat(m)}</span></div>${fxText(m)?`<div class="fx">${fxText(m)}</div>`:''}</div>`;}).join('')}</div>`;
   sh.querySelector('.dh .ph').append(Object.assign(face(id),{}));
   $('dadd').onclick=()=>toggle(id);
   if($('dlead'))$('dlead').onclick=()=>{const n=inTeam(id);team.unshift(team.splice(n,1)[0]);save();};
@@ -189,7 +189,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
    ICONV is filled in by server.js with the content hash of every icon file, so a new picture gets a new URL (?v=...). */
 const ICONV=/*ICONVER*/{};
 // icon('status/burn',36) -> <img>. Up to 24 px the small 48 px file is used (log, chips), above that the 128 px one.
-// A key without a picture (an emoji such as '▲') is shown as text, so a missing icon never breaks the page.
+// A key without a picture (a plain emoji) is shown as text, so a missing icon never breaks the page.
 function icon(key,px,cls,lazy){
   const small=px<=24,f=small?key+'-s':key,v=ICONV[f];
   if(!v)return `<span class="ic-fb">${esc(key)}</span>`;
@@ -197,6 +197,7 @@ function icon(key,px,cls,lazy){
 }
 const ic=(name,px=16,cls)=>icon('status/'+name,px,cls),icLog=(name,px=20,cls)=>icon('log/'+name,px,cls),icField=(name,px=24,cls)=>icon('field/'+name,px,cls);
 const SI={brn:'burn',psn:'poison',frz:'freeze',par:'paralysis',slp:'sleep',bld:'bleed',seal:'seal',cnf:'confusion',chl:'frostbite',bln:'blind',fear:'fear'};
+const catIc=(cat,px=16)=>({P:icon('move/physical',px),S:icon('move/special',px),X:icon('move/status',px)}[cat]||'');   // move category: Physical / Special / Status
 const siIcon=(s,px=16)=>SI[s]?ic(SI[s],px):'●';
 // same maths as eff() in engine.js: x2 per super-effective type, x0.5 per resisted type
 const effMult=(type,defTypes)=>defTypes.reduce((m,d)=>{const r=D.chart[type];return r?m*(r[0].split(' ').includes(d)?2:r[1].split(' ').includes(d)?.5:1):m;},1);
@@ -209,9 +210,9 @@ const efBadge=(m,foe,atk)=>{
 };
 const chipsHtml=c=>
   (c.form==='monster'?`<span class="chip bad">${icLog('monster-point',16)} Monster Point · ATK ×2.5</span>`:'')+
-  (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">💥 ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
+  (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">${ic('titan-form')} ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
   (c.status?`<span class="chip bad">${siIcon(c.status)} ${STN[c.status]}</span>`:'')+
-  (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?'▲':'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
+  (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?icLog('stat-stages',16):'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
   (c.intim>0?`<span class="chip bad">${ic('intimidated')} ATK -25% (${c.intim})</span>`:'')+
   (c.perish>0?`<span class="chip bad">${ic('death-mark')} Death Mark ${c.perish}</span>`:'');
 let fnI=0;const FN_X=[0,-30,26,-14,32,-26];
@@ -367,7 +368,7 @@ function render(s){
   const isBlk=n=>frost&&D.moves[n]&&D.moves[n].cat==='X';
   const none=a.moves.every((n,i)=>a.pp[i]<=0||isBlk(n)),noPP=a.pp.every(n=>n<=0);
   $('moves').replaceChildren(...(none?['Last Stand']:a.moves).map((n,i)=>{
-    const m=D.moves[n],blk=!none&&isBlk(n),b=E('button','mv2'+(blk?' blk':''),m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'-'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${blk?ic('frostbite',16)+' Blocked by Frostbite (status moves cannot be used)':fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">${noPP?'No PP left':'No usable moves (Frostbite)'}</div>`);
+    const m=D.moves[n],blk=!none&&isBlk(n),b=E('button','mv2'+(blk?' blk':''),m?`<div class="r1"><strong>${n}</strong><span>${efBadge(m,foe,a)}${pill(m.type)}</span></div><div class="r2">${catIc(m.cat)} ${CAT[m.cat]} · ${powBattle(m,foe,a)} · Acc ${m.acc||'-'} · PP ${a.pp[i]}/${m.pp}</div><div class="r3">${blk?ic('frostbite',16)+' Blocked by Frostbite (status moves cannot be used)':fxText(m)}</div>`:`<div class="r1"><strong>Last Stand</strong>${pill('Neutral')}</div><div class="r2">${noPP?'No PP left':'No usable moves (Frostbite)'}</div>`);
     if(m)b.style.setProperty('--t',TC[m.type]);
     b.disabled=!can||forced||(!none&&(a.pp[i]<=0||blk));b.onclick=()=>act('move',none?-1:i);return b;
   }));

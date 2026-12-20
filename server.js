@@ -172,11 +172,11 @@ const VER={};for(const f of VERSIONED){let b=read(f);if(f==='app.js')b=Buffer.fr
   VER[f]=sha(b).slice(0,10);addMem('/'+f,b,TYPE[path.extname(f)],VER[f]);}
 const BUILD=sha(Buffer.from(Object.values(VER).join()+Object.values(ICONVER).join())).slice(0,10);   // every icon hash is part of the service-worker build
 // kept by the service worker: the app icons, every small (48 px) game icon and the large (128 px) ones the Statuses sheet shows. Other large files stay with the browser cache.
-const PRECACHE_ICONS=Object.keys(ICONS).filter(u=>!u.startsWith('/icons/')||u.endsWith('-s.png')||/^\/icons\/(status|field)\//.test(u)||u==='/icons/log/monster-point.png');
+const PRECACHE_ICONS=Object.keys(ICONS).filter(u=>!u.startsWith('/icons/')||u.endsWith('-s.png')||/^\/icons\/(status|field)\//.test(u)||['/icons/log/monster-point.png','/icons/log/stat-stages.png','/icons/log/accuracy-evasion.png'].includes(u));
 // the files that make the app start, also kept by the service worker (see sw.js)
 const FONTS=['bangers-400','nunito-400','nunito-700','nunito-800'].map(n=>'/fonts/'+n+'.woff2');
 const vurl=f=>'/'+f+'?v='+VER[f];
-addMem('/',read('index.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>VER[f]||ICONVER['/'+f]||m),TYPE['.html']);
+addMem('/',read('index.html').toString().replace(/\{\{([\w./-]+)\}\}/g,(m,f)=>VER[f]||ICONVER['/'+f]||m),TYPE['.html']);
 addMem('/offline.html',read('offline.html').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.html']);
 addMem('/manifest.webmanifest',read('manifest.webmanifest').toString().replace(/\{\{([\w.-]+)\}\}/g,(m,f)=>ICONVER['/'+f]||m),TYPE['.webmanifest']);
 addMem('/sw.js',read('sw.js').toString().split('__BUILD__').join(BUILD).split('__PRECACHE__').join(JSON.stringify(['/offline.html',...PRECACHE_ICONS.map(u=>u+'?v='+ICONVER[u]),...FONTS,...VERSIONED.map(vurl)])),TYPE['.js']);

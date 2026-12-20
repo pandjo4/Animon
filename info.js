@@ -26,7 +26,7 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1'}[f]||'';}
-// i: icon key ("<folder>/<name>" under /icons/) or, where there is no icon yet, a plain emoji (▲ 🎯 💢 💥) that the page shows as it is
+// i: icon key ("<folder>/<name>" under /icons/) or a plain emoji that the page shows as it is (none are left)
 const STATUS_CARDS=[
  {c:'#ef4444',i:'status/burn',n:'Burn',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical (ATK) move. ATK is reduced by 25%.',t:['1/16 per turn','1/16 per physical move','ATK x0.75'],im:'Holy Vessel'},
  {c:'#a855f7',i:'status/poison',n:'Poison',d:'Loses 1/16 of max HP at the end of the first turn, then 2/16, then 3/16 every turn after that. The count starts over when the character switches out.',t:['1/16, 2/16, 3/16 per turn'],im:'Holy Vessel'},
@@ -41,8 +41,8 @@ const STATUS_CARDS=[
  {c:'#7c3aed',i:'status/fear',n:'Fear',d:'ATK and SPA are reduced by 20%.',t:['ATK x0.8','SPA x0.8'],im:'Unbroken Soul'}
 ];
 const EFFECT_CARDS=[
- {c:'#4ade80',i:'▲',n:'Stat stages',d:'ATK, DEF, SPA, SPD or SPE can go from -3 to +3. A character holds only one stat change at a time, so changing another stat replaces the old one. Switching out resets it.',t:['+1 x1.5','+2 x2','+3 x2.5','-1 x0.67','-2 x0.5','-3 x0.4']},
- {c:'#fbbf24',i:'🎯',n:'Accuracy and Evasion',d:'Each stage moves the hit chance by 15%, from -3 to +3. The attacker\'s accuracy stage and the target\'s evasion stage cancel each other out.',t:['15% per stage']},
+ {c:'#4ade80',i:'log/stat-stages',n:'Stat stages',d:'ATK, DEF, SPA, SPD or SPE can go from -3 to +3. A character holds only one stat change at a time, so changing another stat replaces the old one. Switching out resets it.',t:['+1 x1.5','+2 x2','+3 x2.5','-1 x0.67','-2 x0.5','-3 x0.4']},
+ {c:'#fbbf24',i:'log/accuracy-evasion',n:'Accuracy and Evasion',d:'Each stage moves the hit chance by 15%, from -3 to +3. The attacker\'s accuracy stage and the target\'s evasion stage cancel each other out.',t:['15% per stage']},
  {c:'#9f1239',i:'status/intimidated',n:'Intimidated',d:'ATK is reduced by 25% for 2 turns. Conqueror Aura applies it when its owner enters the battle.',t:['ATK x0.75','2 turns']},
  {c:'#d97706',i:'status/trapped',n:'Trapped',d:'The character cannot switch out for 4 turns and loses 1/16 of its max HP at the end of each of them.',t:['4 turns','1/16 HP per turn']},
  {c:'#475569',i:'status/death-mark',n:'Death Mark',d:'A countdown of 3 begins. It drops by 1 at the end of every turn and the character faints at 0. Switching out removes the mark.',t:['3 turns']},
@@ -51,9 +51,9 @@ const EFFECT_CARDS=[
  {c:'#6d28d9',i:'field/dark-domain',n:'Dark Domain',d:'Shadow, Demon, Poison, Fire, Psychic, Beast and Reality moves deal 1.5x damage. Eclipse Domain and Decay Domain create it.',t:['5 turns','Both sides']},
  {c:'#0d9488',i:'field/time-cage',n:'Time Cage',d:'The slower character moves first. Move priority still comes before Speed. Using the move again cancels it.',t:['5 turns','Both sides']},
  {c:'#86efac',i:'field/sky-current',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
- {c:'#f97316',i:'💢',n:'Flinch',d:'A flinched character loses its move for the turn (no PP is spent). Utsusemi and Vanishing Drive have priority +1 and make a foe that has not moved yet flinch. It lasts only for that turn, and Unbroken Soul is immune.',t:['1 turn','Priority +1 moves','Unbroken Soul is immune']},
+ {c:'#f97316',i:'status/flinch',n:'Flinch',d:'A flinched character loses its move for the turn (no PP is spent). Utsusemi and Vanishing Drive have priority +1 and make a foe that has not moved yet flinch. It lasts only for that turn, and Unbroken Soul is immune.',t:['1 turn','Priority +1 moves','Unbroken Soul is immune']},
  {c:'#d97706',i:'log/monster-point',n:'Monster Point',d:'The first time Chopper\'s HP drops below 50% he becomes Monster Chopper: ATK x2.5 until the battle ends, even after switching.',t:['Below 50% HP','ATK x2.5']},
- {c:'#b4403a',i:'💥',n:'Titan Form',d:'The first time a Titan character drops below 75% HP it transforms and its stat goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on that stat no longer counts.',t:['Below 75% HP','Attack Titan: ATK','Armored Titan: DEF','Female Titan: SPA','Jaw Titan: SPE','Colossal Titan: SPD']}
+ {c:'#b4403a',i:'status/titan-form',n:'Titan Form',d:'The first time a Titan character drops below 75% HP it transforms and its stat goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on that stat no longer counts.',t:['Below 75% HP','Attack Titan: ATK','Armored Titan: DEF','Female Titan: SPA','Jaw Titan: SPE','Colossal Titan: SPD']}
 ];
 const api={SN,STN,fxText,STATUS_CARDS,EFFECT_CARDS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Info=api;

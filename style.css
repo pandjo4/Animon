@@ -537,4 +537,14 @@ img{max-width:100%}
 /* icons (/icons/*): drawn from 128 px / 48 px files, so they stay sharp on retina screens; never stretched, aligned with the text */
 .ic{display:inline-block;flex:none;vertical-align:middle;object-fit:contain;image-rendering:auto;-webkit-user-drag:none;user-select:none;max-width:none;background:none;border:0;border-radius:0}
 .ic-fb{display:inline-block;line-height:1;vertical-align:middle}
-.mv2 .r3 .ic{width:16px;height:16px;margin:-2px 3px 0 0}
+.mv2 .r3 .ic,.mv2 .r2 .ic{width:16px;height:16px;margin:-2px 3px 0 0}
+.tp.cat{display:inline-flex;align-items:center;gap:4px}
+.tp.cat .ic{width:16px;height:16px;margin-left:-3px}
+.inst{display:inline-flex;align-items:center;gap:6px}
+.inst .ic{width:18px;height:18px}
+.recent .rh span:first-child{display:inline-flex;align-items:center;gap:6px}
+.recent .rh .ic{width:18px;height:18px}
+.lead{display:inline-flex;align-items:center;gap:3px}
+.lead .ic{width:16px;height:16px;margin:-3px 0 -3px -6px}
+#dlead{display:inline-flex;align-items:center;gap:6px}
+#dlead .ic{width:20px;height:20px}

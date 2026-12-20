@@ -60,7 +60,7 @@ const nextMsg=(w,pred,ms=2000)=>new Promise((res,rej)=>{const to=setTimeout(()=>
     // ================= picture icons (/icons/...) =================
     const appUrl=refs.find(x=>x[1].startsWith('/app.js'))[1],appSrc=await (await fetch(s.base+appUrl)).text();
     const iconMap=JSON.parse(appSrc.match(/const ICONV=(\{.*?\});/)[1]);
-    t.ok(Object.keys(iconMap).length>=76,`app.js carries the hash of every icon (${Object.keys(iconMap).length})`);
+    t.ok(Object.keys(iconMap).length>=96,`app.js carries the hash of every icon (${Object.keys(iconMap).length})`);
     for(const key of ['status/burn','status/burn-s','log/damage','log/damage-s','log/recoil','field/arena-s']){
       const url='/icons/'+key+'.png',v=iconMap[key];
       const ok=await fetch(s.base+url+'?v='+v);t.ok(ok.status===200&&/image\/png/.test(ok.headers.get('content-type')),`${url} is served as PNG`);
@@ -68,6 +68,7 @@ const nextMsg=(w,pred,ms=2000)=>new Promise((res,rej)=>{const to=setTimeout(()=>
       const un=await fetch(s.base+url);t.ok(/no-cache/.test(un.headers.get('cache-control')||''),`${url} without version is always re-checked`);
       const bad=await fetch(s.base+url+'?v=0000');t.ok(/no-cache/.test(bad.headers.get('cache-control')||''),`${url} with a wrong version is not cached long`);
     }
+    for(const m of html.matchAll(/(\/icons\/[a-z]+\/[a-z-]+\.png\?v=[0-9a-f]{10})/g)){const f=await fetch(s.base+m[1]);t.ok(f.status===200&&/immutable/.test(f.headers.get('cache-control')||''),`index.html icon ${m[1].split('?')[0]} is served with its hash`);}
     t.eq((await fetch(s.base+'/icons/status/does-not-exist.png')).status,404,'a missing icon is 404');
     t.eq((await fetch(s.base+'/icons/status/')).status,404,'the icons folder itself is 404');
     t.eq((await fetch(s.base+'/icons/../server.js')).status,404,'no path tricks out of /icons');
