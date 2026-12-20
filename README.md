@@ -1,10 +1,10 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
-## v23 changes (Ko-fi button, red/blue title, saved pictures)
+## v24 changes (Ko-fi button, red/blue title, saved pictures)
 
-- **Ko-fi support button** (https://ko-fi.com/pandjonii): a coral button in the header (full text "Support on Ko-fi" on a laptop, "Support" on a tablet, only the cup icon on a phone) and a slim "Enjoying Animon?" card between the battle panels and the character list. The header button is hidden during a fight. Links open in a new tab (`rel="noopener noreferrer"`). To change the link, search for `ko-fi.com` in `index.html` (two places).
-- **New title**: the red to blue gradient with a small light glint that sweeps across every few seconds; the subtitle "Anime Battle Arena" is soft blue with a red line on the left and a blue one on the right that pulse slowly. Animations are switched off for people who have "reduce motion" turned on.
+- **Ko-fi support button** (https://ko-fi.com/pandjonii): a coral button in the header, top right (full text "Support on Ko-fi" on a laptop, "Support" on a tablet, only the cup icon on a phone) and The header button is hidden during a fight. (The "Enjoying Animon?" card from the first draft was removed in v24: one button is enough.) Links open in a new tab (`rel="noopener noreferrer"`). To change the link, search for `ko-fi.com` in `index.html` (two places).
+- **New title (v24)**: red-to-blue colours that flow slowly through the word, a soft metallic highlight and thin light outline, a fade-in when the page opens, and every 6 seconds a thin "slash" blade (red and blue glow) cuts across the word followed by a white glint, with two small sparkles popping as it leaves. Pure CSS, no images. Earlier draft: the red to blue gradient with a small light glint; the subtitle "Anime Battle Arena" is soft blue with a red line on the left and a blue one on the right that pulse slowly. Animations are switched off for people who have "reduce motion" turned on.
 - **Pictures are saved, not looked up again.** `npm run images` (run it once on your own computer) now does two things: finds the address of every character that has none (3 at a time, about 2 minutes for all) and **downloads every picture into the folder `img/`**. Commit `images.json` **and** the `img/` folder to GitHub. After that:
   - the server serves the pictures itself from `/img/<id>.jpg?v=...` (the browser keeps them for a year),
   - the service worker keeps them on the player's device in a separate cache (`animon-pics-v1`) that survives new builds,
