@@ -25,7 +25,7 @@ async function battle(idsA,idsB){
   const p=[build(idsA,'A'),build(idsB,'B')];
   const b={p,turn:1,afk:[0,0],need:[true,true],choice:[null,null],forced:false,over:false,arena:null,trickRoom:0,tailwind:[0,0]};
   const log=()=>{};
-  E.enter(p[0],0,null,log);E.enter(p[1],0,p[0],log);
+  E.begin(b,log);
   let guard=0;
   while(guard++<400){
     b.choice=b.p.map((s,i)=>b.need[i]?choose(s,b.p[1-i]):null);

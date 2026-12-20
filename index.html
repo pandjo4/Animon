@@ -469,6 +469,33 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
   .turn b{font-size:22px}
 }
 @media(max-width:380px){#moves{grid-template-columns:1fr}}
+/* ---------- 10. phone / laptop polish (safe areas, dynamic viewport, touch, landscape) ---------- */
+html{overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button,select,summary,.char,.slot,.mv2,.bn,.sv,.rm{touch-action:manipulation}
+img{max-width:100%}
+.wrap{padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right));padding-top:max(20px,env(safe-area-inset-top))}
+.bhead{padding-top:max(8px,env(safe-area-inset-top))}
+@supports(height:100dvh){#sheet{max-height:94dvh}.tcw{max-height:68dvh}#logFull{max-height:62dvh}}
+@media(max-width:900px){#sheet{max-height:92dvh}}
+.char h3,.sv b,.rm b,#msg{overflow-wrap:anywhere}
+@media(max-width:360px){
+  .wrap{--pad:8px}
+  .brand h1{font-size:32px}
+  .logo{width:48px;height:48px}
+  .fighter{grid-template-columns:70px minmax(0,1fr);gap:8px}.fighter .ph img{width:70px;height:96px}
+  .fighter h3{font-size:16px}
+  #mbar{gap:8px;padding-left:10px;padding-right:10px}#mbar button{padding:0 14px;font-size:14px}
+  .dh{grid-template-columns:72px 1fr}.dh img{width:72px;height:100px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .wrap{padding-top:8px}
+  .bhead{position:static}
+  .fighter .ph img{width:64px;height:88px}.fighter{grid-template-columns:64px minmax(0,1fr)}
+  #modal{padding:6px}#sheet{max-height:97dvh;padding:12px}
+  #moves{grid-template-columns:1fr 1fr}
+}
+@media(hover:none){.char:hover,.slot:hover,.mv2:hover{transform:none}}
 </style>
 <div class="wrap">
 <header class="top"><img class="logo" src="/icon-192.png" alt="" width="76" height="76"><div class="brand"><h1>Animon</h1><span>Anime battle arena</span></div><div id="msg">Loading...</div></header>
@@ -530,8 +557,12 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
 <script>
 const $=id=>document.getElementById(id);
 let D,team=[];const pend={};
-try{team=JSON.parse(localStorage.getItem('team'))||[]}catch{}
-let ws,token=sessionStorage.getItem('token');
+// storage can be blocked (private mode) or hold garbage from an old version: every read/write is guarded
+const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}},lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
+const ssGet=k=>{try{return sessionStorage.getItem(k);}catch{return null;}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v);}catch{}},ssDel=k=>{try{sessionStorage.removeItem(k);}catch{}};
+const jsonArr=k=>{try{const v=JSON.parse(lsGet(k));return Array.isArray(v)?v:[];}catch{return [];}};
+team=jsonArr('team').filter(x=>typeof x==='string').slice(0,5);
+let ws,token=ssGet('token');
 const TC={Martial:'#9a3412',Weapon:'#94a3b8',Fire:'#ef4444',Water:'#3b82f6',Earth:'#854d0e',Wind:'#86efac',Lightning:'#facc15',Ice:'#bfdbfe',Nature:'#16a34a',Poison:'#a855f7',Beast:'#d97706',Psychic:'#ec4899',Spirit:'#818cf8',Demon:'#9f1239',Divine:'#fde68a',Cosmic:'#4338ca',Space:'#7c3aed',Time:'#0d9488',Sound:'#fb923c',Light:'#fef08a',Shadow:'#475569',Tech:'#22d3ee',Energy:'#e879f9',Reality:'#f43f5e',Neutral:'#9ca3af'};
 const ink=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?'#16122e':'#fff'};
 const pill=t=>`<span class="tp" style="--t:${TC[t]};--ink2:${ink(TC[t])}">${t}</span>`;
@@ -614,7 +645,7 @@ const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=im
 let ac;
 function beep(f,t=.12,type='square'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t);}catch{}}
 addEventListener('click',e=>{if(e.target.closest('button'))beep(440,.05,'sine');});
-const prev={},out=o=>ws.readyState===1&&ws.send(JSON.stringify(o));
+const prev={},out=o=>!!ws&&ws.readyState===1&&(ws.send(JSON.stringify(o)),true);
 let toastT;
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true;},4500);}
 const say=t=>{$('msg').textContent=t;if(document.body.classList.contains('fight'))toast(t);};   // #msg is hidden during a fight, so show a toast instead
@@ -631,11 +662,11 @@ function problems(t){
 /* ---------- saved teams + battle gate ---------- */
 const MAXSAVED=10;
 let saved=[],active=-1,status={mode:'idle'},lob={online:0,rooms:[]},myCode=null,tick=null;
-try{saved=JSON.parse(localStorage.getItem('animonTeams'))||[];const a=localStorage.getItem('animonActive');active=a===null?-1:+a;}catch{}
-const persist=()=>{try{localStorage.setItem('animonTeams',JSON.stringify(saved));localStorage.setItem('animonActive',String(active));}catch{}};
+saved=jsonArr('animonTeams');{const a=parseInt(lsGet('animonActive'),10);active=Number.isInteger(a)?a:-1;}
+const persist=()=>{lsSet('animonTeams',JSON.stringify(saved));lsSet('animonActive',String(active));};
 const isValid=()=>!!D&&!problems();
 const isSaved=()=>isValid()&&active>=0&&!!saved[active]&&saved[active].team.join('|')===team.join('|');
-const myName=()=>{let n=$('name').value.trim();if(!n){n='Player'+(100+Math.floor(Math.random()*900));$('name').value=n;}try{localStorage.setItem('animonName',n);}catch{}return n;};
+const myName=()=>{let n=$('name').value.trim();if(!n){n='Player'+(100+Math.floor(Math.random()*900));$('name').value=n;}lsSet('animonName',n);return n;};
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const link=code=>location.origin+location.pathname+'?room='+code;
 function copy(text,ok){
@@ -691,18 +722,24 @@ const inTeam=id=>team.findIndex(t=>tid(t)===id);
 const abOf=id=>{const n=inTeam(id);return(n>=0&&team[n].split(':')[1])||pend[id]||D.chars[id].ability;};
 function toggle(id){const n=inTeam(id);if(n>=0)team.splice(n,1);else if(team.length<5)team.push(id+':'+abOf(id));else say('Your team is full (5/5).');save();}
 function setAb(id,ab){const n=inTeam(id);if(n>=0)team[n]=id+':'+ab;else pend[id]=ab;save();openDet(id);}
-function save(){try{localStorage.setItem('team',JSON.stringify(team))}catch{}roster();if(!$('modal').hidden&&det)openDet(det,true);}
+function save(){lsSet('team',JSON.stringify(team));roster();if(!$('modal').hidden&&det)openDet(det,true);}
 const fixAb=e=>{const[id,ab]=e.split(':'),c=D.chars[id];return id+':'+(c.abilities.includes(ab)?ab:c.ability);};
 /* ---------- lobby ---------- */
 const total=c=>c.stats.reduce((a,b)=>a+b,0);
+// Search text of a character: name, types, abilities, moves and the HIDDEN anime tags (never displayed, only searchable).
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const hay=c=>c._h||(c._h=' '+norm([c.name,...c.types,...c.abilities,...c.moves,...(c.tags||[])].join(' '))+' ');
+// every word of the query must match: short words (1-2 letters, like "op" or "dn") only at the start of a word, longer ones anywhere
+function matches(c,words){const h=hay(c);return words.every(w=>w.length<=2?h.includes(' '+w):h.includes(w));}
 function roster(){
-  const q=$('q').value.toLowerCase(),k=$('sort').value,val=c=>k==='t'?total(c):c.stats[k];
-  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>[c.name,...c.types,...c.abilities,...c.moves].join(' ').toLowerCase().includes(q)).sort((a,b)=>!k?0:k==='az'?a.name.localeCompare(b.name):val(b)-val(a)).map(c=>{
+  const words=norm($('q').value).split(' ').filter(Boolean),k=$('sort').value,val=c=>k==='t'?total(c):c.stats[k];
+  $('roster').replaceChildren(...Object.values(D.chars).filter(c=>matches(c,words)).sort((a,b)=>!k?0:k==='az'?a.name.localeCompare(b.name):val(b)-val(a)).map(c=>{
     const on=inTeam(c.id)>=0,d=E('div','char'+(on?' on':''),`<div class="ph"></div><div><h3>${c.name}</h3><div class="tps">${c.types.map(pill).join('')}</div>${bars(c)}<div class="ab">Total: <b>${total(c)}</b></div><div class="ab">Ability: <b>${abOf(c.id)}</b></div></div><button class="add">${on?'✓ In team':'+ Add'}</button>`);
     d.style.cssText=cols(c);d.querySelector('.ph').append(face(c.id));
     d.querySelector('.add').onclick=e=>{e.stopPropagation();toggle(c.id);};
     d.onclick=()=>openDet(c.id);return d;
   }));
+  if(!$('roster').children.length)$('roster').append(E('div','nothing','No characters match your search.'));
   $('count').textContent=`(${team.length}/5)`;
   $('slots').replaceChildren(...Array.from({length:5},(_,n)=>{
     const t=team[n];
@@ -721,7 +758,7 @@ let det=null;
 function modal(cls){$('sheet').className=cls||'';$('modal').hidden=false;document.body.style.overflow='hidden';}
 function closeModal(){$('modal').hidden=true;det=null;logOpen=false;document.body.style.overflow='';}
 $('modal').onclick=e=>{if(e.target.id==='modal'||e.target.closest('.x'))closeModal();};
-addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal();});
 function openDet(id,keep){
   det=id;const c=D.chars[id],cur=abOf(id),on=inTeam(id)>=0,bst=c.stats.reduce((a,b)=>a+b,0);
   modal('det');const sh=$('sheet');
@@ -739,13 +776,13 @@ function openDet(id,keep){
 
 /* ---------- statuses and battle effects sheet ---------- */
 const STATUS_CARDS=[
- {c:'#ef4444',i:'🔥',n:'Burn',d:'Loses 1/8 of max HP at the end of every turn. ATK is halved.',t:['1/8 HP per turn','ATK x0.5'],im:'Holy Vessel'},
+ {c:'#ef4444',i:'🔥',n:'Burn',d:'Loses 1/8 of max HP at the end of every turn. ATK is reduced by 40%.',t:['1/8 HP per turn','ATK x0.6'],im:'Holy Vessel'},
  {c:'#a855f7',i:'☠️',n:'Poison',d:'Loses 1/16 of max HP at the end of the first turn, then 2/16, then 3/16 every turn after that. The count starts over when the character switches out.',t:['1/16, 2/16, 3/16 per turn'],im:'Holy Vessel'},
  {c:'#bfdbfe',i:'🧊',n:'Freeze',d:'The character cannot act. Each turn it has a 30% chance to thaw, and it always thaws after 2 lost turns.',t:['30% thaw per turn','Max 2 turns'],im:'Snow Reindeer'},
  {c:'#facc15',i:'⚡',n:'Paralysis',d:'SPE is halved and the character has a 25% chance to lose its turn.',t:['SPE x0.5','25% no move'],im:''},
  {c:'#818cf8',i:'💤',n:'Sleep',d:'The character cannot act for 1 to 3 turns. Moves that work only while asleep (Sleeping Swordplay, Nose-Picking Snore Bomb) still go off.',t:['1 to 3 turns'],im:''},
  {c:'#9f1239',i:'🩸',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical move.',t:['1/16 per turn','1/16 per physical move'],im:'Holy Vessel'},
- {c:'#64748b',i:'🔒',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special or status move.',t:['1/16 per turn','1/16 per special or status move'],im:'Holy Vessel'},
+ {c:'#64748b',i:'🔒',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special or status move. SPA is reduced by 25%.',t:['1/16 per turn','1/16 per special or status move','SPA x0.75'],im:'Holy Vessel'},
  {c:'#ec4899',i:'💫',n:'Confusion',d:'Each turn there is a 20% chance that the character hurts itself for 1/10 of its max HP instead of moving.',t:['20% self hit','1/10 HP'],im:'Unbroken Soul'},
  {c:'#38bdf8',i:'🥶',n:'Frostbite',d:'Physical moves cannot be used. It wears off after 2 turns.',t:['No physical moves','2 turns'],im:'Snow Reindeer'},
  {c:'#94a3b8',i:'🙈',n:'Blind',d:'The accuracy of every move is lowered by 25 points.',t:['Accuracy -25'],im:''},
@@ -973,7 +1010,7 @@ function render(s){
   $('again').hidden=!s.result;if(s.result)beep(s.result==='Victory!'?880:180,.6,'triangle');
   addLog(s.log);renderRecent();
   battleOver=!!s.result;
-  try{s.result?sessionStorage.removeItem('inMatch'):sessionStorage.setItem('inMatch','1');}catch{}
+  s.result?ssDel('inMatch'):ssSet('inMatch','1');
 }
 let battleOver=false;
 function lock(){document.querySelectorAll('#moves button,#bench button').forEach(b=>b.disabled=true);}
@@ -988,28 +1025,36 @@ function resetBattle(){
 
 /* ---------- data (plain HTTP, cached by the browser) + socket (session and battles only) ---------- */
 let lastBoot=null,restarted=false,lostWait='idle',firstHello=true;
-try{lastBoot=sessionStorage.getItem('boot');}catch{}
+lastBoot=ssGet('boot');
 function showNotice(t){$('noticeTxt').textContent=t;$('notice').hidden=false;}
 const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json();});
 async function loadData(){const[d,i]=await Promise.all([getJSON('/api/data'),getJSON('/api/images')]);D=d;Object.assign(IMG,i.images);}
 function initData(){   // runs once, right after the data arrived
-  team=team.filter(i=>Object.hasOwn(D.chars,tid(i))).map(fixAb);
+  team=team.filter(i=>Object.hasOwn(D.chars,tid(i))).map(fixAb).filter((e,n,a)=>a.findIndex(x=>tid(x)===tid(e))===n).slice(0,5);
   const an=saved[active]&&saved[active].name;
-  saved=saved.filter(t=>t&&typeof t.name==='string'&&Array.isArray(t.team)&&t.team.every(e=>typeof e==='string'&&Object.hasOwn(D.chars,tid(e)))).map(t=>({name:t.name,team:t.team.map(fixAb)})).filter(t=>!problems(t.team));
+  saved=saved.slice(0,MAXSAVED).filter(t=>t&&typeof t.name==='string'&&Array.isArray(t.team)&&t.team.every(e=>typeof e==='string'&&Object.hasOwn(D.chars,tid(e)))).map(t=>({name:t.name,team:t.team.map(fixAb)})).filter(t=>!problems(t.team));
   active=an?saved.findIndex(t=>t.name===an):-1;
   if(!saved.length&&!problems()){saved=[{name:'My Team',team:[...team]}];active=0;}   // keep existing players unblocked
   persist();
   if(active>=0&&!$('tname').value)$('tname').value=saved[active].name;
   roster();
 }
+let rcT=null,backoff=1000;
 function connect(){
-ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
-ws.onmessage=e=>{
-  const m=JSON.parse(e.data);
+clearTimeout(rcT);
+if(ws&&ws.readyState<2)return;   // already open or opening: never run two sockets
+const sock=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+sock.onopen=()=>{backoff=1000;};
+sock.onerror=()=>{try{sock.close();}catch{}};
+sock.onmessage=e=>{
+  if(sock!==ws)return;
+  let m;try{m=JSON.parse(e.data);}catch{return;}
+  if(!m||typeof m!=='object')return;
+  try{
   if(m.t==='hello'){
-    restarted=!!lastBoot&&lastBoot!==m.boot;lastBoot=m.boot;try{sessionStorage.setItem('boot',m.boot);}catch{}
+    restarted=!!lastBoot&&lastBoot!==m.boot;lastBoot=m.boot;ssSet('boot',m.boot);
     fresh=m.token;
-    if(token)out({t:'resume',token});else sessionStorage.setItem('token',token=m.token);
+    if(token)out({t:'resume',token});else ssSet('token',token=m.token);
     setStatus({mode:'idle'});
     if(!firstHello)getJSON('/api/images').then(i=>{Object.assign(IMG,i.images);paint();}).catch(()=>{});
     firstHello=false;
@@ -1019,11 +1064,11 @@ ws.onmessage=e=>{
     else if(invite){$('code').value=invite;ui();say('Invite to room '+invite+(isSaved()?' - press "Join room".':' - build and save a team first, then press "Join room".'));invite=null;}
     else say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
     ui();}
-  else if(m.t==='resumed'){token=m.token;sessionStorage.setItem('token',token);}
+  else if(m.t==='resumed'){token=m.token;ssSet('token',token);}
   else if(m.t==='gone'){
     // the server does not know this session: it restarted (deploy, or the free plan woke up) or the 60 s reconnect window ran out
-    let wasIn=!$('battle').hidden;try{wasIn=wasIn||sessionStorage.getItem('inMatch')==='1';sessionStorage.removeItem('inMatch');}catch{}
-    sessionStorage.setItem('token',token=fresh);show(false);setStatus({mode:'idle'});
+    let wasIn=!$('battle').hidden;wasIn=wasIn||ssGet('inMatch')==='1';ssDel('inMatch');
+    ssSet('token',token=fresh);show(false);setStatus({mode:'idle'});
     if(wasIn)showNotice(restarted?'The server was restarted, so your match was lost. Start a new match.':'Your match ended while you were disconnected. Start a new match.');
     say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');}
   else if(m.t==='status')setStatus(m);
@@ -1034,9 +1079,19 @@ ws.onmessage=e=>{
   else if(m.t==='wait'){const w=$('turnWho');w.textContent='Waiting for opponent...';w.className='';}
   else if(m.t==='error'){say('⚠ '+m.msg);}
   else if(m.msg)say(m.msg);
+  }catch(err){console.error('message handler:',err);}   // one bad message must not break the rest of the session
 };
-ws.onclose=()=>{lostWait=status.mode==='room'?'room':status.mode==='searching'?'search':'idle';say('Connection lost, reconnecting...');lock();setStatus({mode:'idle'});setTimeout(connect,2000);};
+sock.onclose=()=>{
+  if(sock!==ws)return;
+  lostWait=status.mode==='room'?'room':status.mode==='searching'?'search':'idle';
+  say('Connection lost, reconnecting...');lock();setStatus({mode:'idle'});
+  clearTimeout(rcT);rcT=setTimeout(connect,backoff);backoff=Math.min(8000,Math.round(backoff*1.7));   // 1s, 1.7s, 2.9s ... max 8s
+};
 }
+// phones freeze sockets in the background: reconnect the moment the tab is visible / the network is back
+const wake=()=>{if(D&&(!ws||ws.readyState>1)){backoff=1000;connect();}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
+addEventListener('online',wake);addEventListener('pageshow',wake);
 async function start(){
   say('Loading...');
   while(!D){try{await loadData();}catch{say('Could not load the game data, retrying...');await new Promise(r=>setTimeout(r,2000));}}
@@ -1044,7 +1099,7 @@ async function start(){
 }
 let fresh,invite=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||null;
 if(invite)try{history.replaceState(null,'',location.pathname);}catch{}
-try{$('name').value=localStorage.getItem('animonName')||'';}catch{}
+$('name').value=(lsGet('animonName')||'').slice(0,20);
 start();
 $('again').onclick=()=>out({t:'rematch'});
 const go=t=>{
@@ -1056,11 +1111,13 @@ const go=t=>{
   out({t,team,name:myName(),code:$('code').value,pub:$('pub').checked});
 };
 for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
-$('q').oninput=$('sort').onchange=()=>D&&roster();
+let qT=null;
+$('q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>D&&roster(),120);};   // no full re-render on every keystroke
+$('sort').onchange=()=>D&&roster();
 $('stop').onclick=()=>{out({t:'leave'});setStatus({mode:'idle'});say('Cancelled.');};
 $('back').onclick=()=>{
   if($('again').hidden&&!confirm('Leave the match? You will forfeit.'))return;
-  out({t:'leave'});try{sessionStorage.removeItem('inMatch');}catch{}setStatus({mode:'idle'});show(false);say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
+  out({t:'leave'});ssDel('inMatch');setStatus({mode:'idle'});show(false);say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');
 };
 $('save').onclick=()=>{
   const p=problems();if(p)return say('⚠ '+p);
@@ -1088,7 +1145,7 @@ function importText(raw){
   if(t.length!==5||new Set(t.map(tid)).size!==5||!t.every(x=>{const c=D.chars[tid(x)],ab=x.split(':')[1];return c&&(!ab||c.abilities.includes(ab));}))return say('Invalid team: file must contain 5 different characters with valid abilities.');
   team=t;save();say('Team imported successfully.');
 }
-$('exp').onclick=()=>{if(team.length!==5)return say('Build a full team before exporting.');const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animon-team.txt';a.click();URL.revokeObjectURL(url);$('io').value=exportText();say('Team export downloaded.');};
+$('exp').onclick=()=>{if(team.length!==5)return say('Build a full team before exporting.');const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animon-team.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('io').value=exportText();say('Team export downloaded.');};
 $('imp').onclick=()=>importText($('io').value);
 $('pickfile').onclick=()=>$('filein').click();
 $('filein').onchange=async e=>{const f=e.target.files?.[0];if(f){importText(await f.text());e.target.value='';}};

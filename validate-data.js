@@ -8,7 +8,7 @@ const FX=[
   /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|monster)$/,
   /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/
 ];
-function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={}}){
+function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={},ANIME=null}){
   const errors=[...ISSUES],warnings=[];
   const types=Object.keys(CHART),isType=t=>types.includes(t);
 
@@ -61,10 +61,13 @@ function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={}}){
       else if(!Object.hasOwn(moves,n))errors.push(`${w}: move "${n}" does not exist.`);
       else{const u=used.get(n);if(u)warnings.push(`Move "${n}" is used by both "${u}" and "${c.id}".`);else used.set(n,c.id);}
     }
+    if(!Array.isArray(c.tags)||!c.tags.length||c.tags.some(t=>typeof t!=='string'||!t.trim()))errors.push(`${w}: needs at least one hidden anime tag (add its id to ANIME_RAW in data.js).`);
+    if(c.stats.some(v=>v>200))warnings.push(`${w}: a base stat above 200 looks like a typo.`);
     if(c.abilities.length!==3||new Set(c.abilities).size!==3)errors.push(`${w}: needs 3 different abilities (has: ${c.abilities.join(', ')}).`);
     for(const a of c.abilities)if(!a||!INFO[a])errors.push(`${w}: ability "${a}" has no description in INFO.`);
   }
   for(const n of Object.keys(moves))if(!used.has(n))warnings.push(`Move "${n}" is not used by any character.`);
+  if(ANIME)for(const id of Object.keys(ANIME))if(!Object.hasOwn(chars,id))errors.push(`ANIME_RAW: unknown character id "${id}".`);
   const allAb=new Set([...Object.values(chars).flatMap(c=>c.abilities),...INSTINCTS]);
   for(const a of Object.keys(INFO))if(!allAb.has(a))warnings.push(`Ability "${a}" has a description but no character uses it.`);
   return {errors,warnings};

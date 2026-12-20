@@ -1,5 +1,5 @@
 const {CHART,moves,chars,INSTINCTS,TITANS}=require('./data');
-const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
+const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,BURN_ATK=0.6,SEAL_SPA=0.75,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
 const has=(c,a)=>c.ability===a;
@@ -14,7 +14,8 @@ function stat(c,k,skip){
   if(k==='spe'&&c.status&&has(c,'Adrenaline Rush'))v*=1.3;
   const titan=c.form==='titan'&&TITANS[c.ability]===k;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
   if(c.mod&&c.mod.stat===k&&!titan&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
-  if(k==='atk'&&c.status==='brn')v*=0.5;
+  if(k==='atk'&&c.status==='brn')v*=BURN_ATK;
+  if(k==='spa'&&c.status==='seal')v*=SEAL_SPA;
   if((k==='atk'||k==='spa')&&c.status==='fear')v*=0.8;
   if(k==='spe'){if(c.status==='par'&&!has(c,'Adrenaline Rush'))v*=0.5;if(has(c,'Flash Motion'))v*=1.25;if(c.tailwind>0)v*=2;}
   if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
@@ -51,7 +52,7 @@ function inflict(c,st,log){
   c.status=st;c.tox=0;c.frozen=0;if(st==='chl')c.chill=2;if(st==='slp')c.sleep=1+Math.floor(rnd(3));
   log(`${c.name} is afflicted with ${NAMES[st]}!`);return true;
 }
-function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));
+function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));
   if(!c.hp){log(`${c.name} fainted!`);c.status=c.mod=null;return;}
   if(c.hp<c.max*0.75&&TITANS[c.ability]&&!c.form){   // Titan shift: once, the first time HP is below 75%; it stays until the battle ends, even after healing or switching
     c.form='titan';log(`${c.name} transforms into the ${c.ability}! ${SN[TITANS[c.ability]]} is now at its maximum (x2.5) until the battle ends.`);
@@ -61,19 +62,27 @@ function hurt(c,n,log){c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(n)));
     if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}
   }
 }
-function heal(c,n,log){const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
-  if(has(c,'Nakama Bond')){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
+function heal(c,n,log){if(c.hp<=0)return;const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
+  if(has(c,'Nakama Bond')&&c.team){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
 const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
-function enter(side,i,foe,log){
+function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
   if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
-  const o=foe&&foe.team[foe.active];
+  if(!quiet)entry(side,foe,log);
+}
+// On-entry abilities. Called right after a normal switch, and after BOTH sides are in place at battle start / double replacement,
+// so neither side's entry ability is lost just because the other character was not on the field yet.
+function entry(side,foe,log){
+  const c=side.team[side.active],o=foe&&foe.team[foe.active];
+  if(!c||c.hp<=0)return;
   if(o&&o.hp>0&&has(c,'Frozen Throne')){log(`${c.name}'s Frozen Throne chills the battlefield.`);boost(o,'spe',-1,log,true);}
   if(o&&o.hp>0&&has(c,'Conqueror Aura')){const n=change(o,'atk',-1,log,true);if(n<0){o.intim=2;log(`${o.name}: ATK -25% (2 turns).`);}else if(n>0)setStage(o,'atk',1,log);}
 }
+// Battle start: both leads enter, then both entry abilities fire.
+function begin(b,log){const[x,y]=b.p;enter(x,0,null,log,true);enter(y,0,null,log,true);entry(x,y,log);entry(y,x,log);}
 
 function attack(a,d,i,log,b,side){
   const m=use(a,d,i,log,b,side);
@@ -224,10 +233,10 @@ function tiebreak(b,log){
 // Returns {logs,winner}; winner is a side, 'draw', or undefined while the match goes on. null = aborted.
 async function step(b,onAction){
   const logs=[],log=m=>logs.push(m),[x,y]=b.p;
-  if(b.forced){b.p.forEach((s,i)=>{if(b.choice[i])enter(s,b.choice[i].i,b.p[1-i],log);});}
+  if(b.forced){const ent=[];b.p.forEach((s,i)=>{const c=b.choice[i];if(c&&s.team[c.i]&&s.team[c.i].hp>0){enter(s,c.i,b.p[1-i],log,true);ent.push(i);}});ent.forEach(i=>entry(b.p[i],b.p[1-i],log));}
   else{
     log(`Turn ${b.turn}`);
-    const acts=b.p.map((s,i)=>{const c=b.choice[i],a=s.team[s.active];
+    const acts=b.p.map((s,i)=>{const a=s.team[s.active],c=b.choice[i]||{kind:'move',i:a.pp.some(n=>n>0)?a.pp.findIndex(n=>n>0):-1};
       return {s,i,c,a,pr:c.kind==='switch'?6:prio(c.i>=0?moves[a.moves[c.i]].fx:''),spe:stat(a,'spe'),r:Math.random()};});
     b.p.forEach(s=>s.team.forEach(c=>c.acted=false));
     acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
@@ -260,4 +269,4 @@ async function step(b,onAction){
   return {logs};
 }
 
-module.exports={step,left,prio,MAXT,IDX,setStage,NAMES,rnd,chance,has,make,stat,eff,change,boost,inflict,hurt,heal,enter,attack,use,endTurn,exits};
+module.exports={begin,entry,BURN_ATK,SEAL_SPA,step,left,prio,MAXT,IDX,setStage,NAMES,rnd,chance,has,make,stat,eff,change,boost,inflict,hurt,heal,enter,attack,use,endTurn,exits};

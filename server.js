@@ -63,14 +63,15 @@ function start(x,y){
   const b={p,turn:1,afk:[0,0],need:[true,true],choice:[null,null],forced:false,over:false,arena:null,trickRoom:0,tailwind:[0,0]};
   const logs=[],log=m=>logs.push(m);
   p.forEach((s,i)=>{s.ws.b=b;s.ws.i=i;});
-  enter(p[0],0,null,log);enter(p[1],0,p[0],log);
+  E.begin(b,log);
   state(b,logs);
 }
 function finish(b,logs,winner,skip){b.over=true;state(b,logs,winner,skip);b.p.forEach(s=>s.ws.b=null);}
 function choose(ws,c,auto){
   const b=ws.b;if(!b||b.over)return;
   const i=ws.i,s=b.p[i],a=s.team[s.active];
-  if(!b.need[i]||!c||!Number.isInteger(c.i))return;
+  if(!b.need[i]||!c||typeof c!=='object'||!Number.isInteger(c.i)||c.i<-1||c.i>4)return;
+  if(c.kind!=='switch'&&c.kind!=='move')return;
   if(c.kind==='switch'){if(a.hp>0&&a.trap>0)return;if(!s.team[c.i]||c.i===s.active||s.team[c.i].hp<=0)return;}
   else{
     if(b.forced||c.kind!=='move')return;
@@ -91,11 +92,19 @@ function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
   send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});}
 async function resolve(b){
   clearTimeout(b.timer);
-  const r=await step(b,async(logs,tr)=>{
-    const multi=tr&&tr.hp.length>1;
-    if(multi)for(let k=0;k<tr.hp.length-1;k++){broadcastHP(b,tr,tr.hp[k]);await pause(HIT_MS);if(b.over)return true;}   // hit 1, 2, ... one at a time
-    broadcastHP(b);await pause(multi?HIT_MS+500:1100);return b.over;});
-  if(!r)return; // the match was left while the animation ran
+  let r;
+  try{
+    r=await step(b,async(logs,tr)=>{
+      const multi=tr&&tr.hp.length>1;
+      if(multi)for(let k=0;k<tr.hp.length-1;k++){broadcastHP(b,tr,tr.hp[k]);await pause(HIT_MS);if(b.over)return true;}   // hit 1, 2, ... one at a time
+      broadcastHP(b);await pause(multi?HIT_MS+500:1100);return b.over;});
+  }catch(e){
+    // Safety net: an unexpected engine error ends the match cleanly instead of freezing both players.
+    console.error('resolve error:',e);
+    if(!b.over)finish(b,['An internal error ended this match. Sorry! Start a new one.'],'draw');
+    return;
+  }
+  if(!r||b.over)return; // the match was left while the animation ran
   if(r.winner)return finish(b,r.logs,r.winner);
   state(b,r.logs);
 }
@@ -157,14 +166,18 @@ function serveApi(req,res,name){
   if(gz)h['Content-Encoding']='gzip';
   res.writeHead(200,h);res.end(req.method==='HEAD'?undefined:gz?e.gz:e.body);
 }
+const SEC={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN'};
 const server=http.createServer((req,res)=>{
+  for(const k in SEC)res.setHeader(k,SEC[k]);
   if(req.url==='/health'||req.url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
   const url=req.url.split('?')[0];
   if(url==='/api/data')return serveApi(req,res,'data');
   if(url==='/api/images')return serveApi(req,res,'images');
+  if(url==='/favicon.ico'){res.writeHead(302,{Location:'/favicon.png'});return res.end();}
   const asset=ASSETS[url];
   if(asset){res.writeHead(200,{'Content-Type':asset[1],'Cache-Control':url.startsWith('/fonts/')?'public, max-age=31536000, immutable':'public, max-age=86400'});if(req.method==='HEAD')return res.end();return fs.createReadStream(path.join(__dirname,asset[0])).on('error',()=>res.end()).pipe(res);}
+  if(!asset&&/\.[a-z0-9]{2,5}$/i.test(url)){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');}   // unknown files are 404, not the game page
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
   if(req.method==='HEAD')return res.end();
   fs.createReadStream(path.join(__dirname,'index.html')).on('error',()=>res.end('index.html is missing')).pipe(res);
@@ -226,9 +239,14 @@ wss.on('connection',sock=>{
   });
   sock.on('error',()=>{});
 });
-setInterval(()=>wss.clients.forEach(w=>w.ping()),30000);
+wss.on('connection',sock=>{sock.isAlive=true;sock.on('pong',()=>{sock.isAlive=true;});});
+setInterval(()=>wss.clients.forEach(w=>{if(w.isAlive===false)return w.terminate();w.isAlive=false;try{w.ping();}catch{}}),30000);
 // rooms nobody joined are closed after 15 minutes
 setInterval(()=>{const now=Date.now();for(const h of[...rooms.values()])if(now-h.roomAt>ROOM_TTL){leave(h);send(h,{t:'status',mode:'idle'});send(h,{t:'info',msg:'Your room expired after 15 minutes. Create a new one.'});}},30000);
+for(const sig of['SIGTERM','SIGINT'])process.on(sig,()=>{
+  console.log(sig+': shutting down');
+  wss.clients.forEach(w=>{try{w.close(1001,'Server restarting');}catch{}});
+  server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),3000).unref();});
 process.on('uncaughtException',e=>console.error('uncaught:',e));
 process.on('unhandledRejection',e=>console.error('unhandled:',e));
 server.listen(process.env.PORT||3000);

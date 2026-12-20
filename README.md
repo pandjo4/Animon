@@ -1,6 +1,30 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## What is new in v13 (stability, search tags, rebalance)
+
+**Hidden anime tags.** Every character carries invisible tags (its anime plus common abbreviations). Nothing in the UI shows them, but the lobby search finds them: type `one piece`, `jjk`, `aot`, `hxh`, `my hero academia`, `steins gate`... and every character of that anime appears. All words must match (`one piece` does not return One Punch Man), 1-2 letter words must be a whole word (`op` is One Piece), punctuation and accents are ignored (`one-piece`, `Steins;Gate`). The tags live in `ANIME_RAW` in `data.js` (one line per anime: `Title|alias;alias:id id id`). `npm run check` fails if a character has no tag.
+
+**Bugs fixed (engine).**
+- A fainted character could be healed back to life (for example when Mirror Trap or recoil killed the user before its drain / Crimson Feast healing). Healing and damage now ignore fainted characters.
+- Entry abilities (Conqueror Aura, Frozen Throne) of the *first* player's lead did nothing against the second player's lead, and the same happened when both sides replaced a fainted character in the same turn. Both sides now enter first, then both entry abilities fire (`begin()` / `entry()` in `engine.js`).
+- HP can never become `NaN`, and a missing choice no longer crashes a round.
+
+**Bugs fixed (server).** An unexpected error while resolving a turn used to leave the match frozen for both players (the turn timer had already been cleared); the match is now ended cleanly. Dead connections are detected with a heartbeat. Stricter checking of incoming choices, `SIGTERM` handled for Render deploys, unknown file URLs return 404 instead of the game page, `favicon.ico` works, basic security headers.
+
+**Bugs fixed (client).** Corrupt or old data in `localStorage` (team, saved teams, active slot) could stop the game at "Loading..."; every read is validated now, storage errors (private mode) are ignored, saved teams with removed characters are dropped. The socket reconnects with back-off (1 s up to 8 s), immediately when a phone wakes up or the network returns, never opens two sockets, and one malformed message cannot break the session. Search no longer re-renders the whole list on every keystroke.
+
+**Responsive.** Safe areas (notches, home bar) on all sides, `100dvh` instead of `100vh` so browser toolbars on phones do not cut off sheets, no accidental horizontal scroll, no double-tap zoom delay on buttons, a compact layout for phones in landscape and for screens narrower than 360 px.
+
+**Rebalance.** The suspicion was right: stat-lowering and status effects hit physical characters harder than special ones.
+- Burn halved ATK and 24 of the 30 burn moves are special moves; Seal had no stat penalty at all. **Burn now makes ATK x0.6 (was x0.5)** and **Seal makes SPA x0.75**.
+- Of the six moves that lower a foe's offense, five lowered ATK and none lowered SPA. **Imperial Glare (Frieza) and Gaze of Obedience (Makima) now lower SPA by 2** instead of ATK.
+- Stats were tuned with `npm run sim` (200 000 random 5v5 matches, four rounds; only characters more than 4.5 points away from the average were touched, by at most 9 points per round). Win rates before: 33 to 65 percent, standard deviation 6.9. After: about 41 to 58 percent, standard deviation 4.2. 94 characters changed (46 buffed, 48 nerfed). Largest buffs: Subaru Natsuki (HP+15 SPA+11 SPD+9), Thorfinn (HP+15 ATK+11 DEF+8), Inuyasha (HP+14 ATK+10 DEF+9), Spike Spiegel (HP+13 ATK+10 DEF+9), Hisoka Morow (HP+13 ATK+10 DEF+8), Emilia (HP+11 SPA+9 SPD+9). Largest nerfs: Sasuke (HP-16 SPA-19), Frieza (HP-15 SPA-18), Sukuna (HP-15 ATK-17), Katsuki Bakugo (HP-15 SPA-17), Itachi (HP-14 SPA-17), Frieren (HP-14 SPA-17).
+- Physical vs special: 65 characters have more ATK than SPA, 57 the opposite, 24 are even; 78 lean on physical moves and 56 on special ones. That gap is mild, so no character was converted; the fixes above target the real cause (burn and ATK drops).
+
+**Tests.** `npm test` runs the data check plus an engine stress test (3 000 random battles with random moves and switching, invariants checked every round). `npm run sim` was updated to use the shared battle start.
+
+---
 ## Run locally
 ```bash
 npm install
@@ -16,6 +40,7 @@ Deploy the repository to Render as a Node web service. Build command: `npm insta
 | `npm run check` | Only the data check (also good for a pre-commit hook or CI). |
 | `npm run images` | Fills empty entries in `images.json` (run locally, then commit the file). |
 | `npm run sim` | Balance simulator (see below). |
+| `npm test` | Data check + engine stress test (invariants over thousands of random battles). |
 
 ## Data check
 `validate-data.js` runs at every start. It stops the server (so a Render deploy fails instead of breaking a match later) when: a move name used by a character does not exist; a character has other than 4 moves or 3 different abilities; a move or character name appears twice; an ability has no description in `INFO`; a move effect is not one the engine understands; types, stats, accuracy or PP are invalid; or a line in the `|` lists has the wrong number of fields. Blank lines in the lists are skipped. Warnings (a move shared by two characters, an unused move) are only printed.
@@ -136,6 +161,7 @@ Battle animations update each active HP bar after the faster action resolves, be
 ## Battle rules (v6)
 
 - **One stat change at a time.** A fighter can hold a single stat stage (e.g. ATK +2). A change on another stat replaces it, and the battle log says so. Every ability that changes stats works in stages (Bloodlust, Rage Awakening, Rival Fire, Pride Surge: +1 stage; Chaos Heart: a random stat +1 when nothing is active), so effects can no longer stack on top of a setup move. Switching out resets it.
+- **Burn** deals 1/8 max HP per turn and makes ATK x0.6 (v13; was x0.5). **Seal** also makes SPA x0.75 (v13).
 - **Poison** deals 1/16, 2/16, then 3/16 of max HP per turn (capped) and the counter resets when the character switches out.
 - **Freeze** thaws with 30% per turn and always after 2 lost turns. **Sleep** lasts 1-3 turns.
 - **Fixed-damage moves** (Serious Series Punch, Name Written, Soul Crush-type, Execution-type) were toned down and scale slightly (x0.8 to x1.15) with the user's ATK/SPA.
