@@ -1,14 +1,14 @@
 // Startup / CI check for data.js. Run it alone with `npm run check`; server.js runs it before listening.
 // Errors stop the server (so a typo fails the Render deploy instead of breaking a match later).
 // Warnings are only printed.
-const FX=[
+const FX=[/^wall$/,
   /^$/,/^pr-?\d$/,/^\+(atk|def|spa|spd|spe)\d$/,/^hit[1-9]-[1-9]$/,/^fix\d+$/,
   /^(atk|def|spa|spd|spe|accu)-\d$/,/^(atk|def|spa|spd|spe)-\d:\d+$/,
   /^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d+)?$/,
   /^(heal|talk|snore|shield|trap|perish|lightfield|darkfield|trickroom|tailwind|eva\+1|monster|smoke|sacbld)$/,
   /^drain\d*$/,/^recoil\d+$/,/^byhp\d+$/,/^first\d+$/,/^fakeout$/
 ];
-function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={},ANIME=null}){
+function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={},ANIME=null,DEVIL_MOVES={}}){
   const errors=[...ISSUES],warnings=[];
   const types=Object.keys(CHART),isType=t=>types.includes(t);
 
@@ -65,6 +65,10 @@ function checkData({chars,moves,CHART,INFO,ISSUES=[],INSTINCTS=[],TITANS={},ANIM
     if(c.stats.some(v=>v>200))warnings.push(`${w}: a base stat above 200 looks like a typo.`);
     if(c.abilities.length!==3||new Set(c.abilities).size!==3)errors.push(`${w}: needs 3 different abilities (has: ${c.abilities.join(', ')}).`);
     for(const a of c.abilities)if(!a||!INFO[a])errors.push(`${w}: ability "${a}" has no description in INFO.`);
+  }
+  for(const [a,list] of Object.entries(DEVIL_MOVES)){
+    if(list.length!==4)errors.push(`Devil moves of "${a}": needs exactly 4.`);
+    for(const n of list){if(!Object.hasOwn(moves,n))errors.push(`Devil move "${n}" does not exist.`);used.set(n,a);}
   }
   for(const n of Object.keys(moves))if(!used.has(n))warnings.push(`Move "${n}" is not used by any character.`);
   if(ANIME)for(const id of Object.keys(ANIME))if(!Object.hasOwn(chars,id))errors.push(`ANIME_RAW: unknown character id "${id}".`);

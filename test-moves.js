@@ -81,6 +81,9 @@ for(const m of Object.values(moves)){
     const {a}=run();t.eq(a.mod,{stat:x[1],stage:+x[2]},`${w}: raises own ${SN[x[1]]} by ${x[2]}`);
     const {a:b}=pair(m),before=E.stat(b,x[1]);useOnce(b,pair(m).d);t.eq(E.stat(b,x[1])/before,(2+ +x[2])/2,`${w}: ${x[2]} stage(s) multiply the stat by ${(2+ +x[2])/2}`);
   }
+  else if(fx==='wall'){
+    const {a,d}=pair(m);a.hp=1;useOnce(a,d);t.eq(a.hp,1+Math.floor(a.max*0.1),`${w}: restores 10% of max HP`);t.eq(a.mod,{stat:'def',stage:2},`${w}: DEF +2`);
+  }
   else if(fx==='heal'){
     const {a,d}=pair(m);a.hp=1;useOnce(a,d);t.eq(a.hp,1+Math.floor(a.max*0.5),`${w}: restores 50% of max HP`);
     const {a:b,d:e}=pair(m);b.hp=b.max-3;useOnce(b,e);t.eq(b.hp,b.max,`${w}: never heals above max HP`);
@@ -246,6 +249,7 @@ for(const m of Object.values(moves)){
     if(x=fx.match(/^pr(-?\d)$/))need.push(`Priority ${+x[1]>0?'+':''}${x[1]}`);
     else if(x=fx.match(/^\+(atk|def|spa|spd|spe)(\d)$/))need.push(SN[x[1]],`by ${x[2]}`);
     else if(fx==='heal')need.push('50%');
+    else if(fx==='wall')need.push('10%','DEF');
     else if(x=fx.match(/^hit(\d)-(\d)$/))need.push(x[1]===x[2]?`Hits ${x[1]} times`:`Hits ${x[1]}-${x[2]} times`);
     else if(x=fx.match(/^(atk|def|spa|spd|spe|accu)-(\d)$/))need.push(x[1]==='accu'?'Accuracy':SN[x[1]],`by ${x[2]}`);
     else if(x=fx.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)$/))need.push(`${x[3]}%`,SN[x[1]],`by ${x[2]}`);

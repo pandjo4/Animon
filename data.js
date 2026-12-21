@@ -3,6 +3,14 @@ const CHART={Martial:['Neutral Weapon Ice Beast','Spirit Psychic Divine'],Weapon
 
 // Name|Type|P/S/X|power|acc|pp|effects
 const MOVES=`Kamehameha|Energy|S|95|95|10|
+Ice-Make: Cold Excalibur|Weapon|S|95|95|12|
+Ice-Make: Floor|Ice|S|70|100|15|spe-1:100
+Ice-Make: Knuckle|Martial|S|85|100|15|
+Ice-Make: Wall|Ice|X|0|0|8|wall
+Glittering Ice|Ice|S|120|90|8|
+Ice Devil's Zeroth Destruction Bow|Weapon|S|110|90|8|
+Ice Devil's Zeroth Destruction Fist|Martial|S|105|95|8|
+Ice Devil's Laughter|Demon|S|90|100|10|fear100
 Ki Punch|Martial|P|80|100|20|
 Instant Transmission Blow|Space|P|50|100|20|pr1
 Final Flash|Energy|S|120|80|5|
@@ -33,10 +41,6 @@ Ninth Form Focus|Spirit|X|0|0|10|+atk2
 Serious Series Punch|Martial|P|0|95|3|fix90
 Bored Jab|Neutral|P|90|100|20|
 Serious Side Steps|Martial|P|20|95|10|hit2-5
-Ice-Make Lance|Ice|S|95|95|12|frz20
-Demon Slayer Magic|Demon|S|105|90|10|
-Shadow Ice|Shadow|S|95|100|12|
-Destruction Fist|Martial|P|90|95|10|
 Urano Metria|Cosmic|S|120|85|6|
 Star Dress|Spirit|S|90|100|12|spd-1:30
 Aqua Metria|Water|S|100|95|10|
@@ -636,7 +640,7 @@ zoro|Zoro|Weapon|95,125,100,50,75,80|Bloodlust|Santoryu;Flying Slash;Asura;Armam
 ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Rising Spirit|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
 tanjiro|Tanjiro|Water/Fire|77,89,90,70,85,95|Style Mastery|Hinokami Blaze Slash;Water Surface;Sun Dance;Total Concentration Breathing
 saitama|Saitama|Martial/Neutral|91,110,100,40,80,85|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Daily Training Routine
-gray|Gray Fullbuster|Ice/Demon|97,85,92,125,95,102|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make Lance;Demon Slayer Magic;Shadow Ice;Destruction Fist
+gray|Gray Fullbuster|Ice/Demon|99,85,93,125,96,102|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make: Cold Excalibur;Ice-Make: Floor;Ice-Make: Knuckle;Ice-Make: Wall
 sukuna|Sukuna|Demon/Fire|75,93,80,115,80,95|Crimson Feast|Dismantle;Fuga;Domain Curse;Cleave
 gojo|Gojo|Space/Psychic|71,65,90,116,105,105|Limitless Veil|Hollow Purple;Blue;Infinity;Reversal Red
 dio|Dio|Time/Demon|95,100,80,85,80,100|Conqueror Aura|Time Stop;Knife Storm;Muda Rush;Vampire Drain
@@ -666,9 +670,9 @@ frieren|Frieren|Divine/Cosmic|71,40,80,103,110,75|Plot Armor,Poker Face,Limitles
 fern|Fern|Light/Energy|64,45,70,106,90,110|Deadeye,Endless Combo,Precise Form|Rapid Zoltraak;Piercing Beam;Mana Burst;Mana Conceal
 asta|Asta|Weapon/Demon|87,109,90,40,75,90|Iron Body,Oni Blood,Brute Impact|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
 yuno|Yuno|Wind/Divine|78,70,70,113,85,110|Hawk Vision,Flash Motion,Pride Surge|Wind Spirit Dance;Sylph Arrows;Spirit of Boreas;Star Sword
-lucy|Lucy Heartfilia|Spirit/Divine|75,45,65,100,90,90|Celestial Queen,Nakama Bond,Guardian Oath|Urano Metria;Star Dress;Aqua Metria;Lion Brilliance
-natsu|Natsu Dragneel|Fire/Beast|105,115,80,90,75,85|Oni Blood,Rage Awakening,Bloodlust|Iron Fist Blaze;Dragon Slayer Breath;Fire Dragon Wing Strike;Lightning Flame Mode
-erza|Erza Scarlet|Weapon/Light|97,101,106,75,85,80|Unbroken Soul,Style Mastery,Guardian Oath|Heaven Wheel;Purgatory Slash;Requip Armor;Nakagami Flash
+lucy|Lucy Heartfilia|Spirit/Divine|95,50,90,140,115,110|Celestial Queen,Nakama Bond,Guardian Oath|Urano Metria;Star Dress;Aqua Metria;Lion Brilliance
+natsu|Natsu Dragneel|Fire/Beast|110,130,85,100,80,95|Oni Blood,Rage Awakening,Bloodlust|Iron Fist Blaze;Dragon Slayer Breath;Fire Dragon Wing Strike;Lightning Flame Mode
+erza|Erza Scarlet|Weapon/Light|105,120,120,80,90,85|Unbroken Soul,Style Mastery,Guardian Oath|Heaven Wheel;Purgatory Slash;Requip Armor;Nakagami Flash
 kaneki|Ken Kaneki|Beast/Demon|102,106,96,60,80,90|Hollow Rebirth,Last Resolve,Final Curse|Kagune Lash;Centipede Bite;Ghoul Feast;Finger Crack
 touka|Touka Kirishima|Beast/Wind|83,108,75,85,75,120|Adrenaline Rush,Flash Motion,Weak Point|Ukaku Shards;Ghoul Step;Rabbit Kick;Quinque Breaker
 kirito|Kirito|Weapon/Tech|87,111,76,60,75,120|Fatal Edge,Endless Combo,Rising Spirit|Starburst Stream;Vorpal Strike;Spell Blasting;Ryutsui Parry
@@ -907,7 +911,7 @@ Object.assign(INFO,{
 Object.assign(INFO,{
  'Attack Titan':'First time HP drops below 75%: becomes the Attack Titan until the battle ends (ATK at maximum, x2.5, same as +3 stages)',
  'Armored Titan':'First time HP drops below 75%: becomes the Armored Titan until the battle ends (DEF at maximum, x2.5, same as +3 stages)',
- 'Female Titan':'First time HP drops below 75%: becomes the Female Titan until the battle ends (SPA at maximum, x2.5, same as +3 stages)',
+ 'Female Titan':'First time HP drops below 75%: becomes the Female Titan until the battle ends (SPA x2.5, same as +3 stages) and gets four stronger Devil attacks',
  'Jaw Titan':'First time HP drops below 75%: becomes the Jaw Titan until the battle ends (SPE at maximum, x2.5, same as +3 stages)',
  'Colossal Titan':'First time HP drops below 75%: becomes the Colossal Titan until the battle ends (SPD at maximum, x2.5, same as +3 stages)',
  'Thrill of Battle':'Takes 25% less damage while below 50% HP',
@@ -921,7 +925,9 @@ Object.assign(INFO,{
 const TITANS={'Attack Titan':'atk','Armored Titan':'def','Female Titan':'spa','Jaw Titan':'spe','Colossal Titan':'spd'};
 // Devil Form (Gray): ability -> the stat that goes to maximum (x2.5) after its first not very effective hit. Lasts until the battle ends.
 const DEVILS={'Ice Devil Slayer Magic':'spa'};
+// Devil Form also swaps the four moves (with fresh PP).
+const DEVIL_MOVES={'Ice Devil Slayer Magic':["Glittering Ice","Ice Devil's Zeroth Destruction Bow","Ice Devil's Zeroth Destruction Fist","Ice Devil's Laughter"]};
 const STACK_CAP=10;   // Celestial Queen: most Celestial Stacks (+10% damage each)
 // Random traits for Fish-Man Instinct (one per battle). They are not selectable abilities.
 const INSTINCTS=["Ocean's Protection",'Fish-Man Strength','Master of the Sea'];
-module.exports={INFO,CHART,moves,chars,ISSUES,INSTINCTS,TITANS,DEVILS,STACK_CAP,ANIME};
+module.exports={INFO,CHART,moves,chars,ISSUES,INSTINCTS,TITANS,DEVILS,DEVIL_MOVES,STACK_CAP,ANIME};

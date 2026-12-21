@@ -9,8 +9,8 @@ t.ok(!!gray&&gray.name==='Gray Fullbuster','Gray exists');
 t.eq(gray.types,['Ice','Demon'],'Gray is Ice/Demon');
 t.ok(gray.stats[3]>110,'Gray SPA is above 110');
 t.eq(gray.abilities[0],'Ice Devil Slayer Magic','Ice Devil Slayer Magic is his default ability');
-t.eq(gray.moves.map(n=>moves[n].type),['Ice','Demon','Shadow','Martial'],'four attacks of four different types');
-t.ok(gray.moves.every(n=>moves[n].cat!=='X'),'all four are attacks');
+t.eq(gray.moves.map(n=>moves[n].type),['Weapon','Ice','Martial','Ice'],'basic move types');
+t.eq(D.DEVIL_MOVES['Ice Devil Slayer Magic'].length,4,'four Devil moves');
 t.ok(!!D.INFO['Ice Devil Slayer Magic']&&!!D.INFO['Celestial Queen'],'both new abilities have a description');
 t.eq(D.DEVILS,{'Ice Devil Slayer Magic':'spa'},'the Devil table points at SPA');
 t.ok(!!lucy&&lucy.name==='Lucy Heartfilia','Lucy exists');
@@ -23,7 +23,7 @@ t.ok(gray.tags.includes('Fairy Tail')&&lucy.tags.includes('Fairy Tail'),'both ar
 t.ok(I.EFFECT_CARDS.some(c=>c.n==='Devil Form')&&I.EFFECT_CARDS.some(c=>c.n==='Celestial Stack'),'the Statuses sheet explains Devil Form and Celestial Stack');
 
 // ---- Devil Form ----
-const g=(over={})=>mk({name:'Gray',types:['Ice','Demon'],ability:'Ice Devil Slayer Magic',moveNames:['Ice-Make Lance','Demon Slayer Magic','Shadow Ice','Destruction Fist'],...over});
+const g=(over={})=>mk({name:'Gray',types:['Ice','Demon'],ability:'Ice Devil Slayer Magic',moveNames:['Ice-Make: Floor',"Ice Devil's Laughter",'Ice-Make: Knuckle','Ice-Make: Wall'],...over});
 const foe=(types)=>mk({name:'Foe',types,stats:[500,100,100,100,100,100]});
 {const a=g(),d=foe(['Fire']);useOnce(a,d);t.eq(a.form,'devil','an Ice move on a Fire foe (not very effective) starts the Devil Form');}
 {const a=g(),d=foe(['Neutral']);useOnce(a,d);t.eq(a.form,null,'a neutral hit does not');}
@@ -61,4 +61,7 @@ for(const [id,ab,k] of [['eren','Attack Titan','atk'],['reiner','Armored Titan',
 }
 {const c=E.make('eren:Guts');c.team=[c];E.hurt(c,Math.floor(c.max*0.5),()=>{});t.eq(c.form,null,'Eren with Guts does not transform');}
 
+// ---- Devil moves and Ice-Make: Wall ----
+{const a=g(),d=foe(['Fire']);useOnce(a,d);t.eq(a.moves,D.DEVIL_MOVES['Ice Devil Slayer Magic'],'Devil Form swaps the moves');t.eq(a.pp,a.moves.map(n=>moves[n].pp),'with fresh PP');}
+{const a=g({moveNames:['Ice-Make: Wall']});a.hp=10;useOnce(a,foe(['Neutral']));t.eq(a.hp,10+Math.floor(a.max*0.1),'Wall heals 10%');t.eq(a.mod,{stat:'def',stage:2},'and gives DEF +2');}
 t.done();

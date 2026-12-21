@@ -6,6 +6,7 @@ const SN={atk:'ATK',def:'DEF',spa:'SPA',spd:'SPD',spe:'SPE'},STN={brn:'Burn',psn
 function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^pr(-?\d)$/))return `Priority ${x[1]>0?'+':''}${x[1]}`;
  if(x=f.match(/^\+(atk|def|spa|spd|spe)(\d)$/))return `Raises own ${SN[x[1]]} by ${x[2]} stage${x[2]>1?'s':''} (replaces any other stat change)`;
+ if(f==='wall')return 'Restores 10% of max HP and raises DEF by 2 stages';
  if(f==='heal')return 'Restores 50% of max HP';
  if(x=f.match(/^hit(\d)-(\d)$/))return x[1]===x[2]?`Hits ${x[1]} times`:`Hits ${x[1]}-${x[2]} times`;
  if(x=f.match(/^(atk|def|spa|spd|spe)-(\d):(\d+)$/))return `${x[3]}% chance to lower foe's ${SN[x[1]]} by ${x[2]}`;
@@ -53,7 +54,7 @@ const EFFECT_CARDS=[
  {c:'#86efac',i:'field/sky-current',n:'Sky Current',d:'The SPE of the user\'s whole team is doubled.',t:['4 turns','x2 SPE']},
  {c:'#f97316',i:'status/flinch',n:'Flinch',d:'A flinched character loses its move for the turn (no PP is spent). Utsusemi and Vanishing Drive have priority +1 and make a foe that has not moved yet flinch. It lasts only for that turn, and Unbroken Soul is immune.',t:['1 turn','Priority +1 moves','Unbroken Soul is immune']},
  {c:'#d97706',i:'log/monster-point',n:'Monster Point',d:'The first time Chopper\'s HP drops below 50% he becomes Monster Chopper: ATK x2.5 until the battle ends, even after switching.',t:['Below 50% HP','ATK x2.5']},
- {c:'#38bdf8',i:'status/titan-form',n:'Devil Form',d:'Gray\'s Ice Devil Slayer Magic: the first time one of his attacks deals not very effective damage he enters Devil Form and his SPA goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on SPA no longer counts.',t:['Not very effective hit','SPA x2.5']},
+ {c:'#38bdf8',i:'status/titan-form',n:'Devil Form',d:'Gray\'s Ice Devil Slayer Magic: the first time one of his attacks deals not very effective damage he enters Devil Form and his SPA goes to the maximum (x2.5), his four moves are replaced by Devil attacks until the battle ends. Healing or switching does not undo it, and a stage on SPA no longer counts.',t:['Not very effective hit','SPA x2.5']},
  {c:'#fbbf24',i:'log/stat-stages',n:'Celestial Stack',d:'Lucy\'s Celestial Queen: every attack she uses gives her a Celestial Stack, and each stack adds 10% damage (the attack that gives the stack already counts). Up to 10 stacks. Switching out removes them.',t:['+10% damage per stack','Max 10 stacks']},
  {c:'#b4403a',i:'status/titan-form',n:'Titan Form',d:'The first time a Titan character drops below 75% HP it transforms and its stat goes to the maximum (x2.5) until the battle ends. Healing or switching does not undo it, and a stage on that stat no longer counts.',t:['Below 75% HP','Attack Titan: ATK','Armored Titan: DEF','Female Titan: SPA','Jaw Titan: SPE','Colossal Titan: SPD']}
 ];

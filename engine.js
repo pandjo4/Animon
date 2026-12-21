@@ -1,4 +1,4 @@
-const {CHART,moves,chars,INSTINCTS,TITANS,DEVILS,STACK_CAP}=require('./data');
+const {CHART,moves,chars,INSTINCTS,TITANS,DEVILS,DEVIL_MOVES,STACK_CAP}=require('./data');
 const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,BURN_ATK=0.75,SEAL_SPA=0.75,DOT=16,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
@@ -128,6 +128,8 @@ function use(a,d,i,log,b,side){
       if(m.cat!=='X'&&d!==a&&d.hp>0&&has(d,"Clown's Fortune")&&!(d.mod&&d.mod.stat==='spe'&&d.mod.stage>=3))setStage(d,'spe',3,log);
       return m;}}
   if(fx==='heal')return heal(a,a.max*(has(a,"Doctor's Orders")?0.75:0.5),log),m;
+  // Ice-Make: Wall: heal 10% of max HP, then DEF +2 stages
+  if(fx==='wall')return heal(a,a.max*0.1,log),boost(a,'def',2,log),m;
   if(fx==='lightfield'||fx==='darkfield'){
     b.arena={kind:fx==='lightfield'?'Light':'Dark',turns:5};
     log(`${b.arena.kind} Domain surrounds the battlefield for 5 turns!`);return m;
@@ -209,7 +211,7 @@ function use(a,d,i,log,b,side){
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
   if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
   // Ice Devil Slayer Magic (Gray): the first attack that deals not very effective damage wakes the Devil Form (SPA at maximum until the battle ends)
-  if(has(a,'Ice Devil Slayer Magic')&&e<1&&total>0&&a.hp>0&&!a.form&&!fx.startsWith('fix')){a.form='devil';log(`${a.name} awakens his Devil Form! ${SN[DEVILS[a.ability]]} is now at its maximum (x2.5) until the battle ends.`);}
+  if(has(a,'Ice Devil Slayer Magic')&&e<1&&total>0&&a.hp>0&&!a.form&&!fx.startsWith('fix')){a.form='devil';a.moves=DEVIL_MOVES[a.ability];a.pp=a.moves.map(n=>moves[n].pp);log(`${a.name} awakens his Devil Form! ${SN[DEVILS[a.ability]]} is now at its maximum (x2.5) until the battle ends.`);}
   log(`Damage: ${total}.`);
   if(fx==='drain')heal(a,total/2,log);
   else if(fx==='drain25')heal(a,total/4,log);
@@ -285,7 +287,7 @@ async function step(b,onAction){
     // Countdown is checked after both actions; switching clears the mark before this point.
     const marked=b.p.map((s,i)=>({s,i,c:s.team[s.active]})).filter(x=>x.c.hp>0&&x.c.perish>0)
       .sort((a,z)=>b.trickRoom>0?stat(a.c,'spe')-stat(z.c,'spe'):stat(z.c,'spe')-stat(a.c,'spe'));
-    for(const m of marked){m.c.perish--;log(`${m.c.name}: Death Mark countdown ${m.c.perish}.`);if(m.c.perish===0){log(`${m.c.name} is claimed by the Death Mark mark!`);hurt(m.c,m.c.hp,log);}}
+    for(const m of marked){m.c.perish--;log(`${m.c.name}: Death Mark countdown ${m.c.perish}.`);if(m.c.perish===0){log(`${m.c.name} is claimed by the Death Mark!`);hurt(m.c,m.c.hp,log);}}
     if(b.arena&&--b.arena.turns<=0){log(`${b.arena.kind} Domain fades.`);b.arena=null;}
     if(b.trickRoom>0&&--b.trickRoom===0)log('Time Cage fades.');
     b.p.forEach((s,i)=>{if(b.tailwind[i]>0&&--b.tailwind[i]===0){s.team.forEach(c=>c.tailwind=0);log(`${s.name}'s Sky Current fades.`);}});

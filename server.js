@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
-const {CHART,moves,chars,INFO,TITANS,DEVILS}=require('./data');
+const {CHART,moves,chars,INFO,TITANS,DEVILS,DEVIL_MOVES}=require('./data');
 const images=require('./images');
 const E=require('./engine');
 const crypto=require('crypto'),zlib=require('zlib');
@@ -185,7 +185,7 @@ const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),
 const apiCache={};
 function apiEntry(name){
   if(apiCache[name])return apiCache[name];
-  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS,devils:DEVILS}:{images:images.served()};
+  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS,devils:DEVILS,devilMoves:DEVIL_MOVES}:{images:images.served()};
   const body=Buffer.from(JSON.stringify(obj));
   return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"'};
 }

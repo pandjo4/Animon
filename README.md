@@ -1,6 +1,12 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v28 changes (Gray moves, Fairy Tail stats)
+
+- Gray basic: Ice-Make: Cold Excalibur, Ice-Make: Floor (SPE -1), Ice-Make: Knuckle, Ice-Make: Wall (heal 10%, DEF +2).
+- Gray Devil Form (first not very effective hit): Glittering Ice, Zeroth Destruction Bow, Zeroth Destruction Fist, Ice Devil's Laughter (Fear). Fresh PP, SPA x2.5.
+- Gray, Lucy, Natsu and Erza have a base stat total of 600. Older notes below about Gray are outdated.
+
 ## v27 changes (Gray reworked, Lucy Heartfilia)
 
 - **Gray Fullbuster** (Fairy Tail), now **Ice/Demon**, HP/ATK/DEF/SPA/SPD/SPE 97/85/92/125/95/102. Abilities: **Ice Devil Slayer Magic** (default), Holy Vessel, Guardian Oath. Four attacks of four types: Ice-Make Lance (Ice, special), **Demon Slayer Magic** (Demon, special, power 105), **Shadow Ice** (Shadow, special, power 95), **Destruction Fist** (Martial, physical, power 90).
