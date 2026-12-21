@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
-const {CHART,moves,chars,INFO,TITANS}=require('./data');
+const {CHART,moves,chars,INFO,TITANS,DEVILS}=require('./data');
 const images=require('./images');
 const E=require('./engine');
 const crypto=require('crypto'),zlib=require('zlib');
@@ -47,7 +47,7 @@ function timeout(b){
     if(a.hp<=0)choose(s.ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)},true);
     else choose(s.ws,{kind:'move',i:E.fallback(a)},true);});
 }
-const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,sub:f.sub});
+const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,stacks:f.stacks,sub:f.sub});
 function state(b,logs,result,skip){
   clearTimeout(b.timer);b.deadline=result?0:Date.now()+TURN_MS;if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
   b.p.forEach((s,i)=>{
@@ -185,7 +185,7 @@ const FILES={...Object.fromEntries(FONTS.map(u=>[u,[u.slice(1),'font/woff2']])),
 const apiCache={};
 function apiEntry(name){
   if(apiCache[name])return apiCache[name];
-  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS}:{images:images.served()};
+  const obj=name==='data'?{chars,moves,info:INFO,chart:CHART,titans:TITANS,devils:DEVILS}:{images:images.served()};
   const body=Buffer.from(JSON.stringify(obj));
   return apiCache[name]={body,gz:zlib.gzipSync(body),etag:'"'+sha(body).slice(0,20)+'"'};
 }

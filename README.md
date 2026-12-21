@@ -1,6 +1,21 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v27 changes (Gray reworked, Lucy Heartfilia)
+
+- **Gray Fullbuster** (Fairy Tail), now **Ice/Demon**, HP/ATK/DEF/SPA/SPD/SPE 97/85/92/125/95/102. Abilities: **Ice Devil Slayer Magic** (default), Holy Vessel, Guardian Oath. Four attacks of four types: Ice-Make Lance (Ice, special), **Demon Slayer Magic** (Demon, special, power 105), **Shadow Ice** (Shadow, special, power 95), **Destruction Fist** (Martial, physical, power 90).
+  - **Ice Devil Slayer Magic**: the first time one of his attacks deals **not very effective** damage (x0.5 or x0.25) he enters **Devil Form**: SPA goes to the maximum (x2.5, the same as +3 stages) until the battle ends. The portrait changes, healing or switching does not undo it, and a stage on SPA no longer counts. Fixed-damage moves have no effectiveness, so they never trigger it. The form is checked right after the damage is dealt (`use()` in `engine.js`, stat in `stat()`), the table is `DEVILS` in `data.js`.
+  - Portrait: `images.json` key `gray_devil` (empty = the game draws its own Devil Form portrait, see `devilArt()` in `titan-art.js`).
+  - The old Gray moves Ice Shell Armor, Ice-Make Sabre and Ice-Make Floor were removed (nobody else used them).
+- **Lucy Heartfilia** (Fairy Tail), **Spirit/Divine**, 75/45/65/100/90/90. Abilities: **Celestial Queen** (default), Nakama Bond, Guardian Oath. Four special attacks: **Urano Metria** (Cosmic, power 120, accuracy 85, 6 PP), **Star Dress** (Spirit, power 90, 30% chance to lower the foe's SPD), **Aqua Metria** (Water, power 100), **Lion Brilliance** (Light, power 95). There is no Fairy type in this game, so Star Dress is Spirit (it gets STAB). All four types are Light Domain types.
+  - **Celestial Queen**: every attack she uses gives her a **Celestial Stack**, and each stack adds **+10% damage**. The attack that gives the stack already counts (first attack +10%, second +20%...). Status moves give nothing, an attack that does not happen (asleep, frozen, paralysed, flinched) gives nothing. Stacks stop at **10** and are removed when she switches out (the cap and the reset are the only things added to the rule as asked, so a long stall cannot make her unbeatable).
+  - Both Fairy Tail characters are under the hidden Fairy Tail tag (search `fairy tail`, `ft`, `lucy`, `gray`).
+- **Statuses sheet** has two new cards: Devil Form and Celestial Stack. The battle chips show "Devil Form" and "Celestial Stack x3 (+30%)".
+- **Balance** (`npm run sim`, 60 000 random 5v5 matches; the bot rarely hits a resisted target on purpose, so Gray's form is almost never switched on in the simulator): Lucy about 57%, Gray about 56%, the 15th best character (top 10%) is at about 55%. A player who deliberately uses a resisted move first (measured with a small script) takes Gray to about 63%, and with the form on from the start he is at about 79%.
+- **Tests:** new `npm run test:forms` (57 checks: the data of both characters, Devil Form trigger and what does not trigger it, x2.5 SPA, surviving a switch, stage on SPA ignored; Celestial Queen +10% steps, cap, reset, status moves; and the five Titan forms, which had no test before). Also part of `npm test`. Data: 154 characters, 622 moves.
+- **sim-report.json** was out of date (146 characters) and was regenerated.
+- After adding a character: run `npm run images` on your computer and commit `images.json` and `img/` (Lucy has an empty entry).
+
 ## v24 changes (Ko-fi button, red/blue title, saved pictures)
 
 - **Ko-fi support button** (https://ko-fi.com/pandjonii): a coral button in the header, top right (full text "Support on Ko-fi" on a laptop, "Support" on a tablet, only the cup icon on a phone) and The header button is hidden during a fight. (The "Enjoying Animon?" card from the first draft was removed in v24: one button is enough.) Links open in a new tab (`rel="noopener noreferrer"`). To change the link, search for `ko-fi.com` in `index.html` (two places).

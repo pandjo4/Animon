@@ -21,7 +21,7 @@ const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
 
-const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):'')))||IMG[id]||'';
+const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):form==='devil'?devilArt(id):'')))||IMG[id]||'';
 function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
   i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=imgUrl(id,form)||blank(id);return i;}
 const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=imgUrl(i.dataset.id,i.dataset.form);if(u&&i.getAttribute('src')!==u){i.onerror=()=>{i.onerror=null;i.src=blank(i.dataset.id);};i.src=u;}});
@@ -214,6 +214,8 @@ const efBadge=(m,foe,atk)=>{
 const chipsHtml=c=>
   (c.form==='monster'?`<span class="chip bad">${icLog('monster-point',16)} Monster Point · ATK ×2.5</span>`:'')+
   (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">${ic('titan-form')} ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
+  (c.form==='devil'&&D.devils&&D.devils[c.ability]?`<span class="chip bad">${ic('titan-form')} Devil Form · ${SN[D.devils[c.ability]]} MAX</span>`:'')+
+  (c.ability==='Celestial Queen'&&c.stacks>0?`<span class="chip up">${icLog('stat-stages',16)} Celestial Stack ×${c.stacks} (+${c.stacks*10}%)</span>`:'')+
   (c.status?`<span class="chip bad">${siIcon(c.status)} ${STN[c.status]}</span>`:'')+
   (c.mod?`<span class="chip ${c.mod.stage>0?'up':'bad'}">${c.mod.stage>0?icLog('stat-stages',16):'▼'} ${SN[c.mod.stat]} ${c.mod.stage>0?'+':''}${c.mod.stage}</span>`:'')+
   (c.intim>0?`<span class="chip bad">${ic('intimidated')} ATK -25% (${c.intim})</span>`:'')+

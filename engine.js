@@ -1,4 +1,4 @@
-const {CHART,moves,chars,INSTINCTS,TITANS}=require('./data');
+const {CHART,moves,chars,INSTINCTS,TITANS,DEVILS,STACK_CAP}=require('./data');
 const MAXT=50,STAB=1.5,DMGK=12,TOX_CAP=3,FRZ_MAX=2,THAW=30,BURN_ATK=0.75,SEAL_SPA=0.75,DOT=16,IDX={atk:1,def:2,spa:3,spd:4,spe:5};
 const NAMES={brn:'Burn',psn:'Poison',frz:'Freeze',par:'Paralysis',slp:'Sleep',bld:'Bleed',seal:'Seal',cnf:'Confusion',chl:'Frostbite',bln:'Blind',fear:'Fear'};
 const rnd=n=>Math.random()*n, chance=p=>rnd(100)<p;
@@ -6,13 +6,14 @@ const has=(c,a)=>c.ability===a;
 
 function make(entry){
   const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
-  return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0,form:null,opening:false,sub:(ab||c.ability)==='Fish-Man Instinct'?INSTINCTS[Math.floor(rnd(INSTINCTS.length))]:null,mastered:false};
+  return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0,form:null,stacks:0,opening:false,sub:(ab||c.ability)==='Fish-Man Instinct'?INSTINCTS[Math.floor(rnd(INSTINCTS.length))]:null,mastered:false};
 }
 function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
   if(k==='atk'&&c.intim>0)v*=0.75;
   if(k==='spe'&&c.status&&has(c,'Adrenaline Rush'))v*=1.3;
-  const titan=c.form==='titan'&&TITANS[c.ability]===k;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
+  const devil=c.form==='devil'&&DEVILS[c.ability]===k;
+  const titan=(c.form==='titan'&&TITANS[c.ability]===k)||devil;   // Titan form: this stat sits at the maximum, so a stage on it no longer counts
   if(c.mod&&c.mod.stat===k&&!titan&&!(skip&&c.mod.stage>0)){const s=c.mod.stage;v*=s>0?(2+s)/2:2/(2-s);}
   if(k==='atk'&&c.status==='brn')v*=BURN_ATK;
   if(k==='spa'&&c.status==='seal')v*=SEAL_SPA;
@@ -68,7 +69,7 @@ const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
 function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   if(!quiet)entry(side,foe,log);
@@ -118,6 +119,7 @@ function use(a,d,i,log,b,side){
     if(a.status!=='slp')return log('It failed: the user is not asleep.'),m;
     if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Sleeping Swordplay calls ${m.name}.`);}
   }
+  if(has(a,'Celestial Queen')&&m.cat!=='X'){a.stacks=Math.min(STACK_CAP,(a.stacks||0)+1);log(`${a.name} gains a Celestial Stack (${a.stacks}).`);}
   const was=a.prot;a.prot=false;
   if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
   if(m.acc){const acc=(m.acc+(has(a,'Deadeye')?10:0)-(a.status==='bln'?25:0)-(d!==a&&has(d,'Mistaken Legend')?10:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Poker Face')?0:d.ev))));
@@ -179,6 +181,7 @@ function use(a,d,i,log,b,side){
       dmg=((DMGK*pw*A/D)/50+2)*e*arenaBoost*(0.85+rnd(0.15));
       if(a.types.includes(m.type))dmg*=STAB*(has(a,'Style Mastery')?1.25:1);
       if(has(a,'Plot Armor'))dmg*=1.2;
+      if(has(a,'Celestial Queen'))dmg*=1+0.1*(a.stacks||0);
       if(has(a,'Sea Karate Mastery')&&m.type==='Water')dmg*=1.2;
       if(has(a,'Loyal Heart')&&a.team.some(x=>x.hp<=0))dmg*=1.25;
       if(has(a,'Gamer Reflex')&&prio(fx)>0)dmg*=1.5;
@@ -205,6 +208,8 @@ function use(a,d,i,log,b,side){
   if(arenaBoost>1)log(`${m.type} is empowered by the ${b.arena.kind} Domain!`);
   if(!fx.startsWith('fix')&&e>1)log('Super effective!');
   if(e<1&&!fx.startsWith('fix'))log('Not very effective.');
+  // Ice Devil Slayer Magic (Gray): the first attack that deals not very effective damage wakes the Devil Form (SPA at maximum until the battle ends)
+  if(has(a,'Ice Devil Slayer Magic')&&e<1&&total>0&&a.hp>0&&!a.form&&!fx.startsWith('fix')){a.form='devil';log(`${a.name} awakens his Devil Form! ${SN[DEVILS[a.ability]]} is now at its maximum (x2.5) until the battle ends.`);}
   log(`Damage: ${total}.`);
   if(fx==='drain')heal(a,total/2,log);
   else if(fx==='drain25')heal(a,total/4,log);

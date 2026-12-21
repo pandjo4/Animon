@@ -34,6 +34,13 @@ Serious Series Punch|Martial|P|0|95|3|fix90
 Bored Jab|Neutral|P|90|100|20|
 Serious Side Steps|Martial|P|20|95|10|hit2-5
 Ice-Make Lance|Ice|S|95|95|12|frz20
+Demon Slayer Magic|Demon|S|105|90|10|
+Shadow Ice|Shadow|S|95|100|12|
+Destruction Fist|Martial|P|90|95|10|
+Urano Metria|Cosmic|S|120|85|6|
+Star Dress|Spirit|S|90|100|12|spd-1:30
+Aqua Metria|Water|S|100|95|10|
+Lion Brilliance|Light|S|95|100|10|
 Dismantle|Demon|P|85|100|15|bld30
 Fuga|Fire|S|120|80|5|brn30
 Domain Curse|Demon|X|0|90|8|seal
@@ -386,7 +393,6 @@ Big Bang Attack|Energy|S|90|95|15|
 Masenko|Energy|S|85|100|15|
 Hellzone Grenade|Energy|S|85|100|15|
 Hiken Jab|Fire|P|80|100|20|
-Ice Shell Armor|Ice|X|0|0|10|+def2
 Scabbard Ward|Divine|X|0|0|10|+def2
 Emperor's Poise|Spirit|X|0|0|10|+def2
 Star Platinum Guard|Martial|X|0|0|10|+def2
@@ -404,7 +410,6 @@ Great Fireball Annihilation|Fire|S|95|90|10|brn20
 Tsukuyomi Gaze|Psychic|X|0|90|10|fear
 Copy Wheel Stare|Psychic|X|0|90|10|fear
 Mangekyo Dread|Psychic|X|0|90|10|fear
-Ice-Make Sabre|Ice|P|80|100|15|chl30
 Spinning Maneuver Slash|Wind|P|80|100|15|bld30
 Conqueror's Cut|Wind|P|80|100|15|bld30
 Total Concentration Breathing|Spirit|X|0|0|10|+atk2
@@ -468,7 +473,6 @@ Texas Smash|Martial|P|85|100|15|
 Conqueror's Haki Burst|Spirit|P|100|85|8|fear30
 Tessaiga Cleave|Weapon|P|85|100|15|bld20
 Hinokami Blaze Slash|Fire|P|95|90|10|brn20
-Ice-Make Floor|Ice|X|0|95|10|spe-2
 Flame Tiger|Fire|P|105|85|5|brn30
 Wooden Sword Whack|Neutral|P|90|100|20|
 Hope Restoration|Cosmic|X|0|0|5|heal
@@ -632,7 +636,7 @@ zoro|Zoro|Weapon|95,125,100,50,75,80|Bloodlust|Santoryu;Flying Slash;Asura;Armam
 ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Rising Spirit|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
 tanjiro|Tanjiro|Water/Fire|77,89,90,70,85,95|Style Mastery|Hinokami Blaze Slash;Water Surface;Sun Dance;Total Concentration Breathing
 saitama|Saitama|Martial/Neutral|91,110,100,40,80,85|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Daily Training Routine
-gray|Gray|Ice|100,83,103,100,95,75|Holy Vessel|Ice-Make Lance;Ice Shell Armor;Ice-Make Sabre;Ice-Make Floor
+gray|Gray Fullbuster|Ice/Demon|97,85,92,125,95,102|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make Lance;Demon Slayer Magic;Shadow Ice;Destruction Fist
 sukuna|Sukuna|Demon/Fire|75,93,80,115,80,95|Crimson Feast|Dismantle;Fuga;Domain Curse;Cleave
 gojo|Gojo|Space/Psychic|71,65,90,116,105,105|Limitless Veil|Hollow Purple;Blue;Infinity;Reversal Red
 dio|Dio|Time/Demon|95,100,80,85,80,100|Conqueror Aura|Time Stop;Knife Storm;Muda Rush;Vampire Drain
@@ -662,6 +666,7 @@ frieren|Frieren|Divine/Cosmic|71,40,80,103,110,75|Plot Armor,Poker Face,Limitles
 fern|Fern|Light/Energy|64,45,70,106,90,110|Deadeye,Endless Combo,Precise Form|Rapid Zoltraak;Piercing Beam;Mana Burst;Mana Conceal
 asta|Asta|Weapon/Demon|87,109,90,40,75,90|Iron Body,Oni Blood,Brute Impact|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
 yuno|Yuno|Wind/Divine|78,70,70,113,85,110|Hawk Vision,Flash Motion,Pride Surge|Wind Spirit Dance;Sylph Arrows;Spirit of Boreas;Star Sword
+lucy|Lucy Heartfilia|Spirit/Divine|75,45,65,100,90,90|Celestial Queen,Nakama Bond,Guardian Oath|Urano Metria;Star Dress;Aqua Metria;Lion Brilliance
 natsu|Natsu Dragneel|Fire/Beast|105,115,80,90,75,85|Oni Blood,Rage Awakening,Bloodlust|Iron Fist Blaze;Dragon Slayer Breath;Fire Dragon Wing Strike;Lightning Flame Mode
 erza|Erza Scarlet|Weapon/Light|97,101,106,75,85,80|Unbroken Soul,Style Mastery,Guardian Oath|Heaven Wheel;Purgatory Slash;Requip Armor;Nakagami Flash
 kaneki|Ken Kaneki|Beast/Demon|102,106,96,60,80,90|Hollow Rebirth,Last Resolve,Final Curse|Kagune Lash;Centipede Bite;Ghoul Feast;Finger Crack
@@ -796,7 +801,7 @@ rows(CHARS).forEach((l,k)=>{const f=l.split('|');
   const[first,...extra]=ability.split(',');
   chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};});
 // Extra abilities a player can pick instead of the default.
-const ALT={goku:'Bloodlust,Rage Awakening',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Chaos Heart',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',gray:'Mimic Essence,Guardian Oath',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
+const ALT={goku:'Bloodlust,Rage Awakening',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Chaos Heart',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
 for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Guardian Oath,Mastermind').split(','))];delete c.extra;}
 
 // ---- Hidden anime tags ----
@@ -808,7 +813,7 @@ One Piece|op;wano:luffy zoro uta sanji ace shanks kizaru buggy chopper jinbe whi
 Bleach|tybw:ichigo rukia aizen byakuya kenpachi yoruichi
 Demon Slayer|kimetsu no yaiba;kny:tanjiro shinobu nezuko zenitsu inosuke rengoku tengen
 One Punch Man|opm:saitama genos king
-Fairy Tail|ft:gray natsu erza
+Fairy Tail|ft:gray natsu erza lucy
 Jujutsu Kaisen|jjk:sukuna gojo yuji megumi
 JoJo's Bizarre Adventure|jojo;jjba:dio jotaro joseph giorno
 Attack on Titan|aot;shingeki no kyojin;snk:eren levi mikasa reiner annie ymir armin
@@ -908,10 +913,15 @@ Object.assign(INFO,{
  'Thrill of Battle':'Takes 25% less damage while below 50% HP',
  'Prominence Burn':'Fire moves have an extra 30% chance to burn the target',
  'Frozen Throne':'On entry: the foe\'s SPE drops by 1 stage',
- 'Master Spy':'Status (non-damaging) moves get +2 priority'
+ 'Master Spy':'Status (non-damaging) moves get +2 priority',
+ 'Ice Devil Slayer Magic':'The first time one of its attacks deals not very effective damage, it enters Devil Form until the battle ends (SPA at maximum, x2.5, same as +3 stages)',
+ 'Celestial Queen':'Every attack it uses gives a Celestial Stack (up to 10, lost when it switches out): +10% damage per stack, including that attack'
 });
 // Titan abilities: ability -> the stat that goes to maximum (x2.5) once HP falls below 75%. The form lasts until the battle ends.
 const TITANS={'Attack Titan':'atk','Armored Titan':'def','Female Titan':'spa','Jaw Titan':'spe','Colossal Titan':'spd'};
+// Devil Form (Gray): ability -> the stat that goes to maximum (x2.5) after its first not very effective hit. Lasts until the battle ends.
+const DEVILS={'Ice Devil Slayer Magic':'spa'};
+const STACK_CAP=10;   // Celestial Queen: most Celestial Stacks (+10% damage each)
 // Random traits for Fish-Man Instinct (one per battle). They are not selectable abilities.
 const INSTINCTS=["Ocean's Protection",'Fish-Man Strength','Master of the Sea'];
-module.exports={INFO,CHART,moves,chars,ISSUES,INSTINCTS,TITANS,ANIME};
+module.exports={INFO,CHART,moves,chars,ISSUES,INSTINCTS,TITANS,DEVILS,STACK_CAP,ANIME};

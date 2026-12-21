@@ -37,3 +37,36 @@ function titanArt(id){
    +`<rect x="3" y="3" width="294" height="402" rx="22" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>`;
   return titanCache[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408" width="300" height="408">${g}</svg>`);
 }
+
+/* ---- Devil Form portraits (Gray): images.json key "<id>_devil" is used when it has a URL, otherwise this drawing ---- */
+const DEVIL_LOOK={gray:{n:'DEVIL FORM',glow:'#1d4ed8',ice:'#bae6fd',mark:'#7c3aed',eye:'#e0f2fe',hair:'#12101f',skin:'#e7c9b8'}};
+const devilCache={};
+function devilArt(id){
+  const L=DEVIL_LOOK[id];if(!L)return '';
+  if(devilCache[id])return devilCache[id];
+  let g=`<defs><radialGradient id="bg" cx="50%" cy="40%" r="78%"><stop offset="0" stop-color="${L.glow}"/><stop offset="1" stop-color="#070914"/></radialGradient>`
+   +`<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.skin}"/><stop offset="1" stop-color="#b98f7e"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="6"/></filter></defs>`
+   +`<rect width="300" height="408" fill="url(#bg)"/>`
+   +`<g filter="url(#bl)" fill="${L.ice}" opacity=".35"><ellipse cx="56" cy="110" rx="40" ry="62"/><ellipse cx="248" cy="120" rx="42" ry="66"/><ellipse cx="150" cy="40" rx="80" ry="26"/></g>`
+   // ice shards around the head
+   +`<g fill="${L.ice}" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linejoin="round" opacity=".92"><path d="M34 250L58 150L82 250Z"/><path d="M62 300L92 200L112 292Z"/><path d="M266 250L242 150L218 250Z"/><path d="M238 300L208 200L188 292Z"/><path d="M130 70L150 8L170 70Z"/><path d="M92 96L84 36L122 82Z"/><path d="M208 96L216 36L178 82Z"/></g>`
+   // shoulders and neck with demon markings
+   +`<path d="M0 408V340Q44 300 112 294H188Q256 300 300 340V408Z" fill="url(#sk)"/><rect x="116" y="236" width="68" height="64" fill="#c49c8a"/>`
+   +`<g stroke="${L.mark}" stroke-width="7" stroke-linecap="round" fill="none"><path d="M24 350Q70 322 104 336M276 350Q230 322 196 336M60 392Q96 360 130 372M240 392Q204 360 170 372M124 262Q150 286 176 262"/></g>`
+   +`<ellipse cx="150" cy="168" rx="74" ry="92" fill="url(#sk)"/>`
+   // spiky dark hair
+   +`<path d="M72 156Q58 70 112 46L106 8L136 40L150 0L164 40L194 8L188 46Q242 70 228 156Q212 110 150 100Q88 110 72 156Z" fill="${L.hair}"/>`
+   // demon markings on the face
+   +`<g stroke="${L.mark}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M88 150Q96 190 112 224M212 150Q204 190 188 224M110 118Q124 134 140 130M190 118Q176 134 160 130"/></g>`
+   +`<path d="M96 144Q120 128 140 146M204 144Q180 128 160 146" stroke="${L.hair}" stroke-width="7" fill="none" stroke-linecap="round"/>`
+   // glowing eyes
+   +`<ellipse cx="119" cy="158" rx="17" ry="10" fill="#0a0d1c"/><ellipse cx="181" cy="158" rx="17" ry="10" fill="#0a0d1c"/><circle cx="119" cy="158" r="6" fill="${L.eye}"/><circle cx="181" cy="158" r="6" fill="${L.eye}"/>`
+   +`<circle cx="119" cy="158" r="12" fill="${L.eye}" opacity=".25"/><circle cx="181" cy="158" r="12" fill="${L.eye}" opacity=".25"/>`
+   +`<path d="M146 180l-4 16h16l-4-16" stroke="#a77b6a" stroke-width="3" fill="none" stroke-linecap="round"/>`
+   // grin with sharp teeth
+   +`<path d="M112 222Q150 248 188 222Q184 244 150 248Q116 244 112 222Z" fill="#240b1c"/>`;
+  for(let i=0;i<6;i++){const x=118+i*11.6;g+=`<path d="M${x} 226h9l-4.5 11z" fill="#f8fafc"/>`;}
+  g+=`<rect y="372" width="300" height="36" fill="#000" opacity=".55"/><text x="150" y="397" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="22" letter-spacing="3" fill="#fff">${L.n}</text>`
+   +`<rect x="3" y="3" width="294" height="402" rx="22" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>`;
+  return devilCache[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408" width="300" height="408">${g}</svg>`);
+}
