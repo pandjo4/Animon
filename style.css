@@ -459,8 +459,9 @@ table.tc{border-collapse:separate;border-spacing:2px;margin:0}
   .bgrid .full{grid-column:auto}
   .bgrid #name{grid-column:1}
   .bgrid #search{grid-column:2}.bgrid #bot{grid-column:3}
-  .bgrid #create{grid-column:1}
-  .bgrid .joinrow{grid-column:2/4}
+  .bgrid .opts{grid-column:1/-1;grid-row:2}
+  .bgrid #create{grid-column:1;grid-row:3}
+  .bgrid .joinrow{grid-column:2/4;grid-row:3}
   .bgrid #wait{grid-column:1/-1}
 }
 @media(max-width:1099px){
@@ -614,10 +615,10 @@ body.watching #mbar,body.watching .kofi,body.watching .inst{display:none}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .opt{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--edge);border-radius:14px;cursor:pointer;min-width:0;transition:border-color .2s,background .2s}
 .opt input{position:absolute;opacity:0;width:1px;height:1px}
-.opt .ico{display:grid;flex:none;width:56px;height:56px;perspective:240px}
+.opt .ico{display:grid;grid-template:100%/100%;flex:none;width:56px;height:56px;perspective:240px}
 .opt .ico img{grid-area:1/1;width:100%;height:100%;object-fit:contain;transition:transform .22s ease-in,opacity 0s .22s,filter .3s}
 .opt .ico .on,.opt input:checked~.ico .off{opacity:0}
-.opt input:checked~.ico .on,.opt input:not(:checked)~.ico .off{opacity:1;transform:none;transition:transform .34s cubic-bezier(.3,1.6,.5,1) .22s,opacity 0s .22s,filter .3s}
+.opt input:checked~.ico .on,.opt input:not(:checked)~.ico .off{opacity:1;transform:none;transition:transform .34s ease-out .22s,opacity 0s .22s,filter .3s}
 /* door swings, eye blinks */
 .opt .door .on,.opt input:checked~.door .off{transform:rotateY(90deg) scale(.9)}
 .opt .eye .on,.opt input:checked~.eye .off{transform:scaleY(.06)}
@@ -627,6 +628,7 @@ body.watching #mbar,body.watching .kofi,body.watching .inst{display:none}
 @media (max-width:360px){.opt{padding:8px;gap:8px}.opt .ico{width:46px;height:46px}}
 @media (prefers-reduced-motion:reduce){.opt .ico img{transition:none!important}}
 .opt .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.opt .tx b,.opt small{overflow-wrap:anywhere}
 .opt small{color:var(--mute);font-size:12px}
 .opt .sw{flex:none;width:38px;height:22px;border-radius:99px;background:#8884;position:relative;transition:background .2s}
 .opt .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -684,3 +686,5 @@ body.fight header.top .brand span{display:none}
   body.fight .mv2 .r1{flex-wrap:wrap;gap:4px}
   body.fight .mv2 .r2,body.fight .mv2 .r3{font-size:11px;line-height:1.35}
 }
+
+@media(min-width:1100px) and (max-width:1279px){.bgrid button,.bgrid input{padding-left:6px;padding-right:6px;min-width:0;white-space:nowrap;font-size:14px}}
