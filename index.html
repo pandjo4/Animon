@@ -15,8 +15,8 @@
    <div class="bgrid">
     <input id="name" class="full" placeholder="Your player name" maxlength="20">
     <button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button>
-    <div class="roomrow full"><button id="create">Create room</button><label class="chk"><input type="checkbox" id="pub"> Public</label></div>
-    <label class="chk full specrow"><input type="checkbox" id="spec"> <span id="specTxt">Allow spectators</span></label>
+    <button id="create" class="full">Create room</button>
+    <div class="opts full"><label class="opt" title="For Create room: list it under Open rooms"><input type="checkbox" id="pub"><span class="ico"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="tx"><b>Public</b><small id="pubTxt"></small></span><i class="sw"></i></label><label class="opt" title="For Create room and Find match: others can watch"><input type="checkbox" id="spec"><span class="ico"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tx"><b>Spectators</b><small id="specTxt"></small></span><i class="sw"></i></label></div>
     <div class="row full joinrow"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
     <div id="wait" class="full" hidden>
      <div class="spin"></div><div id="waitTitle"></div>

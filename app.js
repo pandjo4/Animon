@@ -57,6 +57,7 @@ function copy(text,ok){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>prompt('Copy this:',text));
   else prompt('Copy this:',text);
 }
+const fill=(id,key,make)=>{const el=$(id),k=JSON.stringify(key);if(el.dataset.k!==k){el.dataset.k=k;el.replaceChildren(...make());}};
 function ui(){
   if(!D)return;
   const p=problems(),sv=isSaved(),busy=status.mode!=='idle',conn=!!ws&&ws.readyState===1;
@@ -71,29 +72,31 @@ function ui(){
   for(const id of['search','bot','create'])$(id).disabled=!can;
   $('join').disabled=!can||$('code').value.trim().length<4;
   const full=!!lob.specFull,cb=$('spec');cb.disabled=full||busy;if(full&&!busy)cb.checked=false;
-  $('specTxt').textContent=full&&!busy?`Spectator limit reached (${lob.maxSpec}/${lob.maxSpec})`:'Allow spectators';
+  $('pub').disabled=busy;
+  $('pubTxt').textContent=$('pub').checked?'Listed in Open rooms':'Join by code only';
+  $('specTxt').textContent=full&&!busy?`Limit reached (${lob.maxSpec}/${lob.maxSpec})`:cb.checked?'Shown in Watch live':'Nobody can watch';
   const ms=lob.matches||[];$('liveCount').textContent=`${ms.length}/${lob.maxSpec||10}`;
-  $('live').replaceChildren(...(ms.length?ms.map(x=>{
+  fill('live',[ms,conn,busy],()=>ms.length?ms.map(x=>{
     const d=E('div','rm','<div><b></b><small></small></div><button>Watch</button>');
     d.querySelector('b').textContent=x.names.join(' vs ');d.querySelector('small').textContent='Turn '+x.turn;
     const j=d.querySelector('button');j.disabled=!conn||busy;j.onclick=()=>{if(out({t:'watch',id:x.id}))watchId=x.id;};
-    return d;}):[E('div','nothing','No matches to watch right now.')]));
+    return d;}):[E('div','nothing','No matches to watch right now.')]);
   $('online').textContent=conn?`${lob.online||1} online`:'offline';
   $('nsaved').textContent=saved.length;
-  $('savedList').replaceChildren(...(saved.length?saved.map((t,i)=>{
+  fill('savedList',[saved,active,sv],()=>saved.length?saved.map((t,i)=>{
     const d=E('div','sv'+(i===active&&sv?' cur':''),'<div><b></b><small></small></div><button>Load</button><button title="Delete">✕</button>');
     d.querySelector('b').textContent=t.name;
     d.querySelector('small').textContent=t.team.map(e=>D.chars[tid(e)].name).join(', ');
     const[l,x]=d.querySelectorAll('button');
     l.onclick=()=>{team=[...t.team];active=i;$('tname').value=t.name;persist();save();say('Loaded team "'+t.name+'".');};
     x.onclick=()=>{if(!confirm('Delete team "'+t.name+'"?'))return;saved.splice(i,1);if(active===i)active=-1;else if(active>i)active--;persist();ui();};
-    return d;}):[E('div','nothing','No saved teams yet. Build 5 characters and press "Save team".')]));
+    return d;}):[E('div','nothing','No saved teams yet. Build 5 characters and press "Save team".')]);
   const rl=(lob.rooms||[]).filter(r=>!(status.mode==='room'&&r.code===myCode));
-  $('rooms').replaceChildren(...(rl.length?rl.map(r=>{
+  fill('rooms',[rl,can],()=>rl.length?rl.map(r=>{
     const d=E('div','rm','<div><b></b><small></small></div><button>Join</button>');
     d.querySelector('b').textContent=r.name;d.querySelector('small').textContent='Room '+r.code+(r.spec?' · spectators allowed':'');
     const j=d.querySelector('button');j.disabled=!can;j.onclick=()=>{$('code').value=r.code;go('join');};
-    return d;}):[E('div','nothing','No public rooms right now. Create one!')]));
+    return d;}):[E('div','nothing','No public rooms right now. Create one!')]);
 }
 function setStatus(st){
   status=st;if(tick){clearInterval(tick);tick=null;}
@@ -521,6 +524,7 @@ async function start(){
 let fresh,invite=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||null;
 if(invite)try{history.replaceState(null,'',location.pathname);}catch{}
 $('name').value=(lsGet('animonName')||'').slice(0,20);
+for(const id of['pub','spec']){const c=$(id);c.checked=lsGet('animon_'+id)==='1';c.onchange=()=>{lsSet('animon_'+id,c.checked?'1':'0');ui();};}
 start();
 $('again').onclick=()=>out({t:'rematch'});
 const go=t=>{
@@ -564,7 +568,7 @@ function importText(raw){
     if(clean.startsWith('{')){const obj=JSON.parse(clean);if(obj.format!=='ANIMON_TEAM'||!Array.isArray(obj.team))throw Error('Unknown export format');t=obj.team.map(x=>`${x.id}:${x.ability||D.chars[x.id]?.ability||''}`);}
     else t=clean.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
   }catch(e){say('Could not read this team file: '+e.message);return;}
-  if(t.length!==5||new Set(t.map(tid)).size!==5||!t.every(x=>{const c=D.chars[tid(x)],ab=x.split(':')[1];return c&&(!ab||c.abilities.includes(ab));}))return say('Invalid team: file must contain 5 different characters with valid abilities.');
+  const bad=problems(t);if(bad)return say('Invalid team: '+bad);
   team=t;save();say('Team imported successfully.');
 }
 $('exp').onclick=()=>{if(team.length!==5)return say('Build a full team before exporting.');const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animon-team.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('io').value=exportText();say('Team export downloaded.');};
@@ -573,7 +577,8 @@ $('pickfile').onclick=()=>$('filein').click();
 $('filein').onchange=async e=>{const f=e.target.files?.[0];if(f){importText(await f.text());e.target.value='';}};
 $('random').onclick=()=>{
   if(!D)return;
-  const pool=Object.values(D.chars).slice().sort(()=>Math.random()-.5).slice(0,5);
+  const all=Object.values(D.chars);for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  const names=new Set(),pool=all.filter(c=>{const n=c.name.toLowerCase();return !names.has(n)&&names.add(n);}).slice(0,5);
   team=pool.map(c=>c.id+':'+c.abilities[Math.floor(Math.random()*c.abilities.length)]);
   save();say('Random team generated. Five characters, random abilities.');
 };

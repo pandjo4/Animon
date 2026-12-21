@@ -334,7 +334,7 @@ wss.on('connection',(sock,req)=>{
       const code=newCode();ws.pub=!!m.pub;ws.roomAt=Date.now();
       rooms.set(code,ws);ws.code=code;send(ws,{t:'status',mode:'room',code,pub:ws.pub});pushLobby();
     }else{
-      rooms.delete(host.code);host.code=null;start(host,ws,host.spec);pushLobby();
+      rooms.delete(host.code);host.code=null;start(host,ws,host.spec);if(host.spec)send(ws,{t:'info',msg:'This room allows spectators.'});pushLobby();
     }
     }catch(e){console.error('message error:',e);}
   });
