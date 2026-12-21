@@ -70,6 +70,14 @@ function ui(){
   const can=sv&&conn&&!busy;
   for(const id of['search','bot','create'])$(id).disabled=!can;
   $('join').disabled=!can||$('code').value.trim().length<4;
+  const full=!!lob.specFull,cb=$('spec');cb.disabled=full||busy;if(full&&!busy)cb.checked=false;
+  $('specTxt').textContent=full&&!busy?`Spectator limit reached (${lob.maxSpec}/${lob.maxSpec})`:'Allow spectators';
+  const ms=lob.matches||[];$('liveCount').textContent=`${ms.length}/${lob.maxSpec||10}`;
+  $('live').replaceChildren(...(ms.length?ms.map(x=>{
+    const d=E('div','rm','<div><b></b><small></small></div><button>Watch</button>');
+    d.querySelector('b').textContent=x.names.join(' vs ');d.querySelector('small').textContent='Turn '+x.turn;
+    const j=d.querySelector('button');j.disabled=!conn||busy;j.onclick=()=>{if(out({t:'watch',id:x.id}))watchId=x.id;};
+    return d;}):[E('div','nothing','No matches to watch right now.')]));
   $('online').textContent=conn?`${lob.online||1} online`:'offline';
   $('nsaved').textContent=saved.length;
   $('savedList').replaceChildren(...(saved.length?saved.map((t,i)=>{
@@ -83,7 +91,7 @@ function ui(){
   const rl=(lob.rooms||[]).filter(r=>!(status.mode==='room'&&r.code===myCode));
   $('rooms').replaceChildren(...(rl.length?rl.map(r=>{
     const d=E('div','rm','<div><b></b><small></small></div><button>Join</button>');
-    d.querySelector('b').textContent=r.name;d.querySelector('small').textContent='Room '+r.code;
+    d.querySelector('b').textContent=r.name;d.querySelector('small').textContent='Room '+r.code+(r.spec?' · spectators allowed':'');
     const j=d.querySelector('button');j.disabled=!can;j.onclick=()=>{$('code').value=r.code;go('join');};
     return d;}):[E('div','nothing','No public rooms right now. Create one!')]));
 }
@@ -394,7 +402,37 @@ function render(s){
 }
 let battleOver=false;
 function lock(){document.querySelectorAll('#moves button,#bench button').forEach(b=>b.disabled=true);}
+/* ---------- spectating: a read-only view with public information only ---------- */
+let watchId=null,wRows=[];
+function watchView(on){
+  document.body.classList.toggle('watching',on);$('watch').hidden=!on;
+  if(on){$('battle').hidden=true;$('lobby').hidden=true;document.body.classList.remove('fight');}
+}
+function wDraw(m){
+  $('wSides').replaceChildren(...m.p.map(s=>{
+    const c=s.c,now=Math.max(0,c.hp/c.max*100);
+    const d=E('div','wf',`<span class="ph"></span><div><small></small><h3></h3><div>${c.types.map(pill).join('')}</div><div>HP ${c.hp} / ${c.max} <span class="chips">${chipsHtml(c)}</span></div><div class="hp"><i></i></div></div>`);
+    d.style.cssText=cols(c);d.querySelector('.ph').append(face(c.id,c.form));
+    d.querySelector('small').textContent=`${s.name} · ${s.left} of 5 left`;d.querySelector('h3').textContent=c.name;
+    const f=d.querySelector('.hp i');f.style.width=now+'%';f.style.background=hpColor(now);
+    return d;}));
+  const fx=[m.field?`${m.field.kind} Domain · ${m.field.turns} turns`:null,m.trickRoom>0?`Time Cage · ${m.trickRoom} turns`:null,...m.p.map((s,i)=>m.tailwind[i]>0?`${s.name}: Sky Current · ${m.tailwind[i]} turns`:null)].filter(Boolean);
+  $('wFx').innerHTML=fx.map(x=>`<span>${esc(x)}</span>`).join('');
+}
+function wState(m){
+  if(m.full){watchId=m.id;wRows=[];closeModal();watchView(true);scrollTo(0,0);}
+  else if(m.id!==watchId)return;   // late message for a match we already left
+  wDraw(m);wRows.push(...m.log);
+  const box=$('wLog');box.innerHTML=wRows.map(l=>/^Turn \d+$/.test(l)?`<div class="lt">${esc(l)}</div>`:lineRow(l)).join('');box.scrollTop=box.scrollHeight;
+  $('wTurn').textContent=m.result?'Match over':'Turn '+m.turn;
+  $('wWho').textContent=m.result||'Spectating';
+  if(m.full)say('You are watching a live match.');
+}
+function stopWatch(){watchId=null;watchView(false);show(false);ui();}
+$('wBack').onclick=()=>{out({t:'unwatch'});stopWatch();};
+
 function show(fight){
+  watchId=null;watchView(false);
   document.body.classList.toggle('fight',fight);$('battle').hidden=!fight;$('lobby').hidden=fight;
   if(!fight){clearInterval(tmr);$('toast').hidden=true;}
 }
@@ -452,6 +490,9 @@ sock.onmessage=e=>{
     if(wasIn)showNotice(restarted?'The server was restarted, so your match was lost. Start a new match.':'Your match ended while you were disconnected. Start a new match.');
     say(isSaved()?'Team ready. Pick a battle mode!':'Build a team of 5 characters and save it.');}
   else if(m.t==='status')setStatus(m);
+  else if(m.t==='spec')wState(m);
+  else if(m.t==='specAnim'){if(m.id===watchId)wDraw(m);}
+  else if(m.t==='specEnd'){stopWatch();say(m.msg);}
   else if(m.t==='lobby'){lob=m;ui();}
   else if(m.t==='anim'){showFighters(m);fxLayers(m);}
   else if(m.t==='images'){Object.assign(IMG,m.images);paint();}
@@ -488,7 +529,7 @@ const go=t=>{
   if(!isSaved())return say('⚠ Save your team first (button "Save team").');
   if(status.mode!=='idle')return say('You are already searching or in a room. Cancel first.');
   if(t==='join'&&$('code').value.trim().length<4)return say('⚠ Enter the room code first.');
-  out({t,team,name:myName(),code:$('code').value,pub:$('pub').checked});
+  out({t,team,name:myName(),code:$('code').value,pub:$('pub').checked,spec:$('spec').checked&&!$('spec').disabled});
 };
 for(const t of['search','create','join','bot'])$(t).onclick=()=>go(t);
 let qT=null;

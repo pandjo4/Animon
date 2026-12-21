@@ -31,6 +31,22 @@ function bot(){
 }
 const rooms=new Map();let waiting=null;
 
+// ---- spectators ----
+// A "slot" is a running match that can be watched, or an open room that allows spectators (reserved for its match).
+const live=new Map(),MAX_SPEC=10,MAX_WATCHERS=50;
+const specSlots=except=>live.size+[...rooms.values()].filter(h=>h.spec&&h!==except).length;
+const fieldOf=b=>b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null;
+// spectators get public information only: never the bench, moves or PP of either player
+const sides=(b,tr,hp)=>b.p.map(s=>{const f=s.team[s.active];return {name:s.name,left:left(s),c:pub(tr&&s.team.includes(tr.t)?{...tr.t,...tr.snap,hp}:f)};});
+function specMsg(b,log,full){return {t:'spec',id:b.id,full,turn:b.turn,log,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,p:sides(b),result:b.result||null,ms:b.over?0:Math.max(0,b.deadline-Date.now()),tot:TURN_MS};}
+function unwatch(ws){const b=live.get(ws.watch);if(b)b.watchers.delete(ws);ws.watch=null;}
+function watch(ws,id){
+  const b=live.get(id);
+  if(!b){send(ws,{t:'specEnd',msg:'That match has already ended.'});return false;}
+  if(b.watchers.size>=MAX_WATCHERS&&!b.watchers.has(ws)){send(ws,{t:'specEnd',msg:'That match already has the maximum number of spectators.'});return false;}
+  ws.watch=id;b.watchers.add(ws);send(ws,specMsg(b,b.hist,true));return true;
+}
+
 function timeout(b){
   if(b.over)return;
   const miss=b.need.map((n,i)=>n?i:-1).filter(i=>i>=0);
@@ -50,6 +66,10 @@ function timeout(b){
 const pub=f=>({id:f.id,name:f.name,types:f.types,hp:f.hp,max:f.max,status:f.status,mod:f.mod,ability:f.ability,perish:f.perish,intim:f.intim,form:f.form,stacks:f.stacks,sub:f.sub});
 function state(b,logs,result,skip){
   clearTimeout(b.timer);b.deadline=result?0:Date.now()+TURN_MS;if(!result)b.timer=setTimeout(()=>timeout(b),TURN_MS);
+  b.hist.push(...logs);
+  if(result)b.result=result==='draw'?'Draw.':result.name+' wins!';
+  for(const w of b.watchers)send(w,specMsg(b,logs,false));
+  if(b.spec)pushLobby();
   b.p.forEach((s,i)=>{
     if(s.ws===skip)return;
     const o=b.p[1-i],f=o.team[o.active];
@@ -58,17 +78,26 @@ function state(b,logs,result,skip){
       foe:{name:o.name,left:left(o),c:pub(f)}});
   });
 }
-function start(x,y){
+function start(x,y,wanted){
+  const spec=!!wanted&&specSlots()<MAX_SPEC;
+  x.lastSpec=y.lastSpec=!!wanted;
   x.opp=y;y.opp=x;x.again=y.again=false;
   const p=[x,y].map(ws=>({ws,name:ws.name,team:ws.team.map(make),active:0}));
   p.forEach(s=>s.team.forEach(c=>Object.defineProperty(c,'team',{value:s.team})));
-  const b={p,turn:1,afk:[0,0],need:[true,true],choice:[null,null],forced:false,over:false,arena:null,trickRoom:0,tailwind:[0,0]};
+  const b={p,turn:1,afk:[0,0],need:[true,true],choice:[null,null],forced:false,over:false,arena:null,trickRoom:0,tailwind:[0,0],id:crypto.randomUUID().slice(0,8),spec,hist:[],watchers:new Set()};
+  if(spec)live.set(b.id,b);
   const logs=[],log=m=>logs.push(m);
   p.forEach((s,i)=>{s.ws.b=b;s.ws.i=i;});
   E.begin(b,log);
   state(b,logs);
+  if(wanted)for(const s of p)send(s.ws,{t:'info',msg:spec?'Spectators can watch this match.':`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). This match is private.`});
 }
-function finish(b,logs,winner,skip){b.over=true;state(b,logs,winner,skip);b.p.forEach(s=>s.ws.b=null);}
+function finish(b,logs,winner,skip){
+  b.over=true;const listed=live.delete(b.id);   // frees the slot
+  state(b,logs,winner,skip);b.p.forEach(s=>s.ws.b=null);
+  b.watchers.forEach(w=>w.watch=null);b.watchers.clear();
+  if(listed)pushLobby();
+}
 function choose(ws,c,auto){
   const b=ws.b;if(!b||b.over)return;
   const i=ws.i,s=b.p[i],a=s.team[s.active];
@@ -93,7 +122,8 @@ function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
   let you=s.team[s.active],foe=pub(o.team[o.active]);
   if(tr&&s.team.includes(tr.t))you={...tr.t,...tr.snap,hp};
   else if(tr&&o.team.includes(tr.t))foe=pub({...tr.t,...tr.snap,hp});
-  send(s.ws,{t:'anim',field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});}
+  send(s.ws,{t:'anim',field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});
+  for(const w of b.watchers)send(w,{t:'specAnim',id:b.id,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,p:sides(b,tr,hp)});}
 async function resolve(b){
   clearTimeout(b.timer);
   let r;
@@ -125,9 +155,10 @@ function newCode(){let c;do{c='';for(let i=0;i<5;i++)c+=CODE_CHARS[Math.floor(Ma
 // ---- lobby info (online count + public rooms), throttled push to everyone not in a match ----
 let lobT=null;
 function lobbyData(){
-  const rs=[];for(const[code,h]of rooms)if(h.pub&&h.readyState===1)rs.push({code,name:h.name});
+  const rs=[];for(const[code,h]of rooms)if(h.pub&&h.readyState===1)rs.push({code,name:h.name,spec:!!h.spec});
   let online=0;for(const p of sessions.values())if(p.readyState===1)online++;
-  return {t:'lobby',online,searching:waiting&&waiting.readyState===1?1:0,rooms:rs.slice(0,20)};
+  const matches=[...live.values()].map(b=>({id:b.id,names:b.p.map(s=>s.name),turn:b.turn}));
+  return {t:'lobby',matches,maxSpec:MAX_SPEC,specFull:specSlots()>=MAX_SPEC,online,searching:waiting&&waiting.readyState===1?1:0,rooms:rs.slice(0,20)};
 }
 function pushLobby(){
   if(lobT)return;
@@ -136,13 +167,15 @@ function pushLobby(){
 
 function rematch(p){
   const o=p.opp;if(!o||p.b)return;
+  unwatch(p);
   if(o.name==='Bot'&&!o.token){const n=bot();n.team=o.team;return start(p,n);}
   if(o.opp!==p||o.b||o.readyState!==1)return send(p,{t:'info',msg:'Your opponent is no longer available.'});
   p.again=true;
-  if(o.again)return start(o,p);
+  if(o.again)return start(o,p,p.lastSpec);
   send(p,{t:'info',msg:'Waiting for your opponent to accept the rematch...'});send(o,{t:'info',msg:'Your opponent wants a rematch. Click "Rematch".'});
 }
 function leave(ws){
+  unwatch(ws);
   const o=ws.opp;ws.opp=null;
   if(o&&o.opp===ws&&!ws.b&&o.token)send(o,{t:'info',msg:'Your opponent left.'});
   if(waiting===ws)waiting=null;
@@ -262,6 +295,7 @@ wss.on('connection',(sock,req)=>{
       if(!old||old===ws)return send(ws,{t:'gone',boot:BOOT});
       sessions.delete(ws.token);clearTimeout(old.gone);if(old.sock)old.sock.terminate();old.sock=sock;ws=old;
       send(ws,{t:'resumed',token:ws.token});
+      if(ws.watch){watch(ws,ws.watch);pushLobby();return;}
       if(ws.last&&(ws.b||ws.opp)){let raw=ws.last;
         if(ws.b&&!ws.b.over&&ws.b.deadline)try{const o=JSON.parse(raw);o.ms=Math.max(0,ws.b.deadline-Date.now());raw=JSON.stringify(o);}catch{}
         sock.send(raw);if(ws.b&&!ws.b.need[ws.i])send(ws,{t:'wait'});
@@ -271,6 +305,11 @@ wss.on('connection',(sock,req)=>{
     }
     if(m.t==='rematch')return rematch(ws);
     if(m.t==='choice')return choose(ws,m);
+    if(m.t==='watch'){
+      if(ws.b||ws===waiting||ws.code)return send(ws,{t:'error',msg:'Cancel your search or room before watching a match.'});
+      leave(ws);watch(ws,String(m.id));return;
+    }
+    if(m.t==='unwatch')return unwatch(ws);
     if(m.t==='leave'){leave(ws);send(ws,{t:'status',mode:'idle'});return;}
     if(!['search','create','join','bot'].includes(m.t)||ws.b)return;
     if(!LIM.off){const r=startLim.take(ip);if(!r.ok)return send(ws,{t:'error',msg:`Too many match requests from your network. Try again in ${r.retry} s.`});}
@@ -282,21 +321,26 @@ wss.on('connection',(sock,req)=>{
       if(!host||host.readyState!==1)return send(ws,{t:'error',msg:'Room not found. Check the code - the room may have been closed.'});
     }
     if(m.t==='create'&&rooms.size>=MAX_ROOMS&&!ws.code)return send(ws,{t:'error',msg:'Too many open rooms right now. Try again in a minute.'});
-    leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);
+    const spec=m.t!=='join'&&m.t!=='bot'&&m.spec===true;
+    if(spec&&specSlots(ws)>=MAX_SPEC)return send(ws,{t:'error',msg:`Spectator limit reached (${MAX_SPEC}/${MAX_SPEC}). Turn off "Allow spectators" or try again later.`});
+    leave(ws);ws.team=m.team.map(String);ws.name=cleanName(m.name);ws.spec=spec;
     if(m.t==='bot')start(ws,bot());
     else if(m.t==='search'){
-      if(waiting&&waiting!==ws&&waiting.readyState===1){const o=waiting;waiting=null;pushLobby();return start(o,ws);}
+      if(waiting&&waiting!==ws&&waiting.readyState===1){const o=waiting;waiting=null;pushLobby();start(o,ws,o.spec&&ws.spec);
+        if(o.spec!==ws.spec)send(o.spec?o:ws,{t:'info',msg:'Your opponent did not allow spectators, so this match is private.'});
+        return;}
       waiting=ws;send(ws,{t:'status',mode:'searching'});pushLobby();
     }else if(m.t==='create'){
       const code=newCode();ws.pub=!!m.pub;ws.roomAt=Date.now();
       rooms.set(code,ws);ws.code=code;send(ws,{t:'status',mode:'room',code,pub:ws.pub});pushLobby();
     }else{
-      rooms.delete(host.code);host.code=null;pushLobby();start(host,ws);
+      rooms.delete(host.code);host.code=null;start(host,ws,host.spec);pushLobby();
     }
     }catch(e){console.error('message error:',e);}
   });
   sock.on('close',()=>{
     if(ws.sock!==sock)return;ws.sock=null;const p=ws;
+    const w=live.get(p.watch);if(w)w.watchers.delete(p);   // p.watch stays, so a reconnect goes back to the match
     if(!p.b&&(p===waiting||p.code))leave(p);
     else if(p.b)send(p.opp,{t:'info',msg:'Your opponent lost connection. They have 60 s to return.'});
     p.gone=setTimeout(()=>{leave(p);sessions.delete(p.token);pushLobby();},60000);

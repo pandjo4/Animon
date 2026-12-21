@@ -1,6 +1,15 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v29 changes (balance pass)
+
+- Base stat totals: Gray and Lucy 565, Natsu and Erza 575, Goku and Saitama 615, Kizaru 610, Koro-sensei 630 (was 660), Frieza 570, Vegeta 585, Broly 575.
+- The five Titan characters have about 10% higher base stats.
+- Lucy power: Urano Metria 95, Star Dress 70, Aqua Metria 75, Lion Brilliance 70 (the +10% Celestial Stack rule is unchanged).
+- Koro-sensei and Kizaru attacks are stronger (Mach 20 Dash 60, Mach 20 Burst Shot 115, Laser Barrage 95, Light Speed Kick 100).
+- Small buff (+6 HP, +6 main attack) for Subaru, Thorfinn, King, Inuyasha, Spike, Chopper, Endeavor, Power, Yato, Emilia.
+- Fixed the Female Titan description. Older numbers below are outdated.
+
 ## v28 changes (Gray moves, Fairy Tail stats)
 
 - Gray basic: Ice-Make: Cold Excalibur, Ice-Make: Floor (SPE -1), Ice-Make: Knuckle, Ice-Make: Wall (heal 10%, DEF +2).

@@ -16,6 +16,7 @@
     <input id="name" class="full" placeholder="Your player name" maxlength="20">
     <button id="search" class="pri">Find match</button><button id="bot">Play vs Bot</button>
     <div class="roomrow full"><button id="create">Create room</button><label class="chk"><input type="checkbox" id="pub"> Public</label></div>
+    <label class="chk full specrow"><input type="checkbox" id="spec"> <span id="specTxt">Allow spectators</span></label>
     <div class="row full joinrow"><input id="code" placeholder="Room code" maxlength="5" size="7" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="join">Join room</button></div>
     <div id="wait" class="full" hidden>
      <div class="spin"></div><div id="waitTitle"></div>
@@ -26,6 +27,7 @@
   </details>
   <details class="card acc" id="savedBox" open><summary><span>Saved teams</span><em>(<span id="nsaved">0</span>)</em></summary><div id="savedList"></div></details>
   <div class="col3">
+   <details class="card acc" id="liveBox" open><summary><span>Watch live</span><em id="liveCount"></em></summary><div id="live"></div></details>
    <details class="card acc" id="roomsBox" open><summary><span>Open rooms</span><em id="online">connecting...</em></summary><div id="rooms"></div></details>
    <details class="card acc" id="ioBox"><summary><span>Import / Export</span></summary><div class="row"><button id="exp" class="pri">Download .txt</button><button id="pickfile">Import .txt</button><input id="filein" type="file" accept=".txt,.json,text/plain,application/json" hidden></div><div class="row" style="margin-top:8px"><input id="io" placeholder="Paste team code or exported text"><button id="imp">Import text</button></div><small class="sub">Export includes character IDs and selected abilities. After importing, press "Save team" to use it in battles.</small></details>
   </div>
@@ -34,6 +36,12 @@
   <div class="tools"><input id="q" placeholder="Search: name, type, ability, move... or stats: atk&gt;100 spe&lt;100 total&gt;500" title="Stat filters: hp, atk, def, spa, spd, spe, total (also bst). Operators: &gt; &lt; &gt;= &lt;= =. Combine as many as you like, plus words."><select id="sort" aria-label="Sort characters"><option value="">Default order</option><option value="az">A-Z</option><option value="0">HP</option><option value="1">ATK</option><option value="3">SPATK</option><option value="2">DEF</option><option value="4">SPDEF</option><option value="5">Speed</option><option value="t">Total base</option></select><button id="dir" type="button" aria-label="Reverse sort order" disabled>↕</button><button id="stx">Statuses</button><button id="tc" class="pri">Type Chart</button></div>
   <div id="roster" class="grid"></div>
  </div>
+</section>
+<section id="watch" hidden>
+ <div class="bhead"><div class="turn"><b id="wTurn"></b><span id="wWho"></span></div><button id="wBack">Stop watching</button></div>
+ <div class="fieldfx" id="wFx"></div>
+ <div id="wSides"></div>
+ <div class="panel"><h2>Battle log</h2><div id="wLog"></div></div>
 </section>
 <section id="battle" hidden>
  <div class="bhead">
