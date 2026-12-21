@@ -163,8 +163,6 @@ button.pri{background:linear-gradient(120deg,#ff4d5e,#d3172f);color:#fff;border:
 #filein{display:none}
 .mini{padding:4px 11px;font-size:12px}
 .row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1;min-width:0}
-.chk{display:flex;align-items:center;gap:6px;flex:0 0 auto;color:var(--mute);font-size:13px;white-space:nowrap}
-.chk input{width:auto;padding:0}
 
 /* ---------- 5. shared bits: type pills, stat bars, cards ---------- */
 .tp{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;padding:2px 9px;border-radius:99px;background:var(--t);color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;box-shadow:inset 0 -2px #0003}
@@ -613,13 +611,21 @@ body.watching #mbar,body.watching .kofi,body.watching .inst{display:none}
 #wLog{max-height:45vh;overflow:auto}
 
 /* lobby switches */
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .opt{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--edge);border-radius:14px;cursor:pointer;min-width:0;transition:border-color .2s,background .2s}
 .opt input{position:absolute;opacity:0;width:1px;height:1px}
-.opt .ico{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#8882;color:var(--mute)}
-.opt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.opt .on,.opt input:checked~.ico .off{display:none}
-.opt input:checked~.ico .on{display:block}
+.opt .ico{display:grid;flex:none;width:56px;height:56px;perspective:240px}
+.opt .ico img{grid-area:1/1;width:100%;height:100%;object-fit:contain;transition:transform .22s ease-in,opacity 0s .22s,filter .3s}
+.opt .ico .on,.opt input:checked~.ico .off{opacity:0}
+.opt input:checked~.ico .on,.opt input:not(:checked)~.ico .off{opacity:1;transform:none;transition:transform .34s cubic-bezier(.3,1.6,.5,1) .22s,opacity 0s .22s,filter .3s}
+/* door swings, eye blinks */
+.opt .door .on,.opt input:checked~.door .off{transform:rotateY(90deg) scale(.9)}
+.opt .eye .on,.opt input:checked~.eye .off{transform:scaleY(.06)}
+.opt input:checked~.door .on{filter:drop-shadow(0 0 6px #ffc85788)}
+.opt input:checked~.eye .on{filter:drop-shadow(0 0 6px #37d6c988)}
+@media (hover:hover){.opt:hover:not(:has(input:disabled)) .ico{transform:translateY(-2px)}}
+@media (max-width:360px){.opt{padding:8px;gap:8px}.opt .ico{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){.opt .ico img{transition:none!important}}
 .opt .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
 .opt small{color:var(--mute);font-size:12px}
 .opt .sw{flex:none;width:38px;height:22px;border-radius:99px;background:#8884;position:relative;transition:background .2s}
@@ -635,3 +641,46 @@ button,label,summary,select{touch-action:manipulation}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 @media(pointer:coarse){button,select,input:not([type=checkbox]){min-height:44px}}
 @media(max-width:700px){input,select{font-size:16px!important}}
+
+/* ---------- polish: compact battle screen ---------- */
+body.fight header.top{margin-bottom:8px}
+body.fight header.top .logo{width:44px;height:44px}
+body.fight header.top .brand h1{font-size:28px;line-height:1}
+body.fight header.top .brand span{display:none}
+.char:focus-visible,.slot:focus-visible,.abc:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.mv2:not(:disabled):active,.bn:not(:disabled):active{transform:scale(.97)}
+@media(hover:hover) and (min-width:1100px){
+  #moves{counter-reset:mv}
+  #moves .mv2{counter-increment:mv;position:relative;padding-bottom:20px}
+  #moves .mv2::after{content:counter(mv);position:absolute;right:8px;bottom:5px;font-size:10px;opacity:.55;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+}
+/* phone, upright: both fighters and the first moves fit on one screen */
+@media(max-width:700px) and (orientation:portrait){
+  body.fight header.top{display:none}
+  body.fight .arena{gap:30px 8px}
+  body.fight .fighter{grid-template-columns:64px minmax(0,1fr);padding:8px}
+  body.fight .fighter .ph img{width:64px;height:84px}
+  body.fight .fighter .ab{font-size:11px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  body.fight .fighter .pips{margin-top:4px}
+}
+/* phone, sideways: fighters on the left, moves on the right */
+@media(orientation:landscape) and (max-height:520px){
+  body.fight header.top{display:none}
+  body.fight .bfield{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  body.fight .arena{grid-template-columns:1fr;gap:26px}
+  body.fight .fighter.foe,body.fight .fighter.me{grid-column:1;grid-row:auto}
+  body.fight .tteam{display:none}
+  body.fight .fighter{grid-template-columns:52px minmax(0,1fr);padding:6px 8px}
+  body.fight .fighter .ph img{width:52px;height:68px}
+  body.fight .fighter .ab{display:none}
+  body.fight .fighter .pips{display:flex;margin-top:4px}
+  body.fight #moves{grid-template-columns:1fr 1fr;gap:6px}
+  body.fight .mv2 .r3,body.fight .rulehint{display:none}
+}
+/* two move columns on normal phones, so all four moves are close to the fighters */
+@media(min-width:340px) and (max-width:700px) and (orientation:portrait){
+  body.fight #moves{grid-template-columns:1fr 1fr;gap:6px}
+  body.fight .mv2{padding:8px;min-width:0}
+  body.fight .mv2 .r1{flex-wrap:wrap;gap:4px}
+  body.fight .mv2 .r2,body.fight .mv2 .r3{font-size:11px;line-height:1.35}
+}

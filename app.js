@@ -134,7 +134,7 @@ function roster(){
     const on=inTeam(c.id)>=0,d=E('div','char'+(on?' on':''),`<div class="ph"></div><div><h3>${c.name}</h3><div class="tps">${c.types.map(pill).join('')}</div>${bars(c)}<div class="ab">Total: <b>${total(c)}</b></div><div class="ab">Ability: <b>${abOf(c.id)}</b></div></div><button class="add">${on?'✓ In team':'+ Add'}</button>`);
     d.style.cssText=cols(c);d.querySelector('.ph').append(face(c.id));
     d.querySelector('.add').onclick=e=>{e.stopPropagation();toggle(c.id);};
-    d.onclick=()=>openDet(c.id);return d;
+    d.onclick=()=>openDet(c.id);keyOpen(d);return d;
   }));
   if(!$('roster').children.length)$('roster').append(E('div','nothing','No characters match your search.'));
   $('count').textContent=`(${team.length}/5)`;
@@ -144,12 +144,20 @@ function roster(){
     const id=tid(t),c=D.chars[id],ab=abOf(id),s=E('div','slot',`${n?'':`<span class="lead">${icon('ui/lead',16)} Lead</span>`}<div class="ph"></div><div class="sinfo"><b></b><div class="tps">${c.types.map(pill).join('')}</div><button class="abchip">${ab} ▾</button></div><div class="sc"><button class="up" title="Move toward the lead" aria-label="Move toward the lead">‹</button><button title="Remove" aria-label="Remove">✕</button></div>`);
     s.style.cssText=cols(c);s.querySelector('.ph').append(face(id));s.querySelector('b').textContent=c.name;
     const[b1,b2,b3]=s.querySelectorAll('button');b1.title=D.info[ab]||'Change ability';b2.disabled=!n;
-    s.onclick=()=>openDet(id);b1.onclick=e=>{e.stopPropagation();openDet(id);};
+    s.onclick=()=>openDet(id);keyOpen(s);b1.onclick=e=>{e.stopPropagation();openDet(id);};
     b2.onclick=e=>{e.stopPropagation();if(n){[team[n-1],team[n]]=[team[n],team[n-1]];save();}};b3.onclick=e=>{e.stopPropagation();toggle(id);};
     return s;
   }));
   ui();
 }
+// Enter / Space work like a tap on clickable cards (the buttons inside them keep their own behaviour)
+function keyOpen(el){el.tabIndex=0;el.onkeydown=e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click();}};}
+// keys 1-4 pick a move during a battle
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^[1-4]$/.test(e.key))return;
+  if(!document.body.classList.contains('fight')||!$('modal').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  const b=$('moves').children[e.key-1];if(b&&!b.disabled)b.click();
+});
 /* ---------- modal ---------- */
 let det=null;
 function modal(cls){$('sheet').className=cls||'';$('modal').hidden=false;document.body.style.overflow='hidden';}
@@ -167,7 +175,7 @@ function openDet(id,keep){
   sh.querySelector('.dh .ph').append(Object.assign(face(id),{}));
   $('dadd').onclick=()=>toggle(id);
   if($('dlead'))$('dlead').onclick=()=>{const n=inTeam(id);team.unshift(team.splice(n,1)[0]);save();};
-  sh.querySelectorAll('.abc').forEach(l=>l.onclick=()=>setAb(id,l.dataset.a));
+  sh.querySelectorAll('.abc').forEach(l=>{l.onclick=()=>setAb(id,l.dataset.a);keyOpen(l);});
   if(keep)return;
 }
 
@@ -500,7 +508,7 @@ sock.onmessage=e=>{
   else if(m.t==='anim'){showFighters(m);fxLayers(m);}
   else if(m.t==='images'){Object.assign(IMG,m.images);paint();}
   else if(m.t==='state'){if($('battle').hidden||(battleOver&&!m.result))resetBattle();render(m);}
-  else if(m.t==='wait'){const w=$('turnWho');w.textContent='Waiting for opponent...';w.className='';}
+  else if(m.t==='wait'){const w=$('turnWho');w.textContent='Waiting for opponent...';w.className='';lock();}   // also after a reconnect: the choice is already in
   else if(m.t==='error'){say('⚠ '+m.msg);}
   else if(m.msg)say(m.msg);
   }catch(err){console.error('message handler:',err);}   // one bad message must not break the rest of the session

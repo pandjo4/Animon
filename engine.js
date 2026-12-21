@@ -98,6 +98,7 @@ function attack(a,d,i,log,b,side){
   if(m&&a.hp>0&&((a.status==='bld'&&(m.cat==='P'||m.cat==='S'))||(a.status==='brn'&&m.cat==='P')||(a.status==='seal'&&m.cat==='S')))indirect(a,a.max/DOT,log);
 }
 function use(a,d,i,log,b,side){
+  const was=a.prot;a.prot=false;   // read first: a lost turn also ends the shield streak
   // King Engine: before every move of the foe there is a 20% chance that it is frightened and loses the move (no PP spent)
   if(d&&d!==a&&d.hp>0&&has(d,'King Engine')&&chance(20)){
     if(has(a,'Unbroken Soul'))log(`${a.name} is unfazed by ${d.name}'s King Engine.`);
@@ -120,7 +121,6 @@ function use(a,d,i,log,b,side){
     if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Sleeping Swordplay calls ${m.name}.`);}
   }
   if(has(a,'Celestial Queen')&&m.cat!=='X'){a.stacks=Math.min(STACK_CAP,(a.stacks||0)+1);log(`${a.name} gains a Celestial Stack (${a.stacks}).`);}
-  const was=a.prot;a.prot=false;
   if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
   if(m.acc){const acc=(m.acc+(has(a,'Deadeye')?10:0)-(a.status==='bln'?25:0)-(d!==a&&has(d,'Mistaken Legend')?10:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Poker Face')?0:d.ev))));
     if(!chance(acc)){log('Missed!');
