@@ -23,7 +23,7 @@ function bot(){
   const ws={name:'Bot',team:ids,readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||!m.need||m.result)return;
     setTimeout(()=>{const b=ws.b;if(!b||b.over)return;const s=b.p[ws.i],a=s.team[s.active],f=b.p[1-ws.i],d=f.team[f.active];
       if(a.hp<=0)return choose(ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
-      const score=n=>{const v=moves[n];return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
+      const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
       const ok=new Set(E.usable(a));   // Frostbite blocks status moves
       const best=a.moves.map((n,i)=>({i,v:ok.has(i)?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
       choose(ws,{kind:'move',i:best.v<0?-1:best.i});},400);}};

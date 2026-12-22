@@ -1,6 +1,13 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v33 changes (Gray Devil moves, Anti-Magic)
+
+- **Gray, Devil Form moves:** Glittering Ice power 110 (was 120). Ice Devil's Zeroth Destruction Bow is now an **Ice** move, power 80, and **always inflicts Freeze** (`frz100`; change the number for a lower chance). Ice Devil's Zeroth Destruction Fist is a Martial move, power 25, **hits 2 to 5 times** (special, so it uses his SPA). Ice Devil's Laughter power 80 (was 90), still Fear.
+- **Asta:** abilities Iron Body (default), Brute Impact and the new **Anti-Magic** (replaces Oni Blood on him). **Anti-Magic:** every special attack against the owner deals 0 damage and its side effects (freeze, stat drops...) do nothing; the log says "Anti-Magic nullifies...". Status moves and damage over time (burn, poison, bleed, trap, Death Mark) still work, and physical attacks hit normally. Code: `use()` in `engine.js`, right before the damage part. The move buttons show a red x0 badge against an Anti-Magic foe, and the bot and `sim.js` no longer pick special attacks against it.
+- Simulator (random 5v5, 12 000 matches each): Asta about 54% with Iron Body, about 62% with Anti-Magic.
+- Tests: `test-forms.js` now has 79 checks (new Gray numbers, freeze, 2 to 5 hits, and Anti-Magic: special, physical, side effects, multi-hit, status moves, burn and poison damage).
+
 ## v29 changes (balance pass)
 
 - Base stat totals: Gray and Lucy 565, Natsu and Erza 575, Goku and Saitama 615, Kizaru 610, Koro-sensei 630 (was 660), Frieza 570, Vegeta 585, Broly 575.

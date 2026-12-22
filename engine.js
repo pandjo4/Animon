@@ -162,6 +162,8 @@ function use(a,d,i,log,b,side){
       if(!st||(st[2]!==''&&!chance(+st[2]))||!inflict(d,st[1],log))log('No effect.');
     }
     return m;}
+  // Anti-Magic (Asta): every special attack is negated completely: 0 damage and none of its side effects. Status moves and damage over time are not attacks and still work.
+  if(m.cat==='S'&&has(d,'Anti-Magic'))return log(`${d.name}'s Anti-Magic nullifies ${m.name}!`),log('Damage: 0.'),m;
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
   // effective power: some moves depend on the target's BASE HP stat (never on its current HP) or on the user's form

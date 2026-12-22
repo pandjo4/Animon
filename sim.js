@@ -18,7 +18,7 @@ function choose(s,foe,wantSwitch){
   if(a.hp<=0||wantSwitch)return {kind:'switch',i:s.team.findIndex((c,i)=>c.hp>0&&i!==s.active)};
   const ok=new Set(E.usable(a));   // no PP / Frostbite-blocked status moves are not offered
   if(!ok.size)return {kind:'move',i:-1};
-  const score=n=>{const v=moves[n];return v.cat==='X'?30+E.rnd(30):(v.power||90)*E.eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+E.rnd(0.4));};
+  const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;return v.cat==='X'?30+E.rnd(30):(v.power||90)*E.eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+E.rnd(0.4));};
   const best=a.moves.map((n,i)=>({i,v:ok.has(i)?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
   return {kind:'move',i:best.i};
 }

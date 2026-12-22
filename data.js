@@ -7,10 +7,10 @@ Ice-Make: Cold Excalibur|Weapon|S|95|95|12|
 Ice-Make: Floor|Ice|S|70|100|15|spe-1:100
 Ice-Make: Knuckle|Martial|S|85|100|15|
 Ice-Make: Wall|Ice|X|0|0|8|wall
-Glittering Ice|Ice|S|120|90|8|
-Ice Devil's Zeroth Destruction Bow|Weapon|S|110|90|8|
-Ice Devil's Zeroth Destruction Fist|Martial|S|105|95|8|
-Ice Devil's Laughter|Demon|S|90|100|10|fear100
+Glittering Ice|Ice|S|110|90|8|
+Ice Devil's Zeroth Destruction Bow|Ice|S|80|90|8|frz100
+Ice Devil's Zeroth Destruction Fist|Martial|S|25|95|8|hit2-5
+Ice Devil's Laughter|Demon|S|80|100|10|fear100
 Ki Punch|Martial|P|80|100|20|
 Instant Transmission Blow|Space|P|50|100|20|pr1
 Final Flash|Energy|S|120|80|5|
@@ -668,7 +668,7 @@ denji|Denji|Demon/Weapon|108,113,75,50,65,85|Crimson Feast,Hollow Rebirth,Rage A
 power|Power|Demon/Beast|114,124,82,80,75,85|Bloodlust,Twisted Fate,Crimson Feast|Blood Hammer;Blood Spear;Meowy Scratch;Fiend Boast
 frieren|Frieren|Divine/Cosmic|71,40,80,103,110,75|Plot Armor,Poker Face,Limitless Veil|Zoltraak;Judradjim;Defense Spell;Black Hole Spell
 fern|Fern|Light/Energy|64,45,70,106,90,110|Deadeye,Endless Combo,Precise Form|Rapid Zoltraak;Piercing Beam;Mana Burst;Mana Conceal
-asta|Asta|Weapon/Demon|87,109,90,40,75,90|Iron Body,Oni Blood,Brute Impact|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
+asta|Asta|Weapon/Demon|87,109,90,40,75,90|Iron Body,Brute Impact,Anti-Magic|Demon Slayer Sword;Black Meteorite;Black Divider;Causality Cut
 yuno|Yuno|Wind/Divine|78,70,70,113,85,110|Hawk Vision,Flash Motion,Pride Surge|Wind Spirit Dance;Sylph Arrows;Spirit of Boreas;Star Sword
 lucy|Lucy Heartfilia|Spirit/Divine|85,105,80,110,100,85|Celestial Queen,Nakama Bond,Guardian Oath|Urano Metria;Star Dress;Aqua Metria;Lion Brilliance
 natsu|Natsu Dragneel|Fire/Beast|105,125,80,90,80,95|Oni Blood,Rage Awakening,Bloodlust|Iron Fist Blaze;Dragon Slayer Breath;Fire Dragon Wing Strike;Lightning Flame Mode
@@ -918,6 +918,7 @@ Object.assign(INFO,{
  'Prominence Burn':'Fire moves have an extra 30% chance to burn the target',
  'Frozen Throne':'On entry: the foe\'s SPE drops by 1 stage',
  'Master Spy':'Status (non-damaging) moves get +2 priority',
+ 'Anti-Magic':'Special attacks deal 0 damage to this character and their side effects do nothing. Status moves and damage over time (burn, poison, bleed...) still work',
  'Ice Devil Slayer Magic':'The first time one of its attacks deals not very effective damage, it enters Devil Form until the battle ends (SPA at maximum, x2.5, same as +3 stages)',
  'Celestial Queen':'Every attack it uses gives a Celestial Stack (up to 10, lost when it switches out): +10% damage per stack, including that attack'
 });

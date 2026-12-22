@@ -225,6 +225,7 @@ const siIcon=(s,px=16)=>SI[s]?ic(SI[s],px):'●';
 const effMult=(type,defTypes)=>defTypes.reduce((m,d)=>{const r=D.chart[type];return r?m*(r[0].split(' ').includes(d)?2:r[1].split(' ').includes(d)?.5:1):m;},1);
 const EFL={4:'×4',2:'×2',.5:'×½',.25:'×¼'};
 const efBadge=(m,foe,atk)=>{
+  if(m&&m.cat==='S'&&foe.ability==='Anti-Magic')return `<span class="ef q" title="Anti-Magic: special attacks do 0 damage to ${esc(foe.name)}">×0</span>`;
   if(!m||m.cat==='X'||(m.fx||'').startsWith('fix'))return '';     // no damage formula, no type multiplier
   let e=effMult(m.type,foe.types);if(atk&&atk.ability==='Exorcist Eye'&&e<1)e=1;   // same rule as the engine
   if(e===1||!EFL[e])return '';

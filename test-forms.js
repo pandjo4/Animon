@@ -64,4 +64,28 @@ for(const [id,ab,k] of [['eren','Attack Titan','atk'],['reiner','Armored Titan',
 // ---- Devil moves and Ice-Make: Wall ----
 {const a=g(),d=foe(['Fire']);useOnce(a,d);t.eq(a.moves,D.DEVIL_MOVES['Ice Devil Slayer Magic'],'Devil Form swaps the moves');t.eq(a.pp,a.moves.map(n=>moves[n].pp),'with fresh PP');}
 {const a=g({moveNames:['Ice-Make: Wall']});a.hp=10;useOnce(a,foe(['Neutral']));t.eq(a.hp,10+Math.floor(a.max*0.1),'Wall heals 10%');t.eq(a.mod,{stat:'def',stage:2},'and gives DEF +2');}
+// ---- Gray's Devil moves (v33 numbers) ----
+{const m=moves;
+ t.eq([m['Glittering Ice'].power,m['Glittering Ice'].type],[110,'Ice'],'Glittering Ice: Ice, power 110');
+ t.eq([m["Ice Devil's Zeroth Destruction Bow"].type,m["Ice Devil's Zeroth Destruction Bow"].power,m["Ice Devil's Zeroth Destruction Bow"].fx],['Ice',80,'frz100'],'Zeroth Destruction Bow: Ice, power 80, inflicts Freeze');
+ t.eq([m["Ice Devil's Zeroth Destruction Fist"].type,m["Ice Devil's Zeroth Destruction Fist"].power,m["Ice Devil's Zeroth Destruction Fist"].fx],['Martial',25,'hit2-5'],'Zeroth Destruction Fist: Martial, power 25, 2 to 5 hits');
+ t.eq(m["Ice Devil's Laughter"].power,80,"Ice Devil's Laughter: power 80");}
+{const a=mk({name:'Gray',types:['Ice'],moveNames:["Ice Devil's Zeroth Destruction Bow"]}),d=mk({name:'Foe',types:['Neutral'],stats:[900,100,100,100,100,100]});useOnce(a,d);t.eq(d.status,'frz','the Bow freezes the target');}
+{const a=mk({name:'Gray',types:['Martial'],moveNames:["Ice Devil's Zeroth Destruction Fist"]}),d=mk({name:'Foe',stats:[900,100,100,100,100,100]}),l=useOnce(a,d);const n=+/Hits: (\d)/.exec(l.join('|'))[1];t.ok(n>=2&&n<=5,'the Fist hits 2 to 5 times');}
+
+// ---- Anti-Magic (Asta) ----
+t.eq(chars.asta.abilities,['Iron Body','Brute Impact','Anti-Magic'],'Asta: Iron Body, Brute Impact, Anti-Magic');
+t.ok(!!D.INFO['Anti-Magic'],'Anti-Magic has a description');
+const am=(ab='Anti-Magic')=>mk({name:'Asta',types:['Weapon'],ability:ab,stats:[300,100,100,100,100,100]});
+const sp=(names,over={})=>mk({name:'Mage',types:['Neutral'],moveNames:names,...over});
+{const a=sp(['Aqua Metria']),d=am(),l=useOnce(a,d);t.eq(d.hp,d.max,'a special attack does 0 damage');t.ok(l.some(x=>/Anti-Magic/.test(x)),'the log says why');}
+{const a=sp(['Aqua Metria']),d=am('Iron Body');useOnce(a,d);t.ok(d.hp<d.max,'without the ability the same attack hurts');}
+{const a=sp(['Bored Jab']),d=am();useOnce(a,d);t.ok(d.hp<d.max,'a physical attack still hurts');}
+{const a=sp(['Star Dress']),d=am();useOnce(a,d);t.eq([d.hp,d.mod],[d.max,null],'side effects of a negated special attack (SPD drop) do nothing');}
+{const a=sp(['Ice Devil\'s Zeroth Destruction Bow']),d=am();useOnce(a,d);t.eq([d.hp,d.status],[d.max,null],'a negated special attack does not freeze either');}
+{const a=sp(['Ice Devil\'s Zeroth Destruction Fist']),d=am();useOnce(a,d);t.eq(d.hp,d.max,'every hit of a multi-hit special move is negated');}
+{const a=sp(['Time Cage']),d=am(),bb=duel(a,d);useOnce(a,d,{b:bb});t.ok(bb.trickRoom>0,'status moves are not attacks and still work');}
+{const d=am();d.status='brn';E.endTurn(d,()=>{});t.ok(d.hp<d.max,'damage over time still hurts');}
+{const d=am();d.status='psn';E.endTurn(d,()=>{});t.ok(d.hp<d.max,'poison still hurts');}
+
 t.done();
