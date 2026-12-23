@@ -18,6 +18,8 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(x=f.match(/^recoil(\d+)$/))return `Recoil: the user loses ${x[1]}% of the damage it deals`;
  if(f==='fakeout')return 'Priority +1. If the foe has not moved yet this turn it flinches and loses its move (Unbroken Soul is immune)';
  if(x=f.match(/^first(\d+)$/))return `Power ${m.power}, but power ${x[1]} if the user moves before the foe (a foe that just switched in counts too)`;
+ const X={exhaust:'The user is exhausted and loses its next move',void:'The foe loses its next 2 moves (switching out frees it)',serious:'Power 110, +40 per Boredom stack (max 230); uses up all Boredom',bored:'Gives 1 Boredom stack (max 3)',sale:'Restores 25% of max HP and gives 1 Boredom stack',mana:'Restores 1 Explosion PP and 25% of max HP'};
+ if(X[f])return X[f];
  if(f==='monster')return 'Power 120 while in Monster Point form, otherwise 80';
  if(x=f.match(/^byhp(\d+)$/))return `Power is ${x[1]}% of the target's base HP stat (min 40, max 125); its current HP does not matter`;
  if(f==='lightfield')return '5 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
@@ -29,13 +31,13 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  return {talk:'Only while asleep: uses a random other move',snore:'Only usable while asleep',shield:'Blocks all attacks this turn (may fail if repeated)',trap:'Traps the foe for 4 turns (1/16 HP damage per turn)','eva+1':'Raises own Evasion by 1',smoke:'Raises own Evasion by 1 and inflicts Confusion on the foe',sacbld:'The user faints (loses all its HP) and the foe is inflicted with Bleed. Fails, and the user stays, if Bleed cannot be inflicted'}[f]||'';}
 // i: icon key ("<folder>/<name>" under /icons/) or a plain emoji that the page shows as it is (none are left)
 const STATUS_CARDS=[
- {c:'#ef4444',i:'status/burn',n:'Burn',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical (ATK) move. ATK is reduced by 25%.',t:['1/16 per turn','1/16 per physical move','ATK x0.75'],im:'Holy Vessel'},
+ {c:'#ef4444',i:'status/burn',n:'Burn',d:'Loses 1/16 of max HP at the end of every turn. ATK is reduced by 25%.',t:['1/16 per turn','ATK x0.75'],im:'Holy Vessel'},
  {c:'#a855f7',i:'status/poison',n:'Poison',d:'Loses 1/16 of max HP at the end of the first turn, then 2/16, then 3/16 every turn after that. The count starts over when the character switches out.',t:['1/16, 2/16, 3/16 per turn'],im:'Holy Vessel'},
  {c:'#bfdbfe',i:'status/freeze',n:'Freeze',d:'The character cannot act. Each turn it has a 30% chance to thaw, and it always thaws after 2 lost turns.',t:['30% thaw per turn','Max 2 turns'],im:'Snow Reindeer'},
  {c:'#facc15',i:'status/paralysis',n:'Paralysis',d:'SPE is halved and the character has a 25% chance to lose its turn.',t:['SPE x0.5','25% no move'],im:''},
  {c:'#818cf8',i:'status/sleep',n:'Sleep',d:'The character cannot act for 1 to 3 turns. Moves that work only while asleep (Sleeping Swordplay, Nose-Picking Snore Bomb) still go off.',t:['1 to 3 turns'],im:''},
- {c:'#9f1239',i:'status/bleed',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a physical or special attack move.',t:['1/16 per turn','1/16 per physical or special attack move'],im:'Holy Vessel'},
- {c:'#64748b',i:'status/seal',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn, and another 1/16 each time it uses a special attack move. SPA is reduced by 25%.',t:['1/16 per turn','1/16 per special attack move','SPA x0.75'],im:'Holy Vessel'},
+ {c:'#9f1239',i:'status/bleed',n:'Bleed',d:'Loses 1/16 of max HP at the end of every turn.',t:['1/16 per turn'],im:'Holy Vessel'},
+ {c:'#64748b',i:'status/seal',n:'Seal',d:'Loses 1/16 of max HP at the end of every turn. SPA is reduced by 25%.',t:['1/16 per turn','SPA x0.75'],im:'Holy Vessel'},
  {c:'#ec4899',i:'status/confusion',n:'Confusion',d:'Each turn there is a 20% chance that the character hurts itself for 1/10 of its max HP instead of moving.',t:['20% self hit','1/10 HP'],im:'Unbroken Soul'},
  {c:'#38bdf8',i:'status/frostbite',n:'Frostbite',d:'Status (non-damaging) moves cannot be used. Physical and special attacks still work. It wears off after 2 turns.',t:['No status moves','2 turns'],im:'Snow Reindeer'},
  {c:'#94a3b8',i:'status/blind',n:'Blind',d:'The accuracy of every move is lowered by 25 points.',t:['Accuracy -25'],im:''},

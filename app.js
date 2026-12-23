@@ -21,7 +21,9 @@ const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
 
-const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):form==='devil'?devilArt(id):'')))||IMG[id]||'';
+const FORM={ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE']};
+const formArt=f=>FORM[f]?'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408"><rect width="300" height="408" fill="${FORM[f][1]}"/><path d="M150 20L190 120L270 80L235 190L290 260L220 270L240 380L150 320L60 380L80 270L10 260L65 190L30 80L110 120Z" fill="${FORM[f][0]}"/><text x="150" y="232" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="25" fill="#111">${FORM[f][2]}</text></svg>`):'';
+const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):form==='devil'?devilArt(id):formArt(form))))||IMG[id]||'';
 function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
   i.onerror=()=>{i.onerror=null;i.src=blank(id);};i.src=imgUrl(id,form)||blank(id);return i;}
 const paint=()=>document.querySelectorAll('img[data-id]').forEach(i=>{const u=imgUrl(i.dataset.id,i.dataset.form);if(u&&i.getAttribute('src')!==u){i.onerror=()=>{i.onerror=null;i.src=blank(i.dataset.id);};i.src=u;}});
@@ -232,6 +234,11 @@ const efBadge=(m,foe,atk)=>{
   return `<span class="ef ${e>=4?'x4':e>1?'x2':e<=.25?'q':'h'}" title="${e>1?'Super effective':'Not very effective'} against ${esc(foe.name)}">${EFL[e]}</span>`;
 };
 const chipsHtml=c=>
+  (c.form==='ultra'?'<span class="chip up">Ultra Instinct · DMG ×2</span>':'')+
+  (c.form==='kurama'?'<span class="chip up">Kurama Mode · SPE/SPA ×1.5</span>':'')+
+  (c.tired?'<span class="chip bad">Exhausted</span>':'')+
+  (c.voided>0?`<span class="chip bad">Unlimited Void (${c.voided})</span>`:'')+
+  (c.bored>0?`<span class="chip up">Boredom ${c.bored}/3</span>`:'')+
   (c.form==='monster'?`<span class="chip bad">${icLog('monster-point',16)} Monster Point · ATK ×2.5</span>`:'')+
   (c.form==='titan'&&D.titans&&D.titans[c.ability]?`<span class="chip bad">${ic('titan-form')} ${esc(c.ability)} · ${SN[D.titans[c.ability]]} MAX</span>`:'')+
   (c.form==='devil'&&D.devils&&D.devils[c.ability]?`<span class="chip bad">${ic('titan-form')} Devil Form · ${SN[D.devils[c.ability]]} MAX</span>`:'')+
@@ -380,6 +387,7 @@ let foeNow=null,meNow=null;
 function powBattle(m,foe,a){
   const bh=/^byhp(\d+)$/.exec(m.fx||'');
   if(bh&&D.chars[foe.id])return 'Pow '+Math.max(40,Math.min(125,Math.round(D.chars[foe.id].stats[0]*bh[1]/100)));
+  if(m.fx==='serious')return 'Pow '+(m.power+40*(a.bored||0));
   if(m.fx==='monster')return 'Pow '+(a.form==='monster'?120:80);
   if(/^first\d+$/.test(m.fx||''))return `Pow ${m.power}/${m.fx.slice(5)}`;   // the second number applies when this move goes before the foe's
   return m.power?'Pow '+m.power:'Pow -';

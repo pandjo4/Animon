@@ -239,6 +239,12 @@ for(const m of Object.values(moves)){
     {const {a,d}=pair(m);d.ability='Holy Vessel';useOnce(a,d);t.eq(a.hp,a.max,`${w}: Holy Vessel is immune to Bleed, so the user stays`);t.eq(d.status,null,`${w}: no Bleed on Holy Vessel`);}
     {const {a,d}=pair(m);d.shield=true;useOnce(a,d);t.eq(a.hp,a.max,`${w}: a shield blocks it and nothing is sacrificed`);}
   }
+  else if(fx==='serious'){const {a,d}=pair(m);a.bored=2;useOnce(a,d);t.eq(a.bored,0,`${w}: spends Boredom`);}
+  else if(fx==='bored'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.bored,1,`${w}: gains Boredom`);}
+  else if(fx==='void'){const {a,d}=pair(m);useOnce(a,d);t.eq(d.voided,2,`${w}: foe loses 2 moves`);}
+  else if(fx==='exhaust'){const {a,d}=pair(m);useOnce(a,d);t.eq(a.tired,true,`${w}: user is exhausted`);}
+  else if(fx==='mana'){const {a,d}=pair(m);a.hp=10;useOnce(a,d);t.ok(a.hp>10,`${w}: heals`);}
+  else if(fx==='sale'){const {a,d}=pair(m);a.hp=10;useOnce(a,d);t.ok(a.hp>10&&a.bored===1,`${w}: heals and gains Boredom`);}
   else t.ok(false,`${w}: effect "${fx}" has no behaviour test in test-moves.js - add one`);
 
   // ======== 3. the description shown in the game names the real numbers ========

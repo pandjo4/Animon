@@ -38,8 +38,8 @@ Flame Breathing|Fire|P|95|90|10|brn20
 Water Surface|Water|P|80|100|15|
 Sun Dance|Light|P|100|85|5|
 Ninth Form Focus|Spirit|X|0|0|10|+atk2
-Serious Series Punch|Martial|P|0|95|3|fix90
-Bored Jab|Neutral|P|90|100|20|
+Serious Series Punch|Martial|P|110|95|3|serious
+Bored Jab|Neutral|P|90|100|20|bored
 Serious Side Steps|Martial|P|20|95|10|hit2-5
 Urano Metria|Cosmic|S|95|85|6|
 Star Dress|Spirit|S|70|100|12|spd-1:30
@@ -50,7 +50,7 @@ Fuga|Fire|S|120|80|5|brn30
 Domain Curse|Demon|X|0|90|8|seal
 Hollow Purple|Space|S|130|75|5|
 Blue|Space|S|80|100|15|spe-1:50
-Infinity|Space|X|0|0|8|+spd2
+Unlimited Void|Space|X|0|90|1|void
 Black Flash|Demon|P|75|95|10|
 Time Stop|Time|X|0|75|5|par
 Knife Storm|Weapon|P|25|90|10|hit2-5
@@ -188,9 +188,9 @@ Great Sword Crush|Weapon|P|110|85|8|
 Ogre Stomp|Earth|P|90|100|12|
 Chef's Surprise|Poison|X|0|85|8|psn
 Guard Stance|Earth|X|0|0|10|+def2
-Bakuretsu Mahou|Energy|S|180|75|2|
-Tinder|Fire|S|60|100|20|brn20
-Staff Bonk|Neutral|P|65|100|20|
+Bakuretsu Mahou|Energy|S|220|90|2|exhaust
+Crimson Demon Introduction|Neutral|X|0|0|8|shield
+Manatite Crystal|Energy|X|0|0|2|mana
 Chant|Fire|X|0|0|10|+spa2
 Sacred Create Water|Water|S|95|95|10|
 God Blow|Divine|P|90|95|10|
@@ -347,7 +347,7 @@ Psychokinetic Shell|Psychic|X|0|0|8|shield
 Kaioken|Energy|X|0|0|10|+atk1
 Prince's Pride|Energy|X|0|0|10|+atk1
 Bankai Release|Spirit|X|0|0|10|+atk1
-Daily Training Routine|Martial|X|0|0|10|+atk1
+Bargain Sale Day|Neutral|X|0|0|5|sale
 Ultimate Awakening|Energy|X|0|0|10|+atk1
 Blood Demon Awakening|Demon|X|0|0|10|+atk1
 One For All Full Cowl|Energy|X|0|0|10|+atk1
@@ -639,10 +639,10 @@ luffy|Luffy|Martial|99,102,85,60,80,95|Iron Body|Gum Pistol;Gatling;Gear Second;
 zoro|Zoro|Weapon|95,125,100,50,75,80|Bloodlust|Santoryu;Flying Slash;Asura;Armament Stance
 ichigo|Ichigo|Spirit/Weapon|85,110,75,105,75,100|Rising Spirit|Getsuga Tensho;Zangetsu;Flash Step;Bankai Release
 tanjiro|Tanjiro|Water/Fire|77,89,90,70,85,95|Style Mastery|Hinokami Blaze Slash;Water Surface;Sun Dance;Total Concentration Breathing
-saitama|Saitama|Martial/Neutral|102,92,93,135,93,100|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Daily Training Routine
+saitama|Saitama|Martial/Neutral|102,92,93,135,93,100|Hero Hide|Serious Series Punch;Bored Jab;Serious Side Steps;Bargain Sale Day
 gray|Gray Fullbuster|Ice/Demon|92,55,90,128,95,105|Ice Devil Slayer Magic,Holy Vessel,Guardian Oath|Ice-Make: Cold Excalibur;Ice-Make: Floor;Ice-Make: Knuckle;Ice-Make: Wall
 sukuna|Sukuna|Demon/Fire|75,93,80,115,80,95|Crimson Feast|Dismantle;Fuga;Domain Curse;Cleave
-gojo|Gojo|Space/Psychic|71,65,90,116,105,105|Limitless Veil|Hollow Purple;Blue;Infinity;Reversal Red
+gojo|Gojo|Space/Psychic|71,65,90,116,105,105|Infinity|Hollow Purple;Blue;Unlimited Void;Reversal Red
 dio|Dio|Time/Demon|95,100,80,85,80,100|Conqueror Aura|Time Stop;Knife Storm;Muda Rush;Vampire Drain
 eren|Eren Yeager|Earth/Beast|130,80,105,44,82,66|Attack Titan,Guts,Final Curse|Titan Fist;Rumbling;Titan Crystal Skin;Founding Titan Stomp
 saber|Saber|Divine/Light|95,100,100,95,90,70|Unbroken Soul|Excalibur;Invisible Air Slash;Avalon;Scabbard Ward
@@ -683,7 +683,7 @@ meliodas|Meliodas|Demon/Weapon|96,110,88,80,85,100|Last Resolve,Guardian Oath,Ta
 escanor|Escanor|Light/Fire|108,120,95,88,70,55|Plot Armor,Conqueror Aura,Guts|Cruel Sun;Divine Axe Rhitta;Sunshine;Pride Flare
 rimuru|Rimuru Tempest|Water/Poison|98,70,100,90,100,70|Style Mastery,Mimic Essence,Holy Vessel|Water Blade;Gluttony Devour;Miasma Breath;Great Sage
 shion|Shion|Earth/Weapon|96,113,90,45,70,70|Brute Impact,Bloodlust,Iron Body|Great Sword Crush;Ogre Stomp;Chef's Surprise;Guard Stance
-megumin|Megumin|Fire/Energy|70,30,60,140,85,75|Guts,Last Resolve,Guardian Oath|Bakuretsu Mahou;Tinder;Staff Bonk;Chant
+megumin|Megumin|Fire/Energy|70,30,60,140,85,75|Crimson Demon,Last Resolve,Guardian Oath|Bakuretsu Mahou;Crimson Demon Introduction;Manatite Crystal;Chant
 aqua|Aqua|Water/Divine|99,60,85,87,115,65|Fresh Start,Nakama Bond,Chaos Heart|Sacred Create Water;God Blow;Sacred Turn Undead;Party Trick
 okabe|Rintaro Okabe|Time/Reality|90,65,80,100,95,95|Tactical Retreat,Chaos Heart,Unbroken Soul|D-Mail;Reading Steiner;Time Leap;Worldline Shift
 kurisu|Kurisu Makise|Tech/Time|75,50,75,125,100,90|Precise Form,Calm Flow,Spirit Ward|Phone Microwave;Amadeus;Scientific Rebuttal;Time Machine Thesis
@@ -805,7 +805,7 @@ rows(CHARS).forEach((l,k)=>{const f=l.split('|');
   const[first,...extra]=ability.split(',');
   chars[id]={id,name,types:t.split('/'),stats:s.split(',').map(Number),ability:first,extra,moves:m.split(';')};});
 // Extra abilities a player can pick instead of the default.
-const ALT={goku:'Bloodlust,Rage Awakening',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Chaos Heart',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
+const ALT={goku:'Bloodlust,Ultra Instinct',vegeta:'Rival Fire,Pride Surge',naruto:'Nakama Bond,Nine-Tails Chakra',sasuke:'Weak Point,Mastermind',luffy:'Adrenaline Rush,Twisted Fate',zoro:'Brute Impact,Conqueror Aura',ichigo:'Tactical Retreat,Rage Awakening',tanjiro:'Calm Flow,Poker Face',saitama:'Poker Face,Guts',sukuna:'Brute Impact,Final Curse',gojo:'Mirror Counter,Calm Flow',dio:'Mastermind,Twisted Fate',saber:'Guardian Oath,Rival Fire',genos:'Mastermind,Adrenaline Rush',shinobu:'Endless Combo,Tactical Retreat',uta:'Nakama Bond,Pride Surge',mob:'Chaos Heart,Mimic Essence',madoka:'Mirror Counter,Limitless Veil'};
 for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c.extra:(ALT[c.id]||'Guardian Oath,Mastermind').split(','))];delete c.extra;}
 
 // ---- Hidden anime tags ----
@@ -931,4 +931,10 @@ const DEVIL_MOVES={'Ice Devil Slayer Magic':["Glittering Ice","Ice Devil's Zerot
 const STACK_CAP=10;   // Celestial Queen: most Celestial Stacks (+10% damage each)
 // Random traits for Fish-Man Instinct (one per battle). They are not selectable abilities.
 const INSTINCTS=["Ocean's Protection",'Fish-Man Strength','Master of the Sea'];
+Object.assign(INFO,{
+ 'Ultra Instinct':'When the foe misses or uses a status move: enters Ultra Instinct until the battle ends (all attacks deal x2 damage)',
+ 'Nine-Tails Chakra':'First time HP drops below 50%: Kurama Mode until the battle ends (SPE and SPA x1.5)',
+ 'Crimson Demon':'Takes 50% less damage while exhausted after Explosion',
+ 'Infinity':'Completely stops every other physical attack, starting with the first one'
+});
 module.exports={INFO,CHART,moves,chars,ISSUES,INSTINCTS,TITANS,DEVILS,DEVIL_MOVES,STACK_CAP,ANIME};

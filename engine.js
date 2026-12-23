@@ -6,7 +6,7 @@ const has=(c,a)=>c.ability===a;
 
 function make(entry){
   const[id,ab]=entry.split(':'),c=chars[id],max=c.stats[0]+75;
-  return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0,form:null,stacks:0,opening:false,sub:(ab||c.ability)==='Fish-Man Instinct'?INSTINCTS[Math.floor(rnd(INSTINCTS.length))]:null,mastered:false};
+  return {...c,ability:ab||c.ability,intim:0,frozen:0,ev:0,ac:0,trap:0,chill:0,perish:0,tailwind:0,max,hp:max,pp:c.moves.map(m=>moves[m].pp),status:null,mod:null,sleep:0,tox:0,form:null,stacks:0,opening:false,tired:false,voided:0,bored:0,infUsed:false,sub:(ab||c.ability)==='Fish-Man Instinct'?INSTINCTS[Math.floor(rnd(INSTINCTS.length))]:null,mastered:false};
 }
 function stat(c,k,skip){
   let v=c.stats[IDX[k]]+20;
@@ -21,6 +21,7 @@ function stat(c,k,skip){
   if(k==='spe'){if(c.status==='par'&&!has(c,'Adrenaline Rush'))v*=0.5;if(has(c,'Flash Motion'))v*=1.25;if(c.tailwind>0)v*=2;}
   if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
   if(titan)v*=2.5;   // maximum, the same as +3 stages
+  if((k==='spa'||k==='spe')&&c.form==='kurama')v*=1.5;
   if(k==='atk'&&c.form==='monster')v*=2.5;   // Monster Point: same as +3 stages, but a form: it survives switching and other stat changes
   return v;
 }
@@ -60,16 +61,18 @@ function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(
   }
   if(c.hp<c.max/2){   // one-time triggers, checked after every loss of HP
     if(has(c,'Monster Point')&&!c.form){c.form='monster';log(`${c.name} activates Monster Point and becomes Monster Chopper! ATK x2.5 until the battle ends.`);}
+    if(has(c,'Nine-Tails Chakra')&&!c.form){c.form='kurama';log(`${c.name} enters Kurama Mode! SPE and SPA x1.5.`);}
     if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}
   }
 }
-function heal(c,n,log){if(c.hp<=0)return;const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
-  if(has(c,'Nakama Bond')&&c.team){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log);}}}
+// Nakama Bond shares a quarter of a heal once: the shared heal (shared=true) does not trigger another share.
+function heal(c,n,log,shared){if(c.hp<=0)return;const h=Math.min(c.max-c.hp,Math.floor(n));if(h>0){c.hp+=h;log(`${c.name} restores ${h} HP.`);
+  if(!shared&&has(c,'Nakama Bond')&&c.team){const m=c.team.filter(x=>x!==c&&x.hp>0&&x.hp<x.max).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];if(m)heal(m,h/4,log,true);}}}
 const indirect=(c,d,log)=>{if(c.hp>0&&!has(c,'Spirit Ward'))hurt(c,d,log);};
 
 function enter(side,i,foe,log,quiet){
   const old=side.team[side.active];
-  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
+  if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
   if(!quiet)entry(side,foe,log);
@@ -92,13 +95,13 @@ const usable=a=>a.pp.map((n,i)=>n>0&&!blocked(a,i)?i:-1).filter(i=>i>=0);
 // Default pick when nobody chose (timeout, bot): first usable move, or Last Stand (-1) when nothing is usable.
 const fallback=a=>{const u=usable(a);return u.length?u[0]:-1;};
 
-function attack(a,d,i,log,b,side){
-  const m=use(a,d,i,log,b,side);
-  // Burn: 1/16 max HP every time the user performs a PHYSICAL move. Bleed: 1/16 every time it performs ANY attack move (physical or special). Seal: 1/16 every time it performs a SPECIAL attack. Status moves cost nothing.
-  if(m&&a.hp>0&&((a.status==='bld'&&(m.cat==='P'||m.cat==='S'))||(a.status==='brn'&&m.cat==='P')||(a.status==='seal'&&m.cat==='S')))indirect(a,a.max/DOT,log);
-}
+function instinct(c,log){if(c.hp>0&&has(c,'Ultra Instinct')&&!c.form){c.form='ultra';log(`${c.name} enters Ultra Instinct! His attacks now deal x2 damage.`);}}
+// Burn, Bleed and Seal damage is dealt only once per turn, in endTurn (not after moves).
+function attack(a,d,i,log,b,side){use(a,d,i,log,b,side);}
 function use(a,d,i,log,b,side){
   const was=a.prot;a.prot=false;   // read first: a lost turn also ends the shield streak
+  if(a.tired){a.tired=false;return log(`${a.name} is exhausted and can't move!`);}
+  if(a.voided>0){a.voided--;return log(`${a.name} is overwhelmed by Unlimited Void and can't move!`);}
   // King Engine: before every move of the foe there is a 20% chance that it is frightened and loses the move (no PP spent)
   if(d&&d!==a&&d.hp>0&&has(d,'King Engine')&&chance(20)){
     if(has(a,'Unbroken Soul'))log(`${a.name} is unfazed by ${d.name}'s King Engine.`);
@@ -116,6 +119,8 @@ function use(a,d,i,log,b,side){
   const opening=a.opening;a.opening=false;   // Flashy Showman: only the first move after entering
   log(`${a.name} uses ${m.name}.`);
   let fx=m.fx.split(' ')[0];
+  if(fx==='exhaust')a.tired=true;
+  if(m.cat==='X'&&d!==a)instinct(d,log);
   if(fx==='talk'||fx==='snore'){
     if(a.status!=='slp')return log('It failed: the user is not asleep.'),m;
     if(fx==='talk'){const o=a.moves.map(n=>moves[n]).filter(x=>x.fx!=='talk');m=o[Math.floor(rnd(o.length))];fx=m.fx;log(`Sleeping Swordplay calls ${m.name}.`);}
@@ -124,9 +129,12 @@ function use(a,d,i,log,b,side){
   if(fx==='shield'){if(was&&chance(67))return log('The shield failed.'),m;a.shield=a.prot=true;return log(`${a.name} protects itself.`),m;}
   if(m.acc){const acc=(m.acc+(has(a,'Deadeye')?10:0)-(a.status==='bln'?25:0)-(d!==a&&has(d,'Mistaken Legend')?10:0))*(1+0.15*Math.max(-3,Math.min(3,a.ac-(has(a,'Poker Face')?0:d.ev))));
     if(!chance(acc)){log('Missed!');
+      if(d!==a)instinct(d,log);
       // Clown's Fortune: a missed attack on Buggy gives him maximum Speed (+3 stages; like every stage change it replaces another stat change)
       if(m.cat!=='X'&&d!==a&&d.hp>0&&has(d,"Clown's Fortune")&&!(d.mod&&d.mod.stat==='spe'&&d.mod.stage>=3))setStage(d,'spe',3,log);
       return m;}}
+  if(fx==='sale'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);return heal(a,a.max/4,log),m;}
+  if(fx==='mana'){const k=a.moves.indexOf('Bakuretsu Mahou');if(k>=0)a.pp[k]=Math.min(moves['Bakuretsu Mahou'].pp,a.pp[k]+1);log(`${a.name} recovers one Explosion.`);return heal(a,a.max/4,log),m;}
   if(fx==='heal')return heal(a,a.max*(has(a,"Doctor's Orders")?0.75:0.5),log),m;
   // Ice-Make: Wall: heal 10% of max HP, then DEF +2 stages
   if(fx==='wall')return heal(a,a.max*0.1,log),boost(a,'def',2,log),m;
@@ -156,6 +164,7 @@ function use(a,d,i,log,b,side){
       if(!inflict(d,'bld',log))log('It failed: the foe cannot be made to bleed.');
       else{log(`${a.name} gives everything to complete the mission!`);hurt(a,a.hp,log);}
     }
+    else if(fx==='void'){d.voided=2;log(`${d.name} is trapped in Unlimited Void and loses its next 2 moves!`);}
     else if(fx==='perish'){d.perish=3;log(`${d.name} is marked by Death Mark! Switch out before the third end-of-turn countdown.`);}
     else{   // a status: "psn" always, "seal50" with a 50% chance (Grasp Heart used to set the nameless status "seal50" here)
       const st=fx.match(/^(chl|brn|par|frz|psn|bld|seal|cnf|slp|fear|bln)(\d*)$/);
@@ -164,6 +173,7 @@ function use(a,d,i,log,b,side){
     return m;}
   // Anti-Magic (Asta): every special attack is negated completely: 0 damage and none of its side effects. Status moves and damage over time are not attacks and still work.
   if(m.cat==='S'&&has(d,'Anti-Magic'))return log(`${d.name}'s Anti-Magic nullifies ${m.name}!`),log('Damage: 0.'),m;
+  if(m.cat==='P'&&has(d,'Infinity')){d.infUsed=!d.infUsed;if(d.infUsed)return log(`${d.name}'s Infinity stops ${m.name}!`),log('Damage: 0.'),m;}
   const guard=d.guard&&has(d,'Guardian Oath');d.guard=false;
   const phys=m.cat==='P';
   // effective power: some moves depend on the target's BASE HP stat (never on its current HP) or on the user's form
@@ -171,6 +181,8 @@ function use(a,d,i,log,b,side){
   if(bh)pw=Math.max(40,Math.min(125,Math.round(d.stats[0]*bh[1]/100)));
   else if(fx==='monster')pw=a.form==='monster'?120:80;
   else if(first)pw=!d.acted?+first[1]:m.power;   // firstN: power N when the user moves before the target (the target has not acted yet this turn, a foe that just switched in counts too)
+  if(fx==='serious'){pw=m.power+40*a.bored;a.bored=0;}
+  if(fx==='bored'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);}
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
   let e=eff(m.type,d);if(has(a,'Exorcist Eye')&&e<1)e=1;const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
@@ -195,6 +207,8 @@ function use(a,d,i,log,b,side){
       if(has(a,'Last Resolve')&&a.hp<a.max/4)dmg*=1.3;
       if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))boost(d,'atk',1,log);}
     }
+    if(a.form==='ultra')dmg*=2;
+    if(d.tired&&has(d,'Crimson Demon'))dmg*=0.5;
     if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.25;
     if(guard&&n===0)dmg*=0.5;
     if(has(d,'Chop-Chop Immunity')&&pw>=100)dmg*=0.5;
@@ -280,7 +294,7 @@ async function step(b,onAction){
     acts.sort((p,q)=>q.pr-p.pr||(b.trickRoom>0?p.spe-q.spe:q.spe-p.spe)||p.r-q.r);
     for(const t of acts){
       const foe=b.p[1-t.i];
-      if(t.c.kind==='switch')enter(t.s,t.c.i,foe,log);
+      if(t.c.kind==='switch'){if(t.c.i!==t.s.active)enter(t.s,t.c.i,foe,log);}   // Tactical Retreat may already have brought that character in
       else if(t.a.hp>0&&t.s.team[t.s.active]===t.a){b.trace=null;attack(t.a,foe.team[foe.active],t.c.i,log,b,t.i);}
       t.a.acted=true;const tr=b.trace;b.trace=null;exits(b,log);
       if(onAction&&await onAction(logs,tr))return null;

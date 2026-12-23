@@ -35,7 +35,7 @@ const foe=(types)=>mk({name:'Foe',types,stats:[500,100,100,100,100,100]});
 {const a=g({ability:'Holy Vessel'}),d=foe(['Fire']);useOnce(a,d);t.eq(a.form,null,'without the ability nothing happens');}
 {const a=g(),d=foe(['Fire']);const l1=useOnce(a,d);t.ok(l1.some(x=>/Devil Form/.test(x)),'the log announces it');const l2=useOnce(a,d);t.ok(!l2.some(x=>/awakens/.test(x)),'only once');}
 {const a=g(),d=foe(['Fire']);d.hp=1;useOnce(a,d);t.eq(a.form,'devil','a hit that knocks the foe out still counts when the damage was not very effective');}
-{const a=mk({name:'Gray',types:['Ice','Demon'],ability:'Ice Devil Slayer Magic',moveNames:['Serious Series Punch']}),d=foe(['Divine']);useOnce(a,d);t.eq(a.form,null,'fixed-damage moves have no effectiveness, so they never trigger it');}
+{const a=mk({name:'Gray',types:['Ice','Demon'],ability:'Ice Devil Slayer Magic',moveNames:['Soul Crush']}),d=foe(['Divine']);useOnce(a,d);t.eq(a.form,null,'fixed-damage moves have no effectiveness, so they never trigger it');}
 
 // ---- Celestial Queen ----
 const lc=(ab='Celestial Queen',names=['Aqua Metria'])=>mk({name:'Lucy',types:['Neutral'],ability:ab,moveNames:names,stats:[100,100,100,100,100,100]});

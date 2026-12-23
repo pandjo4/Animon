@@ -1,6 +1,19 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v35 changes (bug fixes)
+
+- **Burn, Bleed, Seal:** 1/16 max HP **once** per turn, at the end of the turn. The extra damage after attack moves (v14 rule) is removed. Older notes below that mention it are outdated.
+- **Nakama Bond:** a shared heal no longer triggers another share (one heal could heal the same ally twice).
+- **Switch + Tactical Retreat:** if the retreat already brought in the chosen character, it is not sent out (and its entry ability not triggered) a second time.
+
+## v34 changes
+
+- Goku: Ultra Instinct replaces Rage Awakening (foe misses or uses a status move: x2 damage).
+- Naruto: Nine-Tails Chakra replaces Chaos Heart (below 50% HP: SPE and SPA x1.5).
+- Megumin, Saitama, Gojo reworked (see the in-game move and ability texts).
+- Form pictures: images.json keys goku_ultra and naruto_kurama, or img/goku_ultra.png and img/naruto_kurama.png.
+
 ## v33 changes (Gray Devil moves, Anti-Magic)
 
 - **Gray, Devil Form moves:** Glittering Ice power 110 (was 120). Ice Devil's Zeroth Destruction Bow is now an **Ice** move, power 80, and **always inflicts Freeze** (`frz100`; change the number for a lower chance). Ice Devil's Zeroth Destruction Fist is a Martial move, power 25, **hits 2 to 5 times** (special, so it uses his SPA). Ice Devil's Laughter power 80 (was 90), still Fear.

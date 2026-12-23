@@ -11,34 +11,34 @@ const fresh=(status,moveNames=[P,S,X,'Gear Second'])=>{
 const loss=(c,f)=>{const h=c.hp;f();return h-c.hp;};
 const max16=c=>Math.floor(c.max/16);
 
-// ---- Burn: 1/16 per turn, 1/16 per physical move, ATK -25% ----
+// ---- Burn: 1/16 per turn, ATK -25% ----
 {
   t.eq(E.BURN_ATK,0.75,'BURN_ATK is 0.75 (ATK -25%)');t.eq(E.DOT,16,'damage over time is 1/16');
   const {a}=fresh('brn');t.eq(loss(a,()=>E.endTurn(a,()=>{})),max16(a),'Burn: 1/16 max HP at the end of the turn');
   for(const [name,cat,cost] of [[P,'physical',true],[S,'special',false],[X,'status',false]]){
     const {a,d}=fresh('brn');const i=a.moves.indexOf(name);
-    t.eq(loss(a,()=>useOnce(a,d,{i})),cost?max16(a):0,`Burn: a ${cat} move ${cost?'costs 1/16':'costs nothing'}`);
+    t.eq(loss(a,()=>useOnce(a,d,{i})),0,`Burn: a ${cat} move costs nothing`);
   }
   const {a:b0}=fresh(null),{a:b1}=fresh('brn');
   t.eq(E.stat(b1,'atk')/E.stat(b0,'atk'),0.75,'Burn: ATK x0.75');t.eq(E.stat(b1,'spa'),E.stat(b0,'spa'),'Burn: SPA unchanged');
   t.ok(!E.inflict(mk({ability:'Holy Vessel'}),'brn',()=>{}),'Holy Vessel is immune to Burn');
 }
-// ---- Seal: 1/16 per turn, 1/16 per special attack, SPA -25% ----
+// ---- Seal: 1/16 per turn, SPA -25% ----
 {
   t.eq(E.SEAL_SPA,0.75,'SEAL_SPA is 0.75');
   const {a}=fresh('seal');t.eq(loss(a,()=>E.endTurn(a,()=>{})),max16(a),'Seal: 1/16 max HP at the end of the turn');
   for(const [name,cat,cost] of [[S,'special attack',true],[P,'physical',false],[X,'status',false]]){
     const {a,d}=fresh('seal');const i=a.moves.indexOf(name);
-    t.eq(loss(a,()=>useOnce(a,d,{i})),cost?max16(a):0,`Seal: a ${cat} move ${cost?'costs 1/16':'costs nothing'}`);
+    t.eq(loss(a,()=>useOnce(a,d,{i})),0,`Seal: a ${cat} move costs nothing`);
   }
   const {a:s0}=fresh(null),{a:s1}=fresh('seal');
   t.eq(E.stat(s1,'spa')/E.stat(s0,'spa'),0.75,'Seal: SPA x0.75');t.eq(E.stat(s1,'atk'),E.stat(s0,'atk'),'Seal: ATK unchanged');
 }
-// ---- Bleed: 1/16 per turn and per attack move (physical or special) ----
+// ---- Bleed: 1/16 per turn ----
 {
   const {a}=fresh('bld');t.eq(loss(a,()=>E.endTurn(a,()=>{})),max16(a),'Bleed: 1/16 at the end of the turn');
-  const {a:b,d}=fresh('bld');t.eq(loss(b,()=>useOnce(b,d,{i:0})),max16(b),'Bleed: physical move costs 1/16');
-  const {a:c,d:e}=fresh('bld');t.eq(loss(c,()=>useOnce(c,e,{i:1})),max16(c),'Bleed: special attack move costs 1/16 too');
+  const {a:b,d}=fresh('bld');t.eq(loss(b,()=>useOnce(b,d,{i:0})),0,'Bleed: physical move costs nothing');
+  const {a:c,d:e}=fresh('bld');t.eq(loss(c,()=>useOnce(c,e,{i:1})),0,'Bleed: special attack move costs nothing');
   const {a:f,d:g}=fresh('bld');t.eq(loss(f,()=>useOnce(f,g,{i:f.moves.indexOf(X)})),0,'Bleed: status move is free');
 }
 // ---- Frostbite: status moves cannot be used, 2 turns ----
@@ -73,9 +73,14 @@ const max16=c=>Math.floor(c.max/16);
   t.ok(r.logs.some(l=>/Last Stand/.test(l))&&d.hp<h,'step(): a frostbitten character with only status moves falls back to Last Stand');
   // the Statuses sheet tells the same numbers the engine uses
   const card=n=>Info.STATUS_CARDS.find(c=>c.n===n);
-  t.ok(card('Burn').t.includes('1/16 per turn')&&card('Burn').t.includes('1/16 per physical move')&&card('Burn').t.includes(`ATK x${E.BURN_ATK}`),'Statuses sheet: Burn matches the engine');
-  t.ok(card('Seal').t.includes('1/16 per turn')&&card('Seal').t.includes('1/16 per special attack move')&&card('Seal').t.includes(`SPA x${E.SEAL_SPA}`),'Statuses sheet: Seal matches the engine');
+  t.ok(card('Burn').t.includes('1/16 per turn')&&!/each time/.test(card('Burn').d)&&card('Burn').t.includes(`ATK x${E.BURN_ATK}`),'Statuses sheet: Burn matches the engine');
+  t.ok(card('Seal').t.includes('1/16 per turn')&&!/each time/.test(card('Seal').d)&&card('Seal').t.includes(`SPA x${E.SEAL_SPA}`),'Statuses sheet: Seal matches the engine');
   t.ok(/Status \(non-damaging\) moves cannot be used/.test(card('Frostbite').d)&&card('Frostbite').t.includes('2 turns'),'Statuses sheet: Frostbite matches the engine');
-  t.ok(/1\/16/.test(card('Bleed').d)&&/physical or special attack move/.test(card('Bleed').d)&&card('Bleed').t.includes('1/16 per physical or special attack move'),'Statuses sheet: Bleed matches the engine');
+  t.ok(card('Bleed').t.includes('1/16 per turn')&&!/each time/.test(card('Bleed').d),'Statuses sheet: Bleed matches the engine');
+  // Nakama Bond: one heal is shared once, it does not bounce between several Nakama Bond characters
+  const team=['A','B','C'].map(n=>mk({name:n,ability:'Nakama Bond'}));
+  team.forEach(c=>{Object.defineProperty(c,'team',{value:team});c.hp=10;});
+  const hl=[];E.heal(team[0],100,x=>hl.push(x));
+  t.eq(hl.filter(l=>/restores/.test(l)).length,2,'Nakama Bond: the heal and exactly one shared heal');
   t.done();
 })();
