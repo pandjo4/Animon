@@ -23,7 +23,7 @@ function bot(){
   const ws={name:'Bot',team:ids,readyState:1,send(raw){const m=JSON.parse(raw);if(m.t!=='state'||!m.need||m.result)return;
     setTimeout(()=>{const b=ws.b;if(!b||b.over)return;const s=b.p[ws.i],a=s.team[s.active],f=b.p[1-ws.i],d=f.team[f.active];
       if(a.hp<=0)return choose(ws,{kind:'switch',i:s.team.findIndex(c=>c.hp>0)});
-      const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
+      const score=n=>{const v=moves[n];if(v.cat==='S'&&d.ability==='Anti-Magic')return 0;if(v.fx==='sand')return f.sand?0:60;return v.cat==='X'?30+rnd(30):(v.power||90)*eff(v.type,d)*(a.types.includes(v.type)?1.5:1)*(0.8+rnd(0.4));};
       const ok=new Set(E.usable(a));   // Frostbite blocks status moves
       const best=a.moves.map((n,i)=>({i,v:ok.has(i)?score(n):-1})).sort((p,q)=>q.v-p.v)[0];
       choose(ws,{kind:'move',i:best.v<0?-1:best.i});},400);}};
@@ -38,7 +38,7 @@ const specSlots=except=>live.size+[...rooms.values()].filter(h=>h.spec&&h!==exce
 const fieldOf=b=>b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null;
 // spectators get public information only: never the bench, moves or PP of either player
 const sides=(b,tr,hp)=>b.p.map(s=>{const f=s.team[s.active];return {name:s.name,left:left(s),c:pub(tr&&s.team.includes(tr.t)?{...tr.t,...tr.snap,hp}:f)};});
-function specMsg(b,log,full){return {t:'spec',id:b.id,full,turn:b.turn,log,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,p:sides(b),result:b.result||null,ms:b.over?0:Math.max(0,b.deadline-Date.now()),tot:TURN_MS};}
+function specMsg(b,log,full){return {t:'spec',id:b.id,full,turn:b.turn,log,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,sand:b.p.map(x=>!!x.sand),p:sides(b),result:b.result||null,ms:b.over?0:Math.max(0,b.deadline-Date.now()),tot:TURN_MS};}
 function unwatch(ws){const b=live.get(ws.watch);if(b)b.watchers.delete(ws);ws.watch=null;}
 function watch(ws,id){
   const b=live.get(id);
@@ -73,7 +73,7 @@ function state(b,logs,result,skip){
   b.p.forEach((s,i)=>{
     if(s.ws===skip)return;
     const o=b.p[1-i],f=o.team[o.active];
-    send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
+    send(s.ws,{t:'state',turn:b.turn,log:logs,field:b.arena?{kind:b.arena.kind,turns:b.arena.turns}:null,trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:!!s.sand,foeSand:!!o.sand,result:result?(result==='draw'?'Draw.':result===s?'Victory!':'Defeat.'):null,
       need:b.need[i],ms:result?0:TURN_MS,tot:TURN_MS,you:{active:s.active,team:s.team},
       foe:{name:o.name,left:left(o),c:pub(f)}});
   });
@@ -122,8 +122,8 @@ function broadcastHP(b,tr,hp){b.p.forEach((s,i)=>{const o=b.p[1-i];
   let you=s.team[s.active],foe=pub(o.team[o.active]);
   if(tr&&s.team.includes(tr.t))you={...tr.t,...tr.snap,hp};
   else if(tr&&o.team.includes(tr.t))foe=pub({...tr.t,...tr.snap,hp});
-  send(s.ws,{t:'anim',field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],you,foe:{name:o.name,left:left(o),c:foe}});});
-  for(const w of b.watchers)send(w,{t:'specAnim',id:b.id,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,p:sides(b,tr,hp)});}
+  send(s.ws,{t:'anim',field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind[i],foeTailwind:b.tailwind[1-i],sand:!!s.sand,foeSand:!!o.sand,you,foe:{name:o.name,left:left(o),c:foe}});});
+  for(const w of b.watchers)send(w,{t:'specAnim',id:b.id,field:fieldOf(b),trickRoom:b.trickRoom,tailwind:b.tailwind,sand:b.p.map(x=>!!x.sand),p:sides(b,tr,hp)});}
 async function resolve(b){
   clearTimeout(b.timer);
   let r;

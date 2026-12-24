@@ -25,6 +25,9 @@ function fxText(m){const f=m.fx;if(!f)return '';let x;
  if(f==='lightfield')return '5 turns: Divine, Light, Spirit, Nature, Water, Wind and Cosmic deal 1.5× damage';
  if(f==='darkfield')return '5 turns: Shadow, Demon, Poison, Fire, Psychic, Beast and Reality deal 1.5× damage';
  if(f==='trickroom')return 'Reverses Speed order for 5 turns';
+ if(f==='coffin')return 'Traps the foe for 3 turns (1/16 HP damage per turn, no switching)';
+ if(f==='burial')return 'Double damage against a trapped foe, then removes the trap';
+ if(f==='sand')return 'Entry hazard on the foe side: each character switching in loses 1/8 max HP (does not stack)';
  if(f==='tailwind')return 'Doubles your entire team’s Speed for 4 turns';
  if(f==='perish')return 'Marks the target: it faints after 3 end-of-turn countdowns unless switched out';
  if(x=f.match(/^fix(\d+)$/))return `Deals about ${x[1]} fixed damage (ignores defense, scales slightly with the user's attack stat)`;
@@ -47,7 +50,7 @@ const EFFECT_CARDS=[
  {c:'#4ade80',i:'log/stat-stages',n:'Stat stages',d:'ATK, DEF, SPA, SPD or SPE can go from -3 to +3. A character holds only one stat change at a time, so changing another stat replaces the old one. Switching out resets it.',t:['+1 x1.5','+2 x2','+3 x2.5','-1 x0.67','-2 x0.5','-3 x0.4']},
  {c:'#fbbf24',i:'log/accuracy-evasion',n:'Accuracy and Evasion',d:'Each stage moves the hit chance by 15%, from -3 to +3. The attacker\'s accuracy stage and the target\'s evasion stage cancel each other out.',t:['15% per stage']},
  {c:'#9f1239',i:'status/intimidated',n:'Intimidated',d:'ATK is reduced by 25% for 2 turns. Conqueror Aura applies it when its owner enters the battle.',t:['ATK x0.75','2 turns']},
- {c:'#d97706',i:'status/trapped',n:'Trapped',d:'The character cannot switch out for 4 turns and loses 1/16 of its max HP at the end of each of them.',t:['4 turns','1/16 HP per turn']},
+ {c:'#d97706',i:'status/trapped',n:'Trapped',d:'The character cannot switch out and loses 1/16 of its max HP at the end of each turn (Sand Coffin: 3 turns, other traps: 4).',t:['3-4 turns','1/16 HP per turn']},
  {c:'#475569',i:'status/death-mark',n:'Death Mark',d:'A countdown of 3 begins. It drops by 1 at the end of every turn and the character faints at 0. Switching out removes the mark.',t:['3 turns']},
  {c:'#22d3ee',i:'status/shield',n:'Shield',d:'Blocks the opponent\'s move for this turn. Using it again right after has a 67% chance to fail.',t:['1 turn','67% fail if repeated']},
  {c:'#fef08a',i:'field/light-domain',n:'Light Domain',d:'Divine, Light, Spirit, Nature, Water, Wind and Cosmic moves deal 1.5x damage. Sacred Light Domain and Festival Glow create it.',t:['5 turns','Both sides']},

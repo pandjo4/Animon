@@ -21,7 +21,7 @@ const IMG={};
 function blank(id){const c=D.chars[id],t=c.name.split(' ').map(w=>w[0]).join('').slice(0,2);
   return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104"><rect width="76" height="104" fill="${TC[c.types[0]]}"/><text x="38" y="63" font-size="30" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${ink(TC[c.types[0]])}">${t}</text></svg>`);}
 
-const FORM={ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE']};
+const FORM={ultra:['#dbeafe','#64748b','ULTRA INSTINCT'],kurama:['#fbbf24','#c2410c','KURAMA MODE'],shukaku:['#fde68a','#92400e','SHUKAKU MODE']};
 const formArt=f=>FORM[f]?'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 408"><rect width="300" height="408" fill="${FORM[f][1]}"/><path d="M150 20L190 120L270 80L235 190L290 260L220 270L240 380L150 320L60 380L80 270L10 260L65 190L30 80L110 120Z" fill="${FORM[f][0]}"/><text x="150" y="232" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="25" fill="#111">${FORM[f][2]}</text></svg>`):'';
 const imgUrl=(id,form)=>(form&&(IMG[id+'_'+form]||(form==='titan'?titanArt(id):form==='devil'?devilArt(id):formArt(form))))||IMG[id]||'';
 function face(id,form){const i=document.createElement('img');i.dataset.id=id;if(form)i.dataset.form=form;i.alt=D.chars[id].name;i.loading='lazy';i.referrerPolicy='no-referrer';
@@ -235,6 +235,7 @@ const efBadge=(m,foe,atk)=>{
 };
 const chipsHtml=c=>
   (c.form==='ultra'?'<span class="chip up">Ultra Instinct · DMG ×2</span>':'')+
+  (c.form==='shukaku'?'<span class="chip up">Shukaku Mode · SPE/SPD ×1.5</span>':'')+
   (c.form==='kurama'?'<span class="chip up">Kurama Mode · SPE/SPA ×1.5</span>':'')+
   (c.tired?'<span class="chip bad">Exhausted</span>':'')+
   (c.voided>0?`<span class="chip bad">Unlimited Void (${c.voided})</span>`:'')+
@@ -291,22 +292,24 @@ const ZK={Light:{c:'light',i:'light-domain',n:'Light Domain',h:'<i class="l-rays
   Dark:{c:'dark',i:'dark-domain',n:'Dark Domain',h:'<i class="d-stars"></i><i class="d-stars b"></i><i class="d-cloud"></i><i class="d-cloud b"></i><i class="d-moon"></i><i class="d-shoot"></i>'}};
 /* Time Cage (Hit, Shikamaru): reverse Speed order. Unlike Light/Dark it can run together with a domain and with Sky Current, so it is its own layer drawn on top: counter-clockwise clock, rewind arrows */
 const TIME='<i class="tm"><i class="t-flash"></i><i class="t-face"></i><i class="t-face b"></i><i class="t-hand"></i><i class="t-hand h"></i><i class="t-rew" style="--y:14%">«««</i><i class="t-rew" style="--y:46%;animation-delay:-2.1s">«««</i><i class="t-rew" style="--y:78%;animation-delay:-4.2s">«««</i></i>';
+// Sandstorm of Grain: a light layer (two dunes, a few gusts and grains; only transform/opacity animate), drawn above domains and Time Cage
+const SAND='<i class="sd"><i class="sd-dune"></i><i class="sd-gust"></i><i class="sd-gust b"></i>'+Array.from({length:10},(_,n)=>`<i class="sd-grain" style="top:${8+(n*37)%84}%;animation-delay:-${(n*.53).toFixed(2)}s;animation-duration:${(2.6+n%4*.5).toFixed(1)}s"></i>`).join('')+'</i>';
 const WIND='<svg class="wind-svg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
  ['M-20 40 C80 5 140 90 240 45 S380 5 470 45 S570 85 640 35 c25-25-10-38-22-15','M-20 95 C60 70 150 130 250 92 S400 60 500 100 S590 125 640 90','M-20 150 C90 120 130 185 250 148 S390 115 480 150 S580 170 640 140 c22-22-12-34-22-14','M-20 195 C70 170 170 215 270 190 S420 160 520 192 S600 205 640 180','M-20 120 C100 100 170 150 290 118 S420 96 520 122 S610 140 640 118'].map(p=>`<path pathLength="500" d="${p}"/>`).join('')+'</svg>';
 function fxLayers(s){
   const f=s.field&&ZK[s.field.kind]?s.field:null,tr=s.trickRoom>0?s.trickRoom:0;
   let any=false;
-  for(const [z,t,tw] of [['zoneFoe','tabFoe',s.foeTailwind],['zoneMe','tabMe',s.tailwind]]){
+  for(const [z,t,tw,sd] of [['zoneFoe','tabFoe',s.foeTailwind,s.foeSand],['zoneMe','tabMe',s.tailwind,s.sand]]){
     const zone=$(z),tab=$(t);if(!zone)continue;
-    const wind=tw>0,sig=(f?f.kind:'')+(wind?'W':'')+(tr?'T':'');
+    const wind=tw>0,sig=(f?f.kind:'')+(wind?'W':'')+(tr?'T':'')+(sd?'S':'');
     if(zone.dataset.sig!==sig){
-      zone.dataset.sig=sig;zone.classList.remove('on','windy','light','dark','time');void zone.offsetWidth;
-      zone.innerHTML=(wind?WIND:'')+(f?ZK[f.kind].h:'')+(tr?TIME:'');
-      if(sig)zone.classList.add('on');if(wind)zone.classList.add('windy');if(f)zone.classList.add(ZK[f.kind].c);if(tr)zone.classList.add('time');
+      zone.dataset.sig=sig;zone.classList.remove('on','windy','light','dark','time','sand');void zone.offsetWidth;
+      zone.innerHTML=(wind?WIND:'')+(f?ZK[f.kind].h:'')+(tr?TIME:'')+(sd?SAND:'');
+      if(sig)zone.classList.add('on');if(wind)zone.classList.add('windy');if(f)zone.classList.add(ZK[f.kind].c);if(tr)zone.classList.add('time');if(sd)zone.classList.add('sand');
     }
     const tabSig=sig+'|'+(f?f.turns:'')+'|'+(wind?tw:'')+'|'+(tr||'');
     if(tab.dataset.sig!==tabSig){tab.dataset.sig=tabSig;
-      tab.innerHTML=(wind?`<b class="wind">${icField('sky-current')} Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${icField(ZK[f.kind].i)} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'')+(tr?`<b class="time">${icField('time-cage')} Time Cage · <em>${tr}</em></b>`:'');}
+      tab.innerHTML=(wind?`<b class="wind">${icField('sky-current')} Sky Current · <em>${tw}</em></b>`:'')+(f?`<b class="${ZK[f.kind].c}">${icField(ZK[f.kind].i)} ${ZK[f.kind].n} · <em>${f.turns}</em></b>`:'')+(tr?`<b class="time">${icField('time-cage')} Time Cage · <em>${tr}</em></b>`:'')+(sd?'<b class="sand">Sandstorm of Grain</b>':'');}
     any=any||!!sig;
   }
   $('arena').classList.toggle('fxon',any);$('arena').classList.toggle('dk',!!f&&f.kind==='Dark');
@@ -346,7 +349,7 @@ const RULES=[   // [pattern, CSS class, icon in /icons/log/]
   [/^Missed!|^No effect|^No target|failed/,'miss','miss'],
   [/^Damage: \d+/,'dmgn','damage'],[/^Hits: \d+/,'dmgn','multi-hit'],
   [/restores \d+ HP|thawed out|wakes up/,'heal','heal'],
-  [/afflicted with|is frozen|is paralyzed|fast asleep|frostbitten|hurt itself|Mirror Trap|Death Mark|is trapped|Fear|ATK -25%/,'stat','status-afflicted'],
+  [/afflicted with|is frozen|is paralyzed|fast asleep|frostbitten|hurt itself|Mirror Trap|Death Mark|is trapped|hit by the Sandstorm|Fear|ATK -25%/,'stat','status-afflicted'],
   [/: (ATK|DEF|SPA|SPD|SPE|Evasion|Accuracy) [+-]?\d|replaced|Calm Flow/,'stat','stat-change'],
   [/Domain|Arena|Sky Current|Time Cage|empowered/,'field','field'],
   [/sends out|Tactical Retreat/,'sys','switch'],
@@ -410,7 +413,7 @@ function render(s){
     b.querySelector('b').textContent=c.name;b.querySelector('.ph').append(face(c.id,c.form));b.style.borderColor=TC[c.types[0]];
     b.disabled=!can||(a.hp>0&&a.trap>0)||i===s.you.active||c.hp<=0;b.onclick=()=>act('switch',i);return b;
   }));
-  const fx=[s.field?`${s.field.kind} Domain · ${s.field.turns} turns`:null,s.trickRoom>0?`Time Cage · ${s.trickRoom} turns`:null,s.tailwind>0?`Your Sky Current · ${s.tailwind} turns`:null,s.foeTailwind>0?`Their Sky Current · ${s.foeTailwind} turns`:null].filter(Boolean);
+  const fx=[s.field?`${s.field.kind} Domain · ${s.field.turns} turns`:null,s.trickRoom>0?`Time Cage · ${s.trickRoom} turns`:null,s.tailwind>0?`Your Sky Current · ${s.tailwind} turns`:null,s.foeTailwind>0?`Their Sky Current · ${s.foeTailwind} turns`:null,s.sand?'Sandstorm of Grain on your side':null,s.foeSand?'Sandstorm of Grain on their side':null].filter(Boolean);
   $('fieldFx').innerHTML=fx.map(x=>`<span>${esc(x)}</span>`).join('');
   $('turnTxt').textContent=s.result?'Match over':`Turn ${s.turn}`;
   const who=$('turnWho');who.textContent=s.result||(s.need?'Your move':'Waiting for opponent...');who.className=s.need&&!s.result?'mine':'';
@@ -436,7 +439,7 @@ function wDraw(m){
     d.querySelector('small').textContent=`${s.name} · ${s.left} of 5 left`;d.querySelector('h3').textContent=c.name;
     const f=d.querySelector('.hp i');f.style.width=now+'%';f.style.background=hpColor(now);
     return d;}));
-  const fx=[m.field?`${m.field.kind} Domain · ${m.field.turns} turns`:null,m.trickRoom>0?`Time Cage · ${m.trickRoom} turns`:null,...m.p.map((s,i)=>m.tailwind[i]>0?`${s.name}: Sky Current · ${m.tailwind[i]} turns`:null)].filter(Boolean);
+  const fx=[m.field?`${m.field.kind} Domain · ${m.field.turns} turns`:null,m.trickRoom>0?`Time Cage · ${m.trickRoom} turns`:null,...m.p.map((s,i)=>m.tailwind[i]>0?`${s.name}: Sky Current · ${m.tailwind[i]} turns`:null),...m.p.map((s,i)=>m.sand&&m.sand[i]?`${s.name}: Sandstorm of Grain`:null)].filter(Boolean);
   $('wFx').innerHTML=fx.map(x=>`<span>${esc(x)}</span>`).join('');
 }
 function wState(m){

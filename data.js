@@ -2,7 +2,11 @@
 const CHART={Martial:['Neutral Weapon Ice Beast','Spirit Psychic Divine'],Weapon:['Martial Beast Nature','Tech Earth Time'],Fire:['Nature Ice Tech','Water Fire Earth'],Water:['Fire Earth Tech','Water Nature Lightning'],Earth:['Fire Lightning Poison','Nature Wind'],Wind:['Nature Poison Sound','Earth Lightning'],Lightning:['Water Wind Tech','Earth Nature Lightning'],Ice:['Wind Nature Beast','Fire Water Ice'],Nature:['Water Earth Sound','Fire Wind Poison'],Poison:['Nature Beast Martial','Earth Spirit Tech'],Beast:['Psychic Sound Poison','Weapon Spirit'],Psychic:['Martial Poison','Psychic Shadow Tech'],Spirit:['Spirit Psychic Demon','Shadow Neutral'],Demon:['Spirit Psychic Nature','Divine Light Demon'],Divine:['Demon Shadow Spirit','Cosmic Reality Divine'],Cosmic:['Divine Earth','Space Time'],Space:['Cosmic Sound','Time Reality'],Time:['Space Martial Cosmic','Time Reality'],Sound:['Psychic Ice Water','Space Sound'],Light:['Shadow Demon','Light Divine Fire'],Shadow:['Light Psychic Spirit','Shadow Divine'],Tech:['Ice Earth Beast','Water Lightning Reality'],Energy:['Tech Weapon Space','Energy Earth'],Reality:['Time Tech Energy','Reality Divine'],Neutral:['Space Time Reality','Earth']};
 
 // Name|Type|P/S/X|power|acc|pp|effects
-const MOVES=`Kamehameha|Energy|S|95|95|10|
+const MOVES=`Sand Coffin|Earth|P|60|85|10|coffin
+Sand Tsunami|Earth|S|90|95|10|spe-1:33
+Sand Burial|Earth|P|80|100|15|burial
+Sandstorm of Grain|Earth|X|0|0|10|sand
+Kamehameha|Energy|S|95|95|10|
 Ice-Make: Cold Excalibur|Weapon|S|95|95|12|
 Ice-Make: Floor|Ice|S|70|100|15|spe-1:100
 Ice-Make: Knuckle|Martial|S|85|100|15|
@@ -785,6 +789,7 @@ broly|Broly|Energy/Martial|130,143,95,75,90,42|Last Resolve,Bloodlust,Mastermind
 whitebeard|Edward Newgate (Whitebeard)|Earth/Weapon|130,115,95,75,90,35|Conqueror Aura,Ruthless Pride,Thrill of Battle|Gura Gura Quake;Bisento Slash;Shockwave Tsunami;Emperor's Haki
 kaido|Kaido|Beast/Fire|140,130,95,60,85,35|Iron Body,Guardian Oath,Mastermind|Thunder Bagua;Blast Breath;Dragon Tail Smash;Immortal Dragon Body
 loid|Loid Forger|Psychic/Weapon|85,100,78,80,92,105|Master Spy,Poker Face,Mastermind|Smoke Bomb;Mind Games;Mission Accomplished;Concussion Shot
+gaara|Gaara|Earth/Wind|100,90,115,105,95,70|One-Tail Chakra,Absolute Defense,Desert Graveyard|Sand Coffin;Sand Tsunami;Sand Burial;Sandstorm of Grain
 `;
 
 // Raw-text parsing. Anything odd (wrong field count, duplicate names) is collected in ISSUES and
@@ -812,7 +817,7 @@ for(const c of Object.values(chars)){c.abilities=[c.ability,...(c.extra.length?c
 // Not shown anywhere in the UI. The lobby search looks at them, so typing "one piece" lists every One Piece character.
 // Format per line:  Title|alias;alias;...:id id id   (aliases are abbreviations / alternative spellings people type)
 const ANIME_RAW=`Dragon Ball|dbz;dbs;dragon ball z;dragon ball super:goku vegeta gohan frieza piccolo hit broly
-Naruto|naruto shippuden;shippuden:naruto sasuke itachi kakashi madara hinata shikamaru temari hidan choji
+Naruto|naruto shippuden;shippuden:naruto gaara sasuke itachi kakashi madara hinata shikamaru temari hidan choji
 One Piece|op;wano:luffy zoro uta sanji ace shanks kizaru buggy chopper jinbe whitebeard kaido
 Bleach|tybw:ichigo rukia aizen byakuya kenpachi yoruichi
 Demon Slayer|kimetsu no yaiba;kny:tanjiro shinobu nezuko zenitsu inosuke rengoku tengen
@@ -934,6 +939,9 @@ const INSTINCTS=["Ocean's Protection",'Fish-Man Strength','Master of the Sea'];
 Object.assign(INFO,{
  'Ultra Instinct':'When the foe misses or uses a status move: enters Ultra Instinct until the battle ends (all attacks deal x2 damage)',
  'Nine-Tails Chakra':'First time HP drops below 50%: Kurama Mode until the battle ends (SPE and SPA x1.5)',
+ 'One-Tail Chakra':'First time HP drops below 50%: Shukaku Mode until the battle ends (SPE and SPD x1.5)',
+ 'Absolute Defense':'Takes 25% less damage from physical attacks',
+ 'Desert Graveyard':'+30% damage against a trapped foe',
  'Crimson Demon':'Takes 50% less damage while exhausted after Explosion',
  'Infinity':'Completely stops every other physical attack, starting with the first one'
 });

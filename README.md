@@ -1,6 +1,12 @@
 # Animon Arena
 Anime-inspired turn-based battle game.
 
+## v36 changes (Gaara)
+
+- New character **Gaara** (Earth/Wind). Abilities: One-Tail Chakra (default), Absolute Defense, Desert Graveyard. Moves: Sand Coffin, Sand Tsunami, Sand Burial, Sandstorm of Grain.
+- Picture: images.json keys gaara and gaara_shukaku, or img/gaara.png and img/gaara_shukaku.png.
+- A trapped character can no longer leave through Tactical Retreat.
+
 ## v35 changes (bug fixes)
 
 - **Burn, Bleed, Seal:** 1/16 max HP **once** per turn, at the end of the turn. The extra damage after attack moves (v14 rule) is removed. Older notes below that mention it are outdated.

@@ -22,6 +22,7 @@ function stat(c,k,skip){
   if(k==='atk'&&has(c,'Oni Blood')&&c.hp<c.max/2)v*=1.5;
   if(titan)v*=2.5;   // maximum, the same as +3 stages
   if((k==='spa'||k==='spe')&&c.form==='kurama')v*=1.5;
+  if((k==='spd'||k==='spe')&&c.form==='shukaku')v*=1.5;
   if(k==='atk'&&c.form==='monster')v*=2.5;   // Monster Point: same as +3 stages, but a form: it survives switching and other stat changes
   return v;
 }
@@ -62,6 +63,7 @@ function hurt(c,n,log){if(c.hp<=0)return;n=Number.isFinite(n)?n:1;c.hp=Math.max(
   if(c.hp<c.max/2){   // one-time triggers, checked after every loss of HP
     if(has(c,'Monster Point')&&!c.form){c.form='monster';log(`${c.name} activates Monster Point and becomes Monster Chopper! ATK x2.5 until the battle ends.`);}
     if(has(c,'Nine-Tails Chakra')&&!c.form){c.form='kurama';log(`${c.name} enters Kurama Mode! SPE and SPA x1.5.`);}
+    if(has(c,'One-Tail Chakra')&&!c.form){c.form='shukaku';log(`${c.name} enters Shukaku Mode! SPE and SPD x1.5.`);}
     if(c.sub==='Master of the Sea'&&!c.mastered){c.mastered=true;log(`${c.name}: Master of the Sea awakens!`);setStage(c,'def',1,log);}
   }
 }
@@ -75,6 +77,7 @@ function enter(side,i,foe,log,quiet){
   if(old&&old.hp>0){old.mod=null;old.tox=0;old.ev=old.ac=old.trap=old.perish=0;old.shield=old.prot=old.sprung=old.flinch=false;old.intim=0;old.stacks=0;old.tired=old.infUsed=false;old.voided=0;old.types=chars[old.id].types;if(has(old,'Fresh Start'))old.status=null;}
   side.active=i;const c=side.team[i];c.guard=true;c.opening=true;c.flinch=false;c.switched=true;log(`${side.name} sends out ${c.name}.`);
   if(c.sub&&!c.subShown){c.subShown=true;log(`${c.name}'s Fish-Man Instinct awakens: ${c.sub}!`);}
+  if(side.sand&&c.hp>0){log(`${c.name} is hit by the Sandstorm of Grain!`);indirect(c,c.max/8,log);}
   if(!quiet)entry(side,foe,log);
 }
 // On-entry abilities. Called right after a normal switch, and after BOTH sides are in place at battle start / double replacement,
@@ -153,6 +156,11 @@ function use(a,d,i,log,b,side){
   if(fx[0]==='+')return boost(a,fx.slice(1,-1),+fx.slice(-1),log),m;
   if(fx==='eva+1'){stage(a,'ev',1,log);return m;}
   if(fx==='smoke')stage(a,'ev',1,log);   // Smoke Bomb: own Evasion +1 first, then the foe is confused below (a shield or an existing status stops only the confusion)
+  if(fx==='sand'){   // entry hazard on the foe's side (Mirror Counter sends it back); it never stacks
+    const t=b.p[d.hp>0&&has(d,'Mirror Counter')?side:1-side];
+    if(t.sand)log('It failed: the Sandstorm of Grain is already there.');
+    else{t.sand=true;log(`A Sandstorm of Grain surrounds ${t.name}'s side of the field!`);}
+    return m;}
   if(d.hp<=0)return log('No target.'),m;
   if(d.shield)return log(`${d.name} blocks the attack with a shield.`),m;
   if(m.cat==='X'){if(has(d,'Mirror Counter')){log('Mirror Counter reflects the move!');d=a;}
@@ -183,6 +191,7 @@ function use(a,d,i,log,b,side){
   else if(first)pw=!d.acted?+first[1]:m.power;   // firstN: power N when the user moves before the target (the target has not acted yet this turn, a foe that just switched in counts too)
   if(fx==='serious'){pw=m.power+40*a.bored;a.bored=0;}
   if(fx==='bored'){a.bored=Math.min(3,a.bored+1);log(`${a.name}: Boredom ${a.bored}/3.`);}
+  const buried=fx==='burial'&&d.trap>0;
   let hits=1;const h=fx.match(/^hit(\d)-(\d)/);
   if(h)hits=has(a,'Endless Combo')?+h[2]:+h[1]+Math.floor(rnd(h[2]-h[1]+1));
   let e=eff(m.type,d);if(has(a,'Exorcist Eye')&&e<1)e=1;const arenaBoost=b.arena&&((b.arena.kind==='Light'&&['Divine','Light','Spirit','Nature','Water','Wind','Cosmic'].includes(m.type))||(b.arena.kind==='Dark'&&['Shadow','Demon','Poison','Fire','Psychic','Beast','Reality'].includes(m.type)))?1.5:1;let total=0,n=0;const trace=[],snap={status:d.status,mod:d.mod,intim:d.intim,perish:d.perish};   // trace: target HP after every single hit (the server plays them one by one)
@@ -208,6 +217,9 @@ function use(a,d,i,log,b,side){
       if(!has(d,'Hero Hide')&&chance(a.crit+(has(a,'Hawk Vision')?20:0))){dmg*=a.critx+(has(a,'Fatal Edge')?0.25:0);log('Critical hit!');if(has(d,'Rage Awakening'))boost(d,'atk',1,log);}
     }
     if(a.form==='ultra')dmg*=2;
+    if(buried)dmg*=2;
+    if(d.trap>0&&has(a,'Desert Graveyard'))dmg*=1.3;
+    if(phys&&has(d,'Absolute Defense'))dmg*=0.75;
     if(d.tired&&has(d,'Crimson Demon'))dmg*=0.5;
     if(a.sub==='Fish-Man Strength'&&phys)dmg*=1.25;
     if(guard&&n===0)dmg*=0.5;
@@ -229,6 +241,8 @@ function use(a,d,i,log,b,side){
   // Ice Devil Slayer Magic (Gray): the first attack that deals not very effective damage wakes the Devil Form (SPA at maximum until the battle ends)
   if(has(a,'Ice Devil Slayer Magic')&&e<1&&total>0&&a.hp>0&&!a.form&&!fx.startsWith('fix')){a.form='devil';a.moves=DEVIL_MOVES[a.ability];a.pp=a.moves.map(n=>moves[n].pp);log(`${a.name} awakens his Devil Form! ${SN[DEVILS[a.ability]]} is now at its maximum (x2.5) until the battle ends.`);}
   log(`Damage: ${total}.`);
+  if(buried){d.trap=0;if(d.hp>0)log(`${d.name} is crushed by Sand Burial and breaks free of the trap.`);}
+  if(fx==='coffin'&&d.hp>0&&!d.trap){d.trap=3;log(`${d.name} is trapped.`);}
   if(fx==='drain')heal(a,total/2,log);
   else if(fx==='drain25')heal(a,total/4,log);
   if(has(a,'Crimson Feast'))heal(a,total/4,log);
@@ -260,7 +274,7 @@ function endTurn(c,log){
   c.shield=false;
   if(c.hp>0&&has(c,'Chaos Heart')&&!c.mod)setStage(c,Object.keys(IDX)[Math.floor(rnd(5))],1,log);
 }
-function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Tactical Retreat')||c.exited||c.hp<=0||c.hp>=c.max/4)return;
+function exits(b,log){b.p.forEach((s,i)=>{const c=s.team[s.active];if(!has(c,'Tactical Retreat')||c.trap>0||c.exited||c.hp<=0||c.hp>=c.max/4)return;
   const n=s.team.map((x,j)=>j).filter(j=>j!==s.active&&s.team[j].hp>0).sort((p,q)=>s.team[q].hp-s.team[p].hp)[0];
   if(n!==undefined){c.exited=true;log(`${c.name}: Tactical Retreat!`);enter(s,n,b.p[1-i],log);}});}
 

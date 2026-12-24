@@ -173,6 +173,17 @@ for(const m of Object.values(moves)){
     // switching out clears the mark
     const s1=mk({name:'S1'}),s2=mk({name:'S2'}),side={name:'X',team:[s1,s2],active:0};s1.perish=2;E.enter(side,1,null,()=>{},true);t.eq(s1.perish,0,`${w}: switching out removes the mark`);
   }
+  else if(fx==='coffin'){
+    const {a,d}=pair(m);useOnce(a,d);t.eq(d.trap,3,`${w}: traps for 3 turns`);
+    d.trap=1;useOnce(a,d);t.eq(d.trap,1,`${w}: does not refresh an active trap`);
+  }
+  else if(fx==='burial'){
+    const free=firstDmg(m);const {a,d}=pair(m);d.trap=2;const real=dmgOf(d,()=>useOnce(a,d));t.ok(near(real/free,2,free),`${w}: double damage on a trapped foe`);t.eq(d.trap,0,`${w}: removes the trap`);
+  }
+  else if(fx==='sand'){
+    const {a,d}=pair(m);const b=duel(a,d);useOnce(a,d,{b});t.ok(b.p[1].sand&&!b.p[0].sand,`${w}: hazard on the foe side only`);
+    const log=useOnce(a,d,{b});t.ok(log.some(l=>/already there/.test(l)),`${w}: does not stack`);
+  }
   else if(fx==='trap'){
     const {a,d}=pair(m);useOnce(a,d);t.eq(d.trap,4,`${w}: traps for 4 turns`);
     const hp0=d.hp;for(let k=0;k<4;k++)E.endTurn(d,()=>{});t.eq(hp0-d.hp,4*Math.floor(d.max/16),`${w}: 1/16 max HP per turn for 4 turns`);t.eq(d.trap,0,`${w}: trap is over after 4 turns`);E.endTurn(d,()=>{});t.eq(hp0-d.hp,4*Math.floor(d.max/16),`${w}: no damage after the trap ends`);
@@ -271,6 +282,9 @@ for(const m of Object.values(moves)){
     else if(fx==='tailwind')need.push('4 turns');
     else if(fx==='perish')need.push('3');
     else if(fx==='trap')need.push('4 turns');
+    else if(fx==='coffin')need.push('3 turns','1/16');
+    else if(fx==='burial')need.push('Double','trap');
+    else if(fx==='sand')need.push('1/8');
     else if(fx==='eva+1')need.push('Evasion');
     else if(fx==='smoke')need.push('Evasion','Confusion');
     else if(fx==='sacbld')need.push('faints','Bleed');
